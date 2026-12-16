@@ -6,7 +6,6 @@ import * as z from "zod";
 import { bankSchema, taxonomySchema } from "../../content/drivers-ed/schema.ts";
 
 const defaultBank = "content/drivers-ed/bank.yaml";
-const taxonomyPath = "content/drivers-ed/taxonomy.yaml";
 
 function readYaml<T>(path: string, schema: z.ZodType<T>): T {
   let source: unknown;
@@ -27,7 +26,10 @@ function readYaml<T>(path: string, schema: z.ZodType<T>): T {
   return parsed.data;
 }
 
-function loadBank(bankPath: string) {
+export function loadBank(
+  bankPath: string,
+  taxonomyPath = "content/drivers-ed/taxonomy.yaml",
+) {
   const bank = readYaml(bankPath, bankSchema);
   const taxonomy = readYaml(taxonomyPath, taxonomySchema);
   const errors: string[] = [];
@@ -204,9 +206,11 @@ function run(args: string[]) {
   );
 }
 
-try {
-  run(process.argv.slice(2));
-} catch (error) {
-  console.error((error as Error).message);
-  process.exitCode = 1;
+if (import.meta.main) {
+  try {
+    run(process.argv.slice(2));
+  } catch (error) {
+    console.error((error as Error).message);
+    process.exitCode = 1;
+  }
 }

@@ -31,6 +31,8 @@ The development container includes Chromium’s system libraries. On a fresh Lin
 
 ## Driver’s Ed content
 
+Run `pnpm dev --mode drivers-ed-preview` and open Driver’s Ed to try one synthetic classification question. Playwright uses this same mode. The default production build excludes the synthetic question.
+
 Run `pnpm content:validate` to validate the default YAML bank. The [M0 review demo and authoring notes](content/drivers-ed/README.md) show how to build a bundle, export JSON Schema, and reproduce a validation failure.
 
 ## Static build

@@ -15,6 +15,7 @@ test("committing a classification shows answer-specific feedback", async ({
   await qualityAttribute.click();
 
   const feedback = page.getByRole("region", { name: "Feedback" });
+  await expect(feedback).toBeFocused();
   await expect(feedback.getByText("Incorrect", { exact: true })).toBeVisible();
   await expect(
     feedback.getByText("Technical constraint", { exact: true }),

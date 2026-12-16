@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("opens the non-playable Driver’s Ed view and returns to the activities", async ({
+test("opens the Driver’s Ed preview and returns to the activities", async ({
   page,
 }) => {
   await page.goto("/");
@@ -17,7 +17,7 @@ test("opens the non-playable Driver’s Ed view and returns to the activities", 
     page.getByRole("heading", { name: "Driver’s Ed", level: 1 }),
   ).toBeVisible();
   await expect(page.getByRole("note")).toHaveText(
-    "Development preview. Practice is unavailable in this build.",
+    "Development preview. This example uses synthetic content.",
   );
   await expect(page.getByRole("main")).toBeFocused();
 
