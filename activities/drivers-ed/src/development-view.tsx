@@ -8,6 +8,7 @@ import {
 import {
   categoryLabels,
   classificationOutcome,
+  shufflePracticeStages,
   type Category,
   type ClassificationStage,
 } from "./domain/classification.ts";
@@ -57,11 +58,14 @@ export function DriversEdDevelopmentView({
 }: {
   stages?: readonly ClassificationStage[];
 }) {
+  const [practiceOrder] = useState(() =>
+    shufflePracticeStages(stages, Math.random),
+  );
   const [{ index, answer }, setAttempt] = useState<{
     index: number;
     answer?: Category;
   }>({ index: 0 });
-  const stage = stages[index];
+  const stage = practiceOrder[index];
   const outcome =
     stage && answer ? classificationOutcome(stage, answer) : undefined;
   const card = useRef<HTMLElement>(null);
@@ -160,7 +164,7 @@ export function DriversEdDevelopmentView({
   return (
     <div className="drivers-ed">
       <h1 className="drivers-ed-title">Driver’s Ed</h1>
-      {stages.length === 0 && (
+      {practiceOrder.length === 0 && (
         <p role="note">Practice is unavailable in this build.</p>
       )}
       {stage && (
@@ -206,7 +210,7 @@ export function DriversEdDevelopmentView({
                 type="button"
                 onClick={advance}
               >
-                {index + 1 < stages.length ? "Next" : "Finish"}
+                {index + 1 < practiceOrder.length ? "Next" : "Finish"}
               </button>
             </section>
           ) : (
@@ -261,7 +265,7 @@ export function DriversEdDevelopmentView({
           aria-labelledby="drivers-ed-complete"
         >
           <h2 id="drivers-ed-complete">Practice complete</h2>
-          <p>You classified {stages.length} practice questions.</p>
+          <p>You classified {practiceOrder.length} practice questions.</p>
         </section>
       )}
     </div>

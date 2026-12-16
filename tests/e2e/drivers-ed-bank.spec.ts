@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { keepBankOrder } from "./practice-order.ts";
 
 test.use({ baseURL: "http://127.0.0.1:4175" });
 
 test("the default learner build runs the approved M1 practice bank", async ({
   page,
 }) => {
+  await keepBankOrder(page);
   await page.goto("/#/activities/drivers-ed");
 
   const question = page.getByRole("region", { name: "Question" });
@@ -49,4 +51,52 @@ test("the default learner build runs the approved M1 practice bank", async ({
   await expect(
     page.getByRole("region", { name: "Practice complete" }),
   ).toContainText("You classified 16 practice questions.");
+});
+
+test("each practice run keeps one shuffled order with no repeated questions", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const question = page.getByRole("region", { name: "Question" });
+  const feedback = page.getByRole("region", { name: "Feedback" });
+  const quality = page.getByRole("button", { name: "Quality attribute" });
+  const setDraw = (draw: number) =>
+    page.evaluate((value) => {
+      Math.random = () => value;
+    }, draw);
+
+  async function completeRun(initialDraw: number, laterDraw: number) {
+    await setDraw(initialDraw);
+    await page
+      .getByRole("link", { name: "Open Driver’s Ed", exact: true })
+      .click();
+    await expect(question).toBeVisible();
+    await setDraw(laterDraw);
+
+    const order = [];
+    for (let remaining = 16; remaining > 0; remaining--) {
+      order.push(await question.innerText());
+      await quality.click();
+      await feedback
+        .getByRole("button", {
+          name: remaining > 1 ? "Next" : "Finish",
+          exact: true,
+        })
+        .click();
+    }
+    await expect(
+      page.getByRole("region", { name: "Practice complete" }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Back to activities" }).click();
+    return order;
+  }
+
+  const first = await completeRun(0, 0);
+  const sameStart = await completeRun(0, 0.999999);
+  const differentStart = await completeRun(0.999999, 0.999999);
+
+  expect(new Set(first).size).toBe(16);
+  expect(sameStart).toEqual(first);
+  expect(differentStart).not.toEqual(first);
+  expect([...differentStart].sort()).toEqual([...first].sort());
 });

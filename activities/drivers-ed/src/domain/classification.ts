@@ -15,6 +15,18 @@ export interface ClassificationStage {
   takeaway: string;
 }
 
+export function shufflePracticeStages(
+  stages: readonly ClassificationStage[],
+  random: () => number,
+) {
+  const order = [...stages];
+  for (let index = order.length - 1; index > 0; index--) {
+    const selected = Math.floor(random() * (index + 1));
+    [order[index], order[selected]] = [order[selected]!, order[index]!];
+  }
+  return order;
+}
+
 export function classificationOutcome(
   stage: ClassificationStage,
   answer: Category,

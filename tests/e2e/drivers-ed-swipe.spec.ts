@@ -1,4 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { keepBankOrder } from "./practice-order.ts";
+
+test.beforeEach(({ page }) => keepBankOrder(page));
 
 async function cardCenter(question: Locator) {
   await question.scrollIntoViewIfNeeded();
