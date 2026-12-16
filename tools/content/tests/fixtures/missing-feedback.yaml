@@ -1,0 +1,28 @@
+bank_version: m0-demo
+questions:
+  - id: synthetic-storage
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: recognition
+    domain: reservations
+    concepts: [technology-vs-quality]
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The reservation system must store bookings in PostgreSQL.
+        accepted: [TC]
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement mandates a particular storage technology.
+            misconceptions: []
+          BC:
+            rationale: The mandate directly restricts the implementation technology.
+            misconceptions: [constraint-origin-confusion]
+          FR:
+            rationale: The statement prescribes a technology for storing bookings.
+            misconceptions: [implementation-as-function]
+        takeaway: Classify a mandated implementation technology as a technical constraint.
+        related_questions: []
