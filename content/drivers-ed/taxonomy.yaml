@@ -1,0 +1,123 @@
+version: 1
+categories:
+  TC: Technical constraint that restricts the technical solution space.
+  BC: Business constraint that restricts the solution or development through business conditions.
+  FR: Functional requirement that states a capability, behavior, or domain rule the system must provide.
+  QA: Quality attribute that specifies a quality of the system or how it is developed, operated, or evolved.
+qa_subtypes:
+  performance: Timing, throughput, or resource efficiency.
+  availability: Readiness to provide service when required.
+  security: Protection against unauthorized access, modification, or disruption.
+  usability: Effectiveness and ease of use for intended users.
+  modifiability: Effort or risk involved in making a change.
+  interoperability: Ability to exchange and use information with other systems.
+  testability: Ease of controlling and observing behavior to verify it.
+misconceptions:
+  implementation-as-function: Treating a prescribed implementation as a capability the system provides.
+  technology-as-quality: Treating a technical mechanism as a quality target because of its motivation.
+  constraint-origin-confusion: Classifying a constraint by its source instead of what it restricts.
+  business-rule-as-constraint: Treating any rule from the business as a business constraint.
+  any-timing-as-performance: Treating a project deadline as an operational timing requirement.
+  any-cost-as-business: Treating runtime resource consumption as a project budget constraint.
+  vague-quality-as-unclassifiable: Assuming a vague quality statement is ineligible for classification.
+  topic-as-classification: Classifying a statement by its topic while overlooking what it requires.
+concepts:
+  function-vs-quality:
+    definition: Distinguish what the system does from how well it does it.
+    misconceptions: [topic-as-classification]
+    contrast:
+      - { category: FR, statement: The system must confirm a booking. }
+      - {
+          category: QA,
+          statement: The system must confirm a booking within two seconds.,
+        }
+  technology-vs-quality:
+    definition: Distinguish a mandated technology from a quality target.
+    misconceptions: [technology-as-quality, implementation-as-function]
+    contrast:
+      - { category: TC, statement: Bookings must be stored in PostgreSQL. }
+      - {
+          category: QA,
+          statement: Bookings must remain available after a single storage-node failure.,
+        }
+  business-rules-vs-business-constraints:
+    definition: Distinguish a domain rule enforced by the system from a condition that restricts delivery.
+    misconceptions: [business-rule-as-constraint]
+    contrast:
+      - {
+          category: FR,
+          statement: The system must reject bookings above the room capacity.,
+        }
+      - {
+          category: BC,
+          statement: The booking project must finish within the facilities team's allocated budget.,
+        }
+  business-vs-technical-constraints:
+    definition: Distinguish restrictions on the technical solution from restrictions imposed by business conditions.
+    misconceptions: [constraint-origin-confusion]
+    contrast:
+      - {
+          category: BC,
+          statement: Procurement must use an existing supplier contract for the booking system.,
+        }
+      - {
+          category: TC,
+          statement: The booking system must use the organization's OpenID Connect provider.,
+        }
+  tactics-vs-requirements:
+    definition: Distinguish a prescribed tactic from the outcome it serves.
+    misconceptions: [technology-as-quality]
+    contrast:
+      - {
+          category: TC,
+          statement: The booking service must use active-passive failover.,
+        }
+      - {
+          category: QA,
+          statement: The booking service must recover within one minute of a host failure.,
+        }
+  delivery-vs-response-time:
+    definition: Distinguish a deadline to deliver software from a time limit on its operation.
+    misconceptions: [any-timing-as-performance]
+    contrast:
+      - {
+          category: BC,
+          statement: Deliver booking confirmation before the registration period opens.,
+        }
+      - {
+          category: QA,
+          statement: Display booking confirmation within two seconds of submission.,
+        }
+  budget-vs-resource-efficiency:
+    definition: Distinguish a project budget from a runtime resource consumption target.
+    misconceptions: [any-cost-as-business]
+    contrast:
+      - {
+          category: BC,
+          statement: Spend at most 20000 dollars to deliver the booking system.,
+        }
+      - {
+          category: QA,
+          statement: Use at most 256 MiB of memory while processing 100 simultaneous bookings.,
+        }
+  classification-vs-specification-quality:
+    definition: A quality statement can be categorized even if it needs a measurable target.
+    misconceptions: [vague-quality-as-unclassifiable]
+    contrast:
+      - { category: QA, statement: Booking search should be fast. }
+      - {
+          category: QA,
+          statement: Booking search must return results within two seconds for 95 percent of queries.,
+        }
+  context-and-intent:
+    definition: Use context to determine what a statement requires when its topic can support multiple classifications.
+    misconceptions: [topic-as-classification, constraint-origin-confusion]
+    contrast:
+      - {
+          category: FR,
+          statement: The booking system must let venue managers export an audit report.,
+        }
+      - {
+          category: TC,
+          statement: Audit reports must use the organization's mandated JSON format.,
+        }

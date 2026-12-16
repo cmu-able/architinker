@@ -23,4 +23,5 @@ jobs:
         run: npm install --global "$(node -p "require('./package.json').packageManager")"
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm check
+      - name: Check application and Driver’s Ed content
+        run: pnpm check

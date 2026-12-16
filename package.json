@@ -13,11 +13,14 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "typecheck": "pnpm -r run typecheck && tsc --project tsconfig.json",
-    "test": "node --test \"activities/*/tests/*.test.mjs\" \"tools/architecture/*.test.mjs\"",
+    "test": "node --test \"activities/*/tests/*.test.mjs\" \"tools/architecture/*.test.mjs\" \"tools/content/tests/*.test.mjs\"",
     "build": "pnpm --filter @architinker/learner build",
     "test:e2e": "pnpm build && playwright test",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:architecture && pnpm test && pnpm test:e2e",
-    "check:architecture": "node tools/architecture/check.mjs && tsc --project activities/drivers-ed/tsconfig.domain.json"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:architecture && pnpm content:validate && pnpm test && pnpm test:e2e",
+    "check:architecture": "node tools/architecture/check.mjs && tsc --project activities/drivers-ed/tsconfig.domain.json",
+    "content:validate": "node tools/content/drivers-ed.ts validate",
+    "content:build": "node tools/content/drivers-ed.ts build-bank",
+    "content:schema": "node tools/content/drivers-ed.ts schema"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -27,6 +30,8 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0"
+    "typescript-eslint": "8.76.0",
+    "yaml": "2.8.2",
+    "zod": "4.6.7"
   }
 }
