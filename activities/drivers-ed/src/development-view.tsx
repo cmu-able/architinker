@@ -62,6 +62,8 @@ export function DriversEdDevelopmentView({
     answer?: Category;
   }>({ index: 0 });
   const stage = stages[index];
+  const outcome =
+    stage && answer ? classificationOutcome(stage, answer) : undefined;
   const card = useRef<HTMLElement>(null);
   const swipeStart = useRef<SwipeStart>(null);
   const [swipePreview, setSwipePreview] = useState<Category>();
@@ -158,10 +160,10 @@ export function DriversEdDevelopmentView({
   return (
     <>
       <h1>Driver’s Ed</h1>
-      <p>
+      <p className="drivers-ed-intro">
         Practice classifying candidate architectural drivers and requirements.
       </p>
-      <p role="note">
+      <p className="drivers-ed-note" role="note">
         {stages.length > 0
           ? "Development preview. This example uses synthetic content."
           : "Development preview. Practice is unavailable in this build."}
@@ -176,7 +178,7 @@ export function DriversEdDevelopmentView({
         >
           {answer ? (
             <section
-              className="drivers-ed-card"
+              className="drivers-ed-card drivers-ed-feedback"
               ref={card}
               tabIndex={-1}
               aria-labelledby="drivers-ed-feedback"
@@ -184,10 +186,12 @@ export function DriversEdDevelopmentView({
               aria-keyshortcuts="Enter"
               onKeyDown={handleFeedbackKey}
             >
-              <h2 id="drivers-ed-feedback">Feedback</h2>
-              <p id="drivers-ed-outcome">
-                {classificationOutcome(stage, answer)}
-              </p>
+              <div className="drivers-ed-feedback-header">
+                <h2 id="drivers-ed-feedback">Feedback</h2>
+                <p id="drivers-ed-outcome" data-outcome={outcome}>
+                  {outcome}
+                </p>
+              </div>
               <dl id="drivers-ed-accepted">
                 <dt>Accepted classification</dt>
                 <dd>
@@ -199,8 +203,14 @@ export function DriversEdDevelopmentView({
               <p id="drivers-ed-rationale">
                 {stage.feedback[answer].rationale}
               </p>
-              <p id="drivers-ed-takeaway">{stage.takeaway}</p>
-              <button type="button" onClick={advance}>
+              <p className="drivers-ed-takeaway" id="drivers-ed-takeaway">
+                {stage.takeaway}
+              </p>
+              <button
+                className="drivers-ed-advance"
+                type="button"
+                onClick={advance}
+              >
                 {index + 1 < stages.length ? "Next" : "Finish"}
               </button>
             </section>
@@ -250,7 +260,7 @@ export function DriversEdDevelopmentView({
       )}
       {!stage && index > 0 && (
         <section
-          className="drivers-ed-card"
+          className="drivers-ed-card drivers-ed-complete"
           ref={card}
           tabIndex={-1}
           aria-labelledby="drivers-ed-complete"

@@ -44,6 +44,9 @@ export function LearnerApp() {
           href={homeRoute}
           aria-current={route === homeRoute ? "page" : undefined}
         >
+          <span className="wordmark-icon" aria-hidden="true">
+            A
+          </span>
           ArchiTinker
         </a>
       </header>
@@ -51,6 +54,7 @@ export function LearnerApp() {
         {route === driversEdRoute ? (
           <>
             <a className="back-link" href={homeRoute}>
+              <span aria-hidden="true">←</span>
               Back to activities
             </a>
             <DriversEdDevelopmentView stages={__DRIVERS_ED_PREVIEW_STAGES__} />
