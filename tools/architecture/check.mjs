@@ -1,3 +1,13 @@
+/**
+ * Enforces ADR 0002 for the learner shell and Driver’s Ed. The shell imports
+ * Driver’s Ed through its package entry point, the activity stays independent
+ * of the shell, and domain modules import only other domain modules.
+ *
+ * Resolve imports with each project’s TypeScript configuration so aliases and
+ * relative paths are checked against their actual targets. Report violations
+ * together and exit nonzero. The separate domain type check in
+ * `pnpm check:architecture` catches browser and Node globals.
+ */
 import console from "node:console";
 import { globSync, readFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
@@ -11,11 +21,14 @@ const publicEntry = resolve(activity, "src/index.ts");
 const activityPackage = "@architinker/drivers-ed";
 const shellPackage = "@architinker/learner";
 
+// Relative path segments distinguish descendants from siblings with the same prefix.
 function isInside(directory, file) {
   const path = relative(directory, file);
   return !isAbsolute(path) && path !== ".." && !path.startsWith(`..${sep}`);
 }
 
+// Keep the import spelling for package rules and the resolved path for file boundaries.
+// The spelling also lets us flag direct imports that package exports prevent from resolving.
 function importsFrom(project) {
   const config = ts.getParsedCommandLineOfConfigFile(
     resolve(project, "tsconfig.json"),
