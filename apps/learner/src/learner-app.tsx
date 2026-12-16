@@ -6,7 +6,7 @@ import {
   type ComponentProps,
 } from "react";
 
-declare const __DRIVERS_ED_PREVIEW_STAGES__: ComponentProps<
+declare const __DRIVERS_ED_STAGES__: ComponentProps<
   typeof DriversEdDevelopmentView
 >["stages"];
 
@@ -78,7 +78,7 @@ export function LearnerApp() {
       )}
       <main ref={main} tabIndex={-1}>
         {isPractice ? (
-          <DriversEdDevelopmentView stages={__DRIVERS_ED_PREVIEW_STAGES__} />
+          <DriversEdDevelopmentView stages={__DRIVERS_ED_STAGES__} />
         ) : route === homeRoute ? (
           <>
             <h1>Software architecture practice</h1>
@@ -89,7 +89,7 @@ export function LearnerApp() {
                 requirements.
               </p>
               <a className="entry-link" href={driversEdRoute}>
-                Open Driver’s Ed development preview
+                Open Driver’s Ed
               </a>
             </section>
           </>

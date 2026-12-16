@@ -16,7 +16,7 @@ function runContent(...args) {
 test("content validation accepts a complete YAML bank and diagnoses missing answer feedback", () => {
   const valid = runContent("validate", "content/drivers-ed/bank.yaml");
   assert.equal(valid.status, 0, valid.stderr);
-  assert.match(valid.stdout, /Validated 2 question/);
+  assert.match(valid.stdout, /Validated \d+ question\(s\)/);
 
   const invalid = runContent(
     "validate",
@@ -31,8 +31,10 @@ test("the bundle is byte-identical across input order and includes only approved
   const directory = mkdtempSync(join(tmpdir(), "drivers-ed-test-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
-  const bank = parse(readFileSync("content/drivers-ed/bank.yaml", "utf8"));
-  const [draft] = bank.questions;
+  const authored = parse(readFileSync("content/drivers-ed/bank.yaml", "utf8"));
+  const draft = authored.questions.find(({ id }) => id === "synthetic-storage");
+  assert.equal(draft?.status, "draft");
+  const bankVersion = "synthetic-test";
   const approved = {
     ...draft,
     id: "synthetic-approved",
@@ -51,7 +53,10 @@ test("the bundle is byte-identical across input order and includes only approved
   writeFileSync(
     firstPath,
     stringify(
-      { ...bank, questions: [draft, approved, secondApproved] },
+      {
+        bank_version: bankVersion,
+        questions: [draft, approved, secondApproved],
+      },
       yamlOptions,
     ),
   );
@@ -60,7 +65,7 @@ test("the bundle is byte-identical across input order and includes only approved
     stringify(
       {
         questions: [secondApproved, approved, draft],
-        bank_version: bank.bank_version,
+        bank_version: bankVersion,
       },
       yamlOptions,
     ),
@@ -73,7 +78,7 @@ test("the bundle is byte-identical across input order and includes only approved
   assert.equal(first.stdout, second.stdout);
   const bundle = JSON.parse(first.stdout);
   assert.equal(bundle.activity_id, "drivers-ed");
-  assert.equal(bundle.bank_version, "m0-demo");
+  assert.equal(bundle.bank_version, bankVersion);
   assert.equal(bundle.taxonomy.version, 1);
   assert.deepEqual(
     bundle.questions.map((question) => question.id),

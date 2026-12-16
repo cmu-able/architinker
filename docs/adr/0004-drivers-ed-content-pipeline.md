@@ -1,6 +1,6 @@
 # ADR 0004 — Driver’s Ed content pipeline
 
-**Status** Proposed for M0 review.
+**Status** Accepted for M0. Updated for M1 review.
 
 Keep the authored YAML, versioned taxonomy, and Zod schemas in `content/drivers-ed/`. The schemas provide the runtime structural checks and generate JSON Schema for editors. The Driver’s Ed command in `tools/content/` handles file IO, validates relationships that span records, and compiles the approved subset. This follows ADR 0003 and keeps the activity’s domain and public learner interface independent of the authoring tool and its dependencies.
 
@@ -8,4 +8,4 @@ Identify a bundle with the activity ID, author-supplied bank version, and embedd
 
 The compiler checks plausible revision and evidence declarations within a bank. Comparing declarations against published revisions and maintaining release manifests with content hashes and algorithm versions are M5 work.
 
-The local development server and the `drivers-ed-preview` build mode reuse bank validation and pass the selected synthetic stages through the activity’s public view in practice order. The activity owns advancement. The preview build writes to a separate directory from the default learner build.
+The default learner build and local development server use the compiler’s approved question list at build time. The shell passes the initial stages through the activity’s public view in stable question ID order. The activity owns advancement. The `drivers-ed-preview` mode uses two synthetic stages for interaction testing and writes its build to a separate directory.
