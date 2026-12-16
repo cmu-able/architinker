@@ -13,10 +13,11 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "typecheck": "pnpm -r run typecheck && tsc --project tsconfig.json",
-    "test": "node --test \"activities/*/tests/*.test.mjs\"",
+    "test": "node --test \"activities/*/tests/*.test.mjs\" \"tools/architecture/*.test.mjs\"",
     "build": "pnpm --filter @architinker/learner build",
     "test:e2e": "pnpm build && playwright test",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:architecture && pnpm test && pnpm test:e2e",
+    "check:architecture": "node tools/architecture/check.mjs && tsc --project activities/drivers-ed/tsconfig.domain.json"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
