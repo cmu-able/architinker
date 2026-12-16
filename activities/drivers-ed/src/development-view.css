@@ -1,23 +1,93 @@
+.drivers-ed-board {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    ". business ."
+    "functional card quality"
+    ". technical .";
+  gap: clamp(0.375rem, 2vw, 0.75rem);
+  margin-block: 1.5rem;
+}
+
+.drivers-ed-card {
+  grid-area: card;
+  box-sizing: border-box;
+  min-block-size: 13rem;
+  padding: clamp(0.75rem, 4vw, 1.5rem);
+  border: 1px solid #b9c4b9;
+  border-radius: 0.75rem;
+  background: white;
+  overflow-wrap: anywhere;
+}
+
 .drivers-ed-question {
-  min-inline-size: 0;
-  margin: 1.5rem 0;
-  padding: 0;
-  border: 0;
-}
-
-.drivers-ed-question legend {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: clamp(1.125rem, 3vw, 1.5rem);
   font-weight: 650;
-  margin-block-end: 0.75rem;
 }
 
-.drivers-ed-answers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.drivers-ed-card p:last-child,
+.drivers-ed-card dd {
+  margin: 0;
 }
 
-.drivers-ed-answers button {
+.drivers-ed-card dt {
+  font-weight: 650;
+}
+
+.drivers-ed-board button {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  min-inline-size: 2.75rem;
   min-block-size: 2.75rem;
-  padding-inline: 0.75rem;
+  max-inline-size: 100%;
+  padding: 0.5rem;
+  border: 1px solid #5b7869;
+  border-radius: 0.5rem;
+  background: #e7eee6;
+  color: #174d40;
   font: inherit;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.drivers-ed-board button:disabled {
+  background: #f5f6f1;
+  color: #50635b;
+  border-color: #b9c4b9;
+}
+
+.drivers-ed-board :focus-visible {
+  outline: 2px solid #174d40;
+  outline-offset: 2px;
+}
+
+.drivers-ed-board [data-category="BC"] {
+  grid-area: business;
+}
+
+.drivers-ed-board [data-category="TC"] {
+  grid-area: technical;
+}
+
+.drivers-ed-board [data-category="FR"] {
+  grid-area: functional;
+  align-self: center;
+}
+
+.drivers-ed-board [data-category="QA"] {
+  grid-area: quality;
+  align-self: center;
+}
+
+.drivers-ed-board :is([data-category="FR"], [data-category="QA"]) span {
+  writing-mode: vertical-rl;
+  text-orientation: sideways;
+}
+
+.drivers-ed-board [data-category="FR"] span {
+  rotate: 180deg;
 }

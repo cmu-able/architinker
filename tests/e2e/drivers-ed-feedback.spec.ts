@@ -1,4 +1,54 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+
+function bounds(locator: Locator) {
+  return locator.evaluate((element) => {
+    const { top, right, bottom, left } = element.getBoundingClientRect();
+    return { top, right, bottom, left };
+  });
+}
+
+test("positions the answer buttons around the question and replaces it with feedback", async ({
+  page,
+}) => {
+  await page.goto("/#/activities/drivers-ed");
+
+  const prompt = page.getByText(
+    "The reservation system must store bookings in PostgreSQL.",
+  );
+  const business = page.getByRole("button", { name: /Business constraint/i });
+  const technical = page.getByRole("button", { name: /Technical constraint/i });
+  const functional = page.getByRole("button", {
+    name: /Functional requirement/i,
+  });
+  const quality = page.getByRole("button", { name: /Quality attribute/i });
+  const question = await bounds(prompt);
+
+  expect((await bounds(business)).bottom).toBeLessThan(question.top);
+  expect((await bounds(technical)).top).toBeGreaterThan(question.bottom);
+  expect((await bounds(functional)).right).toBeLessThan(question.left);
+  expect((await bounds(quality)).left).toBeGreaterThan(question.right);
+
+  for (const button of [functional, quality]) {
+    const label = await button.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const { width, height } = range.getBoundingClientRect();
+      return { width, height };
+    });
+    expect(label.height).toBeGreaterThan(label.width);
+  }
+
+  await quality.click();
+
+  await expect(prompt).toBeHidden();
+  const feedback = page.getByRole("region", { name: "Feedback" });
+  await expect(feedback).toBeVisible();
+  const result = await bounds(feedback);
+  expect(result.left).toBeLessThanOrEqual(question.left);
+  expect(result.right).toBeGreaterThanOrEqual(question.right);
+  expect(result.top).toBeLessThanOrEqual(question.top);
+  expect(result.bottom).toBeGreaterThanOrEqual(question.bottom);
+});
 
 test("committing a classification shows answer-specific feedback", async ({
   page,
