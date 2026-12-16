@@ -62,6 +62,7 @@ main:focus-visible {
 }
 
 .wordmark,
+.practice-back,
 .back-link,
 .entry-link {
   display: inline-flex;
@@ -100,6 +101,61 @@ main:focus-visible {
   font-weight: 650;
 }
 
+.shell--practice {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100svh;
+}
+
+.shell--practice > main {
+  flex: 1;
+  margin-block: clamp(0.75rem, 3vw, 2rem) 0.75rem;
+}
+
+.practice-navigation {
+  position: sticky;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding-block: 0.375rem;
+  background: #0f182a;
+}
+
+.practice-navigation--top {
+  inset-block-start: 0;
+  border-block-end: 1px solid #364563;
+}
+
+.practice-navigation--bottom {
+  display: none;
+}
+
+.practice-back {
+  flex: none;
+  justify-content: center;
+  min-inline-size: 2.75rem;
+  border: 1px solid #6285a9;
+  border-radius: 0.75rem;
+  background: #18263d;
+  font-size: 1.25rem;
+  text-decoration: none;
+}
+
+.practice-back:hover {
+  border-color: #84eaff;
+  background: #243b56;
+}
+
+.practice-location {
+  color: #bfcbdf;
+  font-size: 0.875rem;
+}
+
+.practice-location strong {
+  color: #f2f6ff;
+}
+
 .activity {
   margin-block-start: 2rem;
   border: 1px solid #526384;
@@ -127,25 +183,21 @@ main:focus-visible {
 }
 
 @media (max-width: 42rem) {
-  .shell--practice {
-    display: flex;
-    flex-direction: column;
-    min-block-size: 100svh;
-  }
-
-  .shell--practice > header {
-    padding-block: 0.25rem;
-  }
-
   .shell--practice > main {
     display: flex;
-    flex: 1;
     flex-direction: column;
-    margin-block: 0.375rem 0.75rem;
   }
 
-  .shell--practice .back-link {
-    align-self: flex-start;
-    margin-block-end: 0.25rem;
+  .practice-navigation--top {
+    display: none;
+  }
+
+  .practice-navigation--bottom {
+    display: flex;
+    inset-block-end: 0;
+    margin-inline: -0.5rem;
+    padding-block-end: max(0.375rem, env(safe-area-inset-bottom));
+    padding-inline: 0.5rem;
+    border-block-start: 1px solid #364563;
   }
 }

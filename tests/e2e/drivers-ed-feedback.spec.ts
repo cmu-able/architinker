@@ -18,10 +18,14 @@ test("the practice board fills most of a phone screen", async ({ page }) => {
       page.getByRole("group", { name: "Classification" }),
     );
     const card = await bounds(page.getByRole("region", { name: "Question" }));
+    const navigation = await bounds(
+      page.getByRole("navigation", { name: "Activity navigation" }),
+    );
 
     expect(board.bottom - board.top).toBeGreaterThan(viewport.height * 0.66);
     expect(card.bottom - card.top).toBeGreaterThan(viewport.height * 0.5);
-    expect(board.bottom).toBeLessThanOrEqual(viewport.height);
+    expect(board.bottom).toBeLessThan(navigation.top);
+    expect(navigation.bottom).toBeCloseTo(viewport.height, 0);
     expect(board.right - board.left).toBeGreaterThan(viewport.width * 0.9);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -172,7 +176,7 @@ test("arrow keys commit the classification in the matching direction", async ({
     await page
       .getByRole("link", { name: "Open Driver’s Ed development preview" })
       .click();
-    await page.getByRole("link", { name: "Back to activities" }).focus();
+    await expect(page.getByRole("main")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("region", { name: "Question" })).toBeFocused();
     await page.keyboard.press(key);

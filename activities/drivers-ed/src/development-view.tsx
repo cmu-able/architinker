@@ -158,15 +158,8 @@ export function DriversEdDevelopmentView({
   }
 
   return (
-    <div
-      className={
-        stages.length ? "drivers-ed drivers-ed--playable" : "drivers-ed"
-      }
-    >
-      <h1>Driver’s Ed</h1>
-      <p className="drivers-ed-intro">
-        Practice classifying candidate architectural drivers and requirements.
-      </p>
+    <div className="drivers-ed">
+      <h1 className="drivers-ed-title">Driver’s Ed</h1>
       <p className="drivers-ed-note" role="note">
         {stages.length > 0
           ? "Development preview. This example uses synthetic content."
