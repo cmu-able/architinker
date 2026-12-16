@@ -160,11 +160,9 @@ export function DriversEdDevelopmentView({
   return (
     <div className="drivers-ed">
       <h1 className="drivers-ed-title">Driver’s Ed</h1>
-      <p className="drivers-ed-note" role="note">
-        {stages.length > 0
-          ? "Development preview. This example uses synthetic content."
-          : "Development preview. Practice is unavailable in this build."}
-      </p>
+      {stages.length === 0 && (
+        <p role="note">Practice is unavailable in this build.</p>
+      )}
       {stage && (
         <div
           className="drivers-ed-board"

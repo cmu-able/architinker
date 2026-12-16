@@ -20,12 +20,11 @@ test("opens the Driver’s Ed preview and returns to the activities", async ({
     .click();
   await expect(page).toHaveURL(/#\/activities\/drivers-ed$/);
   await expect(page).toHaveTitle("Driver’s Ed | ArchiTinker");
-  await expect(
-    page.getByRole("heading", { name: "Driver’s Ed", level: 1 }),
-  ).toBeVisible();
-  await expect(page.getByRole("note")).toHaveText(
-    "Development preview. This example uses synthetic content.",
-  );
+  await expect(page.getByRole("note")).toBeHidden();
+  const heading = page.getByRole("heading", { name: "Driver’s Ed", level: 1 });
+  expect(
+    await heading.evaluate((element) => element.getBoundingClientRect().height),
+  ).toBeLessThanOrEqual(1);
   await expect(
     page.getByRole("button", { name: "Business constraint" }),
   ).toBeVisible();
@@ -37,17 +36,16 @@ test("opens the Driver’s Ed preview and returns to the activities", async ({
   const navPosition = await navigation.evaluate(
     (element) => element.getBoundingClientRect().top,
   );
-  const titlePosition = await page
-    .getByRole("heading", { name: "Driver’s Ed", level: 1 })
-    .evaluate((element) => element.getBoundingClientRect().top);
-  if (isMobile) expect(navPosition).toBeGreaterThan(titlePosition);
-  else expect(navPosition).toBeLessThan(titlePosition);
+  const question = page.getByRole("region", { name: "Question" });
+  const questionPosition = await question.evaluate(
+    (element) => element.getBoundingClientRect().top,
+  );
+  if (isMobile) expect(navPosition).toBeGreaterThan(questionPosition);
+  else expect(navPosition).toBeLessThan(questionPosition);
   await expect(description).toBeHidden();
 
   await page.reload();
-  await expect(
-    page.getByRole("heading", { name: "Driver’s Ed", level: 1 }),
-  ).toBeVisible();
+  await expect(question).toBeVisible();
 
   await navigation.getByRole("link", { name: "Back to activities" }).click();
   await expect(
@@ -55,7 +53,5 @@ test("opens the Driver’s Ed preview and returns to the activities", async ({
   ).toBeVisible();
 
   await page.goBack();
-  await expect(
-    page.getByRole("heading", { name: "Driver’s Ed", level: 1 }),
-  ).toBeVisible();
+  await expect(question).toBeVisible();
 });
