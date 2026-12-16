@@ -6,7 +6,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --project tsconfig.json && tsc --project tsconfig.domain.json"
+    "typecheck": "tsc --project tsconfig.json"
   },
   "peerDependencies": {
     "react": "19.3.1"

@@ -27,7 +27,7 @@ pnpm check
 
 The development container includes Chromium’s system libraries. On a fresh Linux host, run `pnpm exec playwright install --with-deps chromium` to install the browser and its system libraries together.
 
-`pnpm check` runs formatting, lint, TypeScript checking, unit and boundary tests, a production build, and Chromium navigation smoke tests in desktop and mobile emulation. Run `pnpm test` for the Node tests or `pnpm format` to apply formatting.
+`pnpm check` runs formatting, lint, TypeScript checking, architecture conformance, unit tests, a production build, and Chromium navigation smoke tests in desktop and mobile emulation. Run `pnpm check:architecture` for the import boundaries and platform-neutral domain type check, `pnpm test` for the Node tests, or `pnpm format` to apply formatting.
 
 ## Static build
 
