@@ -7,7 +7,7 @@ import { loadBank } from "../../tools/content/drivers-ed.ts";
 
 export default defineConfig(({ command, mode, isPreview }) => {
   const usesPreviewBuild = mode === "drivers-ed-preview";
-  let previewStage: ComponentProps<typeof DriversEdDevelopmentView>["stage"];
+  let previewStages: ComponentProps<typeof DriversEdDevelopmentView>["stages"];
   if (!isPreview && (command === "serve" || usesPreviewBuild)) {
     const bankPath = new URL(
       "../../content/drivers-ed/bank.yaml",
@@ -17,12 +17,16 @@ export default defineConfig(({ command, mode, isPreview }) => {
       fileURLToPath(bankPath),
       fileURLToPath(new URL("taxonomy.yaml", bankPath)),
     );
-    // shortcut: expose one synthetic stage until the approved bank is wired in.
-    previewStage = bank.questions.find(
-      (question) => question.id === "synthetic-storage",
-    )?.stages[0];
-    if (!previewStage)
-      throw new Error("Missing the Driver’s Ed preview stage.");
+    // shortcut: use two synthetic questions until the approved bank is wired in.
+    previewStages = ["synthetic-storage", "synthetic-cancellation"].map(
+      (id) => {
+        const stage = bank.questions.find((question) => question.id === id)
+          ?.stages[0];
+        if (!stage)
+          throw new Error(`Missing Driver’s Ed preview stage for ${id}.`);
+        return stage;
+      },
+    );
   }
 
   return {
@@ -34,7 +38,8 @@ export default defineConfig(({ command, mode, isPreview }) => {
         : "dist",
     },
     define: {
-      __DRIVERS_ED_PREVIEW_STAGE__: JSON.stringify(previewStage) ?? "undefined",
+      __DRIVERS_ED_PREVIEW_STAGES__:
+        JSON.stringify(previewStages) ?? "undefined",
     },
   };
 });

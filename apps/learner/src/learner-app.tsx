@@ -6,9 +6,9 @@ import {
   type ComponentProps,
 } from "react";
 
-declare const __DRIVERS_ED_PREVIEW_STAGE__: ComponentProps<
+declare const __DRIVERS_ED_PREVIEW_STAGES__: ComponentProps<
   typeof DriversEdDevelopmentView
->["stage"];
+>["stages"];
 
 const homeRoute = "#/";
 const driversEdRoute = `#/activities/${activityId}`;
@@ -53,7 +53,7 @@ export function LearnerApp() {
             <a className="back-link" href={homeRoute}>
               Back to activities
             </a>
-            <DriversEdDevelopmentView stage={__DRIVERS_ED_PREVIEW_STAGE__} />
+            <DriversEdDevelopmentView stages={__DRIVERS_ED_PREVIEW_STAGES__} />
           </>
         ) : route === homeRoute ? (
           <>

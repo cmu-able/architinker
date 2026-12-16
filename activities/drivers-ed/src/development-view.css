@@ -60,7 +60,8 @@
   border-color: #b9c4b9;
 }
 
-.drivers-ed-board :focus-visible {
+.drivers-ed-card:focus-visible,
+.drivers-ed-board button:focus-visible {
   outline: 2px solid #174d40;
   outline-offset: 2px;
 }

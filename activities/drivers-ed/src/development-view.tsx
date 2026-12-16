@@ -10,16 +10,20 @@ import "./development-view.css";
 const categories = ["BC", "FR", "QA", "TC"] as const;
 
 export function DriversEdDevelopmentView({
-  stage,
+  stages = [],
 }: {
-  stage?: ClassificationStage;
+  stages?: readonly ClassificationStage[];
 }) {
-  const [answer, setAnswer] = useState<Category>();
-  const feedback = useRef<HTMLElement>(null);
+  const [{ index, answer }, setAttempt] = useState<{
+    index: number;
+    answer?: Category;
+  }>({ index: 0 });
+  const stage = stages[index];
+  const card = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (answer) feedback.current?.focus();
-  }, [answer]);
+    if (answer || index > 0) card.current?.focus();
+  }, [answer, index]);
 
   return (
     <>
@@ -28,7 +32,7 @@ export function DriversEdDevelopmentView({
         Practice classifying candidate architectural drivers and requirements.
       </p>
       <p role="note">
-        {stage
+        {stages.length > 0
           ? "Development preview. This example uses synthetic content."
           : "Development preview. Practice is unavailable in this build."}
       </p>
@@ -42,7 +46,7 @@ export function DriversEdDevelopmentView({
           {answer ? (
             <section
               className="drivers-ed-card"
-              ref={feedback}
+              ref={card}
               tabIndex={-1}
               aria-labelledby="drivers-ed-feedback"
               aria-describedby="drivers-ed-outcome drivers-ed-accepted drivers-ed-rationale drivers-ed-takeaway"
@@ -63,11 +67,29 @@ export function DriversEdDevelopmentView({
                 {stage.feedback[answer].rationale}
               </p>
               <p id="drivers-ed-takeaway">{stage.takeaway}</p>
+              <button
+                type="button"
+                onClick={() =>
+                  setAttempt((current) =>
+                    current.index === index && current.answer
+                      ? { index: index + 1 }
+                      : current,
+                  )
+                }
+              >
+                {index + 1 < stages.length ? "Next" : "Finish"}
+              </button>
             </section>
           ) : (
-            <div className="drivers-ed-card drivers-ed-question">
+            <section
+              className="drivers-ed-card drivers-ed-question"
+              ref={card}
+              tabIndex={-1}
+              aria-label="Question"
+              aria-describedby="drivers-ed-statement"
+            >
               <p id="drivers-ed-statement">{stage.statement}</p>
-            </div>
+            </section>
           )}
           {categories.map((category) => (
             <button
@@ -75,12 +97,29 @@ export function DriversEdDevelopmentView({
               type="button"
               data-category={category}
               disabled={answer !== undefined}
-              onClick={() => setAnswer((committed) => committed ?? category)}
+              onClick={() =>
+                setAttempt((current) =>
+                  current.index === index && !current.answer
+                    ? { index, answer: category }
+                    : current,
+                )
+              }
             >
               <span>{categoryLabels[category]}</span>
             </button>
           ))}
         </div>
+      )}
+      {!stage && index > 0 && (
+        <section
+          className="drivers-ed-card"
+          ref={card}
+          tabIndex={-1}
+          aria-labelledby="drivers-ed-complete"
+        >
+          <h2 id="drivers-ed-complete">Practice complete</h2>
+          <p>You classified {stages.length} practice questions.</p>
+        </section>
       )}
     </>
   );

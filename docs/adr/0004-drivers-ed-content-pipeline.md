@@ -8,4 +8,4 @@ Identify a bundle with the activity ID, author-supplied bank version, and embedd
 
 The compiler checks plausible revision and evidence declarations within a bank. Comparing declarations against published revisions and maintaining release manifests with content hashes and algorithm versions are M5 work.
 
-The local development server and the `drivers-ed-preview` build mode reuse bank validation and pass one synthetic stage through the activity’s public view. The preview build writes to a separate directory from the default learner build.
+The local development server and the `drivers-ed-preview` build mode reuse bank validation and pass the selected synthetic stages through the activity’s public view in practice order. The activity owns advancement. The preview build writes to a separate directory from the default learner build.

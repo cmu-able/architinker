@@ -1,6 +1,6 @@
 # ArchiTinker
 
-ArchiTinker is a suite for formative software architecture practice. Driver’s Ed has a playable local preview with one synthetic classification question.
+ArchiTinker is a suite for formative software architecture practice. Driver’s Ed has a playable local preview with two synthetic classification questions.
 
 ## Local development
 
@@ -31,7 +31,7 @@ The development container includes Chromium’s system libraries. On a fresh Lin
 
 ## Driver’s Ed content
 
-Run `pnpm dev` and open Driver’s Ed to try the synthetic classification question. The default development server and the separate `drivers-ed-preview` build used by Playwright both load this fixture.
+Run `pnpm dev` and open Driver’s Ed to try the two-question practice. The default development server and the separate `drivers-ed-preview` build used by Playwright both load these fixtures.
 
 Run `pnpm content:validate` to validate the default YAML bank. The [M0 review demo and authoring notes](content/drivers-ed/README.md) show how to build a bundle, export JSON Schema, and reproduce a validation failure.
 

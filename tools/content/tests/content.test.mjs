@@ -16,7 +16,7 @@ function runContent(...args) {
 test("content validation accepts a complete YAML bank and diagnoses missing answer feedback", () => {
   const valid = runContent("validate", "content/drivers-ed/bank.yaml");
   assert.equal(valid.status, 0, valid.stderr);
-  assert.match(valid.stdout, /Validated 1 question/);
+  assert.match(valid.stdout, /Validated 2 question/);
 
   const invalid = runContent(
     "validate",

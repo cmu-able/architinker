@@ -90,3 +90,38 @@ test("committing a classification shows answer-specific feedback", async ({
     await expect(page.getByRole("button", { name })).toBeDisabled();
   }
 });
+
+test("keeps feedback visible until the learner advances", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/#/activities/drivers-ed");
+
+  const next = page.getByRole("button", { name: "Next", exact: true });
+  const feedback = page.getByRole("region", { name: "Feedback" });
+  const quality = page.getByRole("button", { name: "Quality attribute" });
+  const nextStatement = page.getByText(
+    "The reservation system must let customers cancel a booking.",
+  );
+
+  await expect(next).toBeHidden();
+  await quality.click();
+  await expect(feedback).toBeVisible();
+  await page.clock.fastForward(30_000);
+  await expect(feedback).toBeVisible();
+  await expect(nextStatement).toBeHidden();
+  await expect(quality).toBeDisabled();
+  await expect(next).toBeVisible();
+  await next.click();
+
+  await expect(nextStatement).toBeVisible();
+  await expect(page.getByRole("region", { name: "Question" })).toBeFocused();
+  await expect(feedback).toBeHidden();
+  await expect(quality).toBeEnabled();
+  await page.getByRole("button", { name: "Functional requirement" }).click();
+  await expect(feedback.getByText("Correct", { exact: true })).toBeVisible();
+
+  await feedback.getByRole("button", { name: "Finish" }).click();
+  await expect(
+    page.getByRole("region", { name: "Practice complete" }),
+  ).toBeFocused();
+  await expect(feedback).toBeHidden();
+});

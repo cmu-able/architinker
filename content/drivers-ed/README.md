@@ -8,7 +8,7 @@ pnpm --silent content:build
 pnpm content:validate tools/content/tests/fixtures/missing-feedback.yaml
 ```
 
-The first command validates the one-question synthetic draft bank. The second prints a JSON bundle with the versioned taxonomy and an empty `questions` array because the draft has no human approval. The last command exits with status 1 and reports `questions.0.stages.0.feedback.QA`. To see the approved-content path, run `node --test tools/content/tests/content.test.mjs`. The test uses temporary records with simulated review metadata, checks exact output bytes across reordered input, and verifies that an invalid bank produces no bundle.
+The first command validates the two-question synthetic draft bank. The second prints a JSON bundle with the versioned taxonomy and an empty `questions` array because both questions are drafts. The last command exits with status 1 and reports `questions.0.stages.0.feedback.QA`. To see the approved-content path, run `node --test tools/content/tests/content.test.mjs`. The test uses temporary records with simulated review metadata, checks exact output bytes across reordered input, and verifies that an invalid bank produces no bundle.
 
 ## Authoring
 
