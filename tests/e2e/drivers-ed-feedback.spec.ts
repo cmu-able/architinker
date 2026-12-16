@@ -163,3 +163,33 @@ test("arrow keys commit the classification in the matching direction", async ({
     await expect(explanation).toBeVisible();
   }
 });
+
+test("a fresh Enter press advances or finishes from the focused feedback card", async ({
+  page,
+}) => {
+  await page.goto("/#/activities/drivers-ed");
+
+  const feedback = page.getByRole("region", { name: "Feedback" });
+  await page.getByRole("button", { name: "Quality attribute" }).focus();
+  await page.keyboard.down("Enter");
+  await expect(feedback).toBeFocused();
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(feedback).toBeFocused();
+  await expect(feedback.getByRole("button", { name: "Next" })).toBeVisible();
+
+  await page.keyboard.press("Enter");
+  const question = page.getByRole("region", { name: "Question" });
+  await expect(question).toBeFocused();
+  await expect(question).toContainText(
+    "The reservation system must let customers cancel a booking.",
+  );
+
+  await page.keyboard.press("ArrowLeft");
+  await expect(feedback).toBeFocused();
+  await expect(feedback.getByRole("button", { name: "Finish" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("region", { name: "Practice complete" }),
+  ).toBeFocused();
+});

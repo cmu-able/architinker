@@ -49,6 +49,29 @@ export function DriversEdDevelopmentView({
     if (!event.repeat) commitAnswer(control.category);
   }
 
+  function advance() {
+    setAttempt((current) =>
+      current.index === index && current.answer
+        ? { index: index + 1 }
+        : current,
+    );
+  }
+
+  function handleFeedbackKey(event: KeyboardEvent<HTMLElement>) {
+    if (
+      event.key !== "Enter" ||
+      event.target !== event.currentTarget ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
+      return;
+
+    event.preventDefault();
+    if (!event.repeat) advance();
+  }
+
   return (
     <>
       <h1>Driver’s Ed</h1>
@@ -75,6 +98,8 @@ export function DriversEdDevelopmentView({
               tabIndex={-1}
               aria-labelledby="drivers-ed-feedback"
               aria-describedby="drivers-ed-outcome drivers-ed-accepted drivers-ed-rationale drivers-ed-takeaway"
+              aria-keyshortcuts="Enter"
+              onKeyDown={handleFeedbackKey}
             >
               <h2 id="drivers-ed-feedback">Feedback</h2>
               <p id="drivers-ed-outcome">
@@ -92,16 +117,7 @@ export function DriversEdDevelopmentView({
                 {stage.feedback[answer].rationale}
               </p>
               <p id="drivers-ed-takeaway">{stage.takeaway}</p>
-              <button
-                type="button"
-                onClick={() =>
-                  setAttempt((current) =>
-                    current.index === index && current.answer
-                      ? { index: index + 1 }
-                      : current,
-                  )
-                }
-              >
+              <button type="button" onClick={advance}>
                 {index + 1 < stages.length ? "Next" : "Finish"}
               </button>
             </section>
