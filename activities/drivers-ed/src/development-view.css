@@ -28,6 +28,21 @@
   font-weight: 650;
   touch-action: pinch-zoom;
   user-select: none;
+  translate: clamp(-3rem, calc(var(--swipe-x, 0px) * 0.6), 3rem)
+    clamp(-3rem, calc(var(--swipe-y, 0px) * 0.6), 3rem);
+  transition: translate 170ms ease-out;
+}
+
+.drivers-ed-question[data-dragging="true"] {
+  box-shadow: 0 0.5rem 1.25rem rgb(23 77 64 / 14%);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drivers-ed-question {
+    translate: none;
+    transition: none;
+  }
 }
 
 .drivers-ed-input {
@@ -68,6 +83,7 @@
 }
 
 .drivers-ed-board button[data-swipe-preview="true"] {
+  z-index: 1;
   background: #174d40;
   color: #fff;
 }
