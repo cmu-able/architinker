@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   categoryLabels,
   classificationOutcome,
@@ -7,7 +7,12 @@ import {
 } from "./domain/classification.ts";
 import "./development-view.css";
 
-const categories = ["BC", "FR", "QA", "TC"] as const;
+const answerControls = [
+  { category: "BC", key: "ArrowUp" },
+  { category: "FR", key: "ArrowLeft" },
+  { category: "QA", key: "ArrowRight" },
+  { category: "TC", key: "ArrowDown" },
+] as const;
 
 export function DriversEdDevelopmentView({
   stages = [],
@@ -24,6 +29,25 @@ export function DriversEdDevelopmentView({
   useEffect(() => {
     if (answer || index > 0) card.current?.focus();
   }, [answer, index]);
+
+  function commitAnswer(category: Category) {
+    setAttempt((current) =>
+      current.index === index && !current.answer
+        ? { index, answer: category }
+        : current,
+    );
+  }
+
+  function handleArrowKey(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+      return;
+
+    const control = answerControls.find(({ key }) => key === event.key);
+    if (!control) return;
+
+    event.preventDefault();
+    if (!event.repeat) commitAnswer(control.category);
+  }
 
   return (
     <>
@@ -42,6 +66,7 @@ export function DriversEdDevelopmentView({
           role="group"
           aria-label="Classification"
           aria-describedby={answer ? undefined : "drivers-ed-statement"}
+          onKeyDown={answer ? undefined : handleArrowKey}
         >
           {answer ? (
             <section
@@ -84,26 +109,26 @@ export function DriversEdDevelopmentView({
             <section
               className="drivers-ed-card drivers-ed-question"
               ref={card}
-              tabIndex={-1}
+              tabIndex={0}
               aria-label="Question"
-              aria-describedby="drivers-ed-statement"
+              aria-describedby="drivers-ed-statement drivers-ed-keyboard"
             >
-              <p id="drivers-ed-statement">{stage.statement}</p>
+              <div>
+                <p id="drivers-ed-statement">{stage.statement}</p>
+                <p className="drivers-ed-keyboard" id="drivers-ed-keyboard">
+                  Use the arrow keys or choose an answer button.
+                </p>
+              </div>
             </section>
           )}
-          {categories.map((category) => (
+          {answerControls.map(({ category, key }) => (
             <button
               key={category}
               type="button"
               data-category={category}
+              aria-keyshortcuts={key}
               disabled={answer !== undefined}
-              onClick={() =>
-                setAttempt((current) =>
-                  current.index === index && !current.answer
-                    ? { index, answer: category }
-                    : current,
-                )
-              }
+              onClick={() => commitAnswer(category)}
             >
               <span>{categoryLabels[category]}</span>
             </button>

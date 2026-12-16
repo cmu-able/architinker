@@ -28,6 +28,11 @@
   font-weight: 650;
 }
 
+.drivers-ed-keyboard {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
 .drivers-ed-card p:last-child,
 .drivers-ed-card dd {
   margin: 0;

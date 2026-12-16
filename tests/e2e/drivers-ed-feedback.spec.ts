@@ -125,3 +125,41 @@ test("keeps feedback visible until the learner advances", async ({ page }) => {
   ).toBeFocused();
   await expect(feedback).toBeHidden();
 });
+
+test("arrow keys commit the classification in the matching direction", async ({
+  page,
+}) => {
+  const feedback = page.getByRole("region", { name: "Feedback" });
+
+  for (const [key, rationale] of [
+    [
+      "ArrowUp",
+      "The mandate directly restricts the implementation technology.",
+    ],
+    ["ArrowDown", "The statement mandates a particular storage technology."],
+    [
+      "ArrowLeft",
+      "The statement prescribes a technology for storing bookings.",
+    ],
+    [
+      "ArrowRight",
+      "The statement names a technology and gives no quality target.",
+    ],
+  ] as const) {
+    await page.goto("/");
+    await page
+      .getByRole("link", { name: "Open Driver’s Ed development preview" })
+      .click();
+    await page.getByRole("link", { name: "Back to activities" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("region", { name: "Question" })).toBeFocused();
+    await page.keyboard.press(key);
+
+    const explanation = feedback.getByText(rationale, { exact: true });
+    await expect(explanation).toBeVisible();
+    await expect(feedback).toBeFocused();
+
+    await page.keyboard.press(key === "ArrowUp" ? "ArrowDown" : "ArrowUp");
+    await expect(explanation).toBeVisible();
+  }
+});
