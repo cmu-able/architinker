@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+  - activities/*
+
+engineStrict: true
+packageManagerStrictVersion: true

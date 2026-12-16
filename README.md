@@ -1,0 +1,38 @@
+# ArchiTinker
+
+ArchiTinker is a suite for formative software architecture practice. The current build includes a non-playable Driver’s Ed development preview that exercises the learner shell and activity boundary.
+
+## Local development
+
+Use Node **24.24.0** and pnpm **10.34.10**. With nvm, run the following from the repository root.
+
+```sh
+nvm install
+nvm use
+npm install --global pnpm@10.34.10
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open [the learner shell](http://localhost:5173/) and follow the Driver’s Ed link. A [direct development link](http://localhost:5173/#/activities/drivers-ed) also works.
+
+VS Code Dev Containers builds the pinned container and installs dependencies using the lockfile. Run `pnpm dev --host 0.0.0.0` inside it and open forwarded port 5173.
+
+## Checks
+
+```sh
+pnpm exec playwright install chromium
+pnpm check
+```
+
+The development container includes Chromium’s system libraries. On a fresh Linux host, run `pnpm exec playwright install --with-deps chromium` to install the browser and its system libraries together.
+
+`pnpm check` runs formatting, lint, TypeScript checking, unit and boundary tests, a production build, and Chromium navigation smoke tests in desktop and mobile emulation. Run `pnpm test` for the Node tests or `pnpm format` to apply formatting.
+
+## Static build
+
+Run `pnpm build` to write `apps/learner/dist/`. A static host can serve that directory at its root or below a path prefix with a trailing slash. Relative assets and the `#/activities/drivers-ed` route work without server rewrites. For a local production preview, run `pnpm --filter @architinker/learner preview`. S0 has no backend requirement or deployment workflow.
+
+## Project plans
+
+The authoritative plans are the [suite plan](docs/plans/ARCHITINKER-PLAN.md) and the [Driver’s Ed plan](docs/plans/DRIVERS-ED-PLAN.md). See [milestone status](docs/milestones.md) and [architecture decisions](docs/adr/).

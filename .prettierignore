@@ -1,0 +1,4 @@
+pnpm-lock.yaml
+# Preserve the owner-supplied plans verbatim.
+docs/plans/ARCHITINKER-PLAN.md
+docs/plans/DRIVERS-ED-PLAN.md

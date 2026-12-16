@@ -1,0 +1,31 @@
+{
+  "name": "architinker",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": "24.24.0",
+    "pnpm": "10.34.10"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @architinker/learner dev",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r run typecheck && tsc --project tsconfig.json",
+    "test": "node --test \"activities/*/tests/*.test.mjs\"",
+    "build": "pnpm --filter @architinker/learner build",
+    "test:e2e": "pnpm build && playwright test",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  }
+}

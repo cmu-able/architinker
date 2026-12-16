@@ -1,0 +1,10 @@
+{
+  "name": "ArchiTinker",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "node",
+  "forwardPorts": [5173],
+  "postCreateCommand": "pnpm install --frozen-lockfile"
+}
