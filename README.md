@@ -33,6 +33,8 @@ The development container includes Chromium’s system libraries. On a fresh Lin
 
 Run `pnpm dev` and open Driver’s Ed to try the two-question practice. The default development server and the separate `drivers-ed-preview` build used by Playwright both load these fixtures.
 
+The preview uses provisional swipe thresholds. A swipe needs at least 48 CSS pixels of travel along its primary axis, which must be at least 1.5 times the travel along the other axis.
+
 Run `pnpm content:validate` to validate the default YAML bank. The [M0 review demo and authoring notes](content/drivers-ed/README.md) show how to build a bundle, export JSON Schema, and reproduce a validation failure.
 
 ## Static build

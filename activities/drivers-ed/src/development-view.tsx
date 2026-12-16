@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import {
   categoryLabels,
   classificationOutcome,
@@ -8,11 +14,43 @@ import {
 import "./development-view.css";
 
 const answerControls = [
-  { category: "BC", key: "ArrowUp" },
-  { category: "FR", key: "ArrowLeft" },
-  { category: "QA", key: "ArrowRight" },
-  { category: "TC", key: "ArrowDown" },
+  { category: "BC", key: "ArrowUp", direction: "up" },
+  { category: "FR", key: "ArrowLeft", direction: "left" },
+  { category: "QA", key: "ArrowRight", direction: "right" },
+  { category: "TC", key: "ArrowDown", direction: "down" },
 ] as const;
+
+const minimumSwipeDistance = 48;
+const minimumAxisRatio = 1.5;
+
+type SwipeStart = Pick<
+  PointerEvent<HTMLElement>,
+  "pointerId" | "clientX" | "clientY"
+>;
+
+function swipeCategory(start: SwipeStart, end: PointerEvent<HTMLElement>) {
+  const dx = end.clientX - start.clientX;
+  const dy = end.clientY - start.clientY;
+  const horizontal = Math.abs(dx);
+  const vertical = Math.abs(dy);
+
+  let direction: (typeof answerControls)[number]["direction"];
+  if (
+    horizontal >= minimumSwipeDistance &&
+    horizontal >= vertical * minimumAxisRatio
+  ) {
+    direction = dx > 0 ? "right" : "left";
+  } else if (
+    vertical >= minimumSwipeDistance &&
+    vertical >= horizontal * minimumAxisRatio
+  ) {
+    direction = dy > 0 ? "down" : "up";
+  } else {
+    return;
+  }
+  return answerControls.find((control) => control.direction === direction)
+    ?.category;
+}
 
 export function DriversEdDevelopmentView({
   stages = [],
@@ -25,17 +63,52 @@ export function DriversEdDevelopmentView({
   }>({ index: 0 });
   const stage = stages[index];
   const card = useRef<HTMLElement>(null);
+  const swipeStart = useRef<SwipeStart>(null);
+  const [swipePreview, setSwipePreview] = useState<Category>();
 
   useEffect(() => {
     if (answer || index > 0) card.current?.focus();
   }, [answer, index]);
 
+  function clearSwipe() {
+    swipeStart.current = null;
+    setSwipePreview(undefined);
+  }
+
   function commitAnswer(category: Category) {
+    clearSwipe();
     setAttempt((current) =>
       current.index === index && !current.answer
         ? { index, answer: category }
         : current,
     );
+  }
+
+  function startSwipe(event: PointerEvent<HTMLElement>) {
+    const { pointerId, clientX, clientY } = event;
+    if (!event.isPrimary || event.button !== 0 || swipeStart.current) return;
+
+    event.currentTarget.setPointerCapture(pointerId);
+    swipeStart.current = { pointerId, clientX, clientY };
+  }
+
+  function previewSwipe(event: PointerEvent<HTMLElement>) {
+    const start = swipeStart.current;
+    if (start?.pointerId === event.pointerId)
+      setSwipePreview(swipeCategory(start, event));
+  }
+
+  function finishSwipe(event: PointerEvent<HTMLElement>) {
+    const start = swipeStart.current;
+    if (start?.pointerId !== event.pointerId) return;
+
+    const category = swipeCategory(start, event);
+    if (category) commitAnswer(category);
+    else clearSwipe();
+  }
+
+  function cancelSwipe(event: PointerEvent<HTMLElement>) {
+    if (swipeStart.current?.pointerId === event.pointerId) clearSwipe();
   }
 
   function handleArrowKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -127,12 +200,23 @@ export function DriversEdDevelopmentView({
               ref={card}
               tabIndex={0}
               aria-label="Question"
-              aria-describedby="drivers-ed-statement drivers-ed-keyboard"
+              aria-describedby="drivers-ed-statement drivers-ed-input"
+              onPointerDown={startSwipe}
+              onPointerMove={previewSwipe}
+              onPointerUp={finishSwipe}
+              onPointerCancel={cancelSwipe}
+              onLostPointerCapture={cancelSwipe}
             >
               <div>
                 <p id="drivers-ed-statement">{stage.statement}</p>
-                <p className="drivers-ed-keyboard" id="drivers-ed-keyboard">
-                  Use the arrow keys or choose an answer button.
+                <p
+                  className="drivers-ed-input"
+                  id="drivers-ed-input"
+                  role="status"
+                >
+                  {swipePreview
+                    ? `Release to select ${categoryLabels[swipePreview]}.`
+                    : "Swipe the card, use the arrow keys, or choose an answer button."}
                 </p>
               </div>
             </section>
@@ -142,6 +226,9 @@ export function DriversEdDevelopmentView({
               key={category}
               type="button"
               data-category={category}
+              data-swipe-preview={
+                swipePreview === category ? "true" : undefined
+              }
               aria-keyshortcuts={key}
               disabled={answer !== undefined}
               onClick={() => commitAnswer(category)}
