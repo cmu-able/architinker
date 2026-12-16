@@ -7,6 +7,28 @@ function bounds(locator: Locator) {
   });
 }
 
+test("the practice board fills most of a phone screen", async ({ page }) => {
+  for (const viewport of [
+    { width: 320, height: 740 },
+    { width: 393, height: 852 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/#/activities/drivers-ed");
+    const board = await bounds(
+      page.getByRole("group", { name: "Classification" }),
+    );
+    const card = await bounds(page.getByRole("region", { name: "Question" }));
+
+    expect(board.bottom - board.top).toBeGreaterThan(viewport.height * 0.66);
+    expect(card.bottom - card.top).toBeGreaterThan(viewport.height * 0.5);
+    expect(board.bottom).toBeLessThanOrEqual(viewport.height);
+    expect(board.right - board.left).toBeGreaterThan(viewport.width * 0.9);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(viewport.width);
+  }
+});
+
 test("positions the answer buttons around the question and replaces it with feedback", async ({
   page,
 }) => {

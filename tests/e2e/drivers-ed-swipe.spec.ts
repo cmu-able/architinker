@@ -124,16 +124,16 @@ test("short, diagonal, and interrupted drags leave the question ready", async ({
 test("a touch drag outside the question still scrolls the page", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 393, height: 500 });
+  await page.setViewportSize({ width: 393, height: 380 });
   await page.goto("/#/activities/drivers-ed");
   await expect(page.getByRole("region", { name: "Question" })).toBeVisible();
   const input = await page.context().newCDPSession(page);
 
   await input.send("Input.dispatchTouchEvent", {
     type: "touchStart",
-    touchPoints: [{ x: 5, y: 400 }],
+    touchPoints: [{ x: 5, y: 300 }],
   });
-  for (const y of [340, 280, 220]) {
+  for (const y of [240, 180, 120]) {
     await input.send("Input.dispatchTouchEvent", {
       type: "touchMove",
       touchPoints: [{ x: 5, y }],

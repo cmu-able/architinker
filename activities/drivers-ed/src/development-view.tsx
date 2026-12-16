@@ -158,7 +158,11 @@ export function DriversEdDevelopmentView({
   }
 
   return (
-    <>
+    <div
+      className={
+        stages.length ? "drivers-ed drivers-ed--playable" : "drivers-ed"
+      }
+    >
       <h1>Driver’s Ed</h1>
       <p className="drivers-ed-intro">
         Practice classifying candidate architectural drivers and requirements.
@@ -269,6 +273,6 @@ export function DriversEdDevelopmentView({
           <p>You classified {stages.length} practice questions.</p>
         </section>
       )}
-    </>
+    </div>
   );
 }

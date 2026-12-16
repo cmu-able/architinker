@@ -37,7 +37,9 @@ export function LearnerApp() {
   }, [route]);
 
   return (
-    <div className="shell">
+    <div
+      className={route === driversEdRoute ? "shell shell--practice" : "shell"}
+    >
       <header>
         <a
           className="wordmark"
