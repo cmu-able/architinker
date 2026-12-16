@@ -36,3 +36,5 @@ Run `pnpm build` to write `apps/learner/dist/`. A static host can serve that dir
 ## Project plans
 
 The authoritative plans are the [suite plan](docs/plans/ARCHITINKER-PLAN.md) and the [Driver’s Ed plan](docs/plans/DRIVERS-ED-PLAN.md). See [milestone status](docs/milestones.md) and [architecture decisions](docs/adr/).
+
+See the [contributor workflow](docs/contributing.md) for test-driven changes, architecture review, project hooks, and stacked pull requests.

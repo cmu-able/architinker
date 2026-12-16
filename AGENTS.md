@@ -4,5 +4,7 @@
 - Preserve agreed requirements. Treat proposed defaults as provisional and document routine, reversible choices. Ask the owner one substantive question at a time when a material ambiguity blocks the current milestone. Obtain approval before changing pedagogy, privacy, scope, or deployment.
 - Keep changes small and reviewable. Record consequential architectural choices in an ADR. Stop for owner review at each milestone and wait for approval before implementing the next one.
 - The learner shell owns navigation and lifecycle and uses activity public exports. Activities own interaction, feedback, and evaluation. Keep domain logic independent of React, browser storage, and HTTP. Place shared code in a shared package only when specific consumers require it.
+- Use the architecture-conformance skill for changes to module ownership, imports, or public interfaces. Run `pnpm check:architecture` and review the diff against the relevant ADRs.
+- For behavior changes, reproduce one failure through a public interface, make the smallest complete fix, and verify it passes. Keep the regression test with the fix. Use the [contributor workflow](docs/contributing.md) to prepare and verify focused PRs.
 - Use synthetic data during development. Deployment and collection of live student data require authorization and applicable institutional approval.
 - Run the checks relevant to the change. Report the commands actually run, their results, and any remaining issues or deviations.
