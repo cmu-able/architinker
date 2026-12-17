@@ -43,9 +43,7 @@ test("previews clear swipes and commits only when the learner releases", async (
     ],
   ] as const) {
     await page.goto("/");
-    await page
-      .getByRole("link", { name: "Open Driver’s Ed development preview" })
-      .click();
+    await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
     const start = await cardCenter(question);
 
     await input.send("Input.dispatchTouchEvent", {

@@ -15,9 +15,7 @@ test("opens the Driver’s Ed preview and returns to the activities", async ({
   ).toBeVisible();
   await expect(description).toBeVisible();
 
-  await page
-    .getByRole("link", { name: "Open Driver’s Ed development preview" })
-    .click();
+  await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
   await expect(page).toHaveURL(/#\/activities\/drivers-ed$/);
   await expect(page).toHaveTitle("Driver’s Ed | ArchiTinker");
   await expect(page.getByRole("note")).toBeHidden();

@@ -35,6 +35,8 @@
 }
 
 .drivers-ed-question {
+  --swipe-inline-limit: 2.25rem;
+
   display: grid;
   place-items: center;
   text-align: center;
@@ -44,7 +46,11 @@
   text-wrap: balance;
   touch-action: pinch-zoom;
   user-select: none;
-  translate: clamp(-3rem, calc(var(--swipe-x, 0px) * 0.6), 3rem)
+  translate: clamp(
+      calc(-1 * var(--swipe-inline-limit)),
+      calc(var(--swipe-x, 0px) * 0.6),
+      var(--swipe-inline-limit)
+    )
     clamp(-3rem, calc(var(--swipe-y, 0px) * 0.6), 3rem);
   transition: translate 170ms ease-out;
 }
@@ -249,5 +255,9 @@
     flex: 1;
     grid-template-rows: auto minmax(min-content, 1fr) auto;
     margin: 0.375rem -0.5rem 0;
+  }
+
+  .drivers-ed-question {
+    --swipe-inline-limit: 1rem;
   }
 }

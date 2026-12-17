@@ -1,4 +1,4 @@
-bank_version: m0-demo
+bank_version: m1-initial
 questions:
   - id: synthetic-storage
     revision: 1
@@ -58,3 +58,584 @@ questions:
             misconceptions: [topic-as-classification]
         takeaway: Classify a capability the system must provide as a functional requirement.
         related_questions: []
+  - id: ar-003
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: recognition
+    domain: retail
+    concepts:
+      - function-vs-quality
+      - delivery-vs-response-time
+    qa_subtypes:
+      - performance
+    stages:
+      - id: initial
+        statement: During normal load, 95% of product searches must complete within 300 milliseconds.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: No search implementation is prescribed.
+            misconceptions: []
+          BC:
+            rationale: The time bound applies to system operation rather than project delivery.
+            misconceptions: []
+          FR:
+            rationale: Searching is the underlying capability. This statement sets a time bound on that capability.
+            misconceptions:
+              - topic-as-classification
+          QA:
+            rationale: The response-time limit is a performance target. Define “normal load” before measuring whether searches meet it.
+            misconceptions: []
+        takeaway: A time bound on a runtime operation describes performance.
+        related_questions:
+          - ar-004
+  - id: ar-004
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: recognition
+    domain: retail
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Customers must be able to search products by name and category.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The search technology remains open.
+            misconceptions: []
+          BC:
+            rationale: This is a capability, not a restriction on the project.
+            misconceptions: []
+          FR:
+            rationale: This specifies a search capability and its supported criteria.
+            misconceptions: []
+          QA:
+            rationale: No latency, accuracy, or other search quality is required.
+            misconceptions:
+              - topic-as-classification
+        takeaway: A requirement that defines what users can do describes a system function.
+        related_questions:
+          - ar-003
+  - id: ar-005
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: recognition
+    domain: healthcare
+    concepts:
+      - technology-vs-quality
+      - business-vs-technical-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The application must run on the hospital’s existing Kubernetes platform.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: A deployment platform is mandated, limiting deployment alternatives.
+            misconceptions: []
+          BC:
+            rationale: The immediate restriction is technical even if hospital policy motivates it.
+            misconceptions:
+              - constraint-origin-confusion
+          FR:
+            rationale: No clinical capability is specified.
+            misconceptions:
+              - implementation-as-function
+          QA:
+            rationale: No deployment quality target is stated.
+            misconceptions:
+              - technology-as-quality
+        takeaway: A mandated deployment platform restricts the technical solution space.
+        related_questions: []
+  - id: ar-006
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: recognition
+    domain: healthcare
+    concepts:
+      - budget-vs-resource-efficiency
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The development budget must not exceed $750,000.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: No particular technology is mandated.
+            misconceptions: []
+          BC:
+            rationale: The available funding restricts feasible development choices.
+            misconceptions: []
+          FR:
+            rationale: No system behavior is specified.
+            misconceptions: []
+          QA:
+            rationale: The budget is not a measure of system resource efficiency.
+            misconceptions: []
+        takeaway: A cap on development spending is a business constraint.
+        related_questions:
+          - ar-023
+  - id: ar-014
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: discrimination
+    domain: transport
+    concepts:
+      - business-rules-vs-business-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The operator will not permit any increase in staffing for the new service.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: No automation technology is specified.
+            misconceptions: []
+          BC:
+            rationale: A staffing limit is a business resource constraint; automation may be one architectural response.
+            misconceptions: []
+          FR:
+            rationale: No automated capability is explicitly required.
+            misconceptions: []
+          QA:
+            rationale: No measurable usability or operational efficiency target is stated.
+            misconceptions: []
+        takeaway: A limit on the people available to operate a service constrains the business resources available for the solution.
+        related_questions:
+          - ar-016
+  - id: ar-016
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: discrimination
+    domain: transport
+    concepts:
+      - business-rules-vs-business-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The ticketing system must reject cancellation requests made at or after departure.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: No technology is prescribed.
+            misconceptions: []
+          BC:
+            rationale: The requirement specifies how the system enforces a cancellation rule.
+            misconceptions:
+              - business-rule-as-constraint
+          FR:
+            rationale: The ticketing system must check the departure time and reject ineligible cancellations.
+            misconceptions: []
+          QA:
+            rationale: The statement specifies permitted behavior rather than how well cancellation works.
+            misconceptions: []
+        takeaway: A domain rule that the software must enforce describes required system behavior.
+        related_questions:
+          - ar-014
+  - id: ar-017
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: discrimination
+    domain: education
+    concepts:
+      - technology-vs-quality
+      - business-vs-technical-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The learning application must use the university’s existing single sign-on provider.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The identity provider is fixed; architects must design around that integration.
+            misconceptions: []
+          BC:
+            rationale: The direct restriction is technical, regardless of the institutional source.
+            misconceptions:
+              - constraint-origin-confusion
+          FR:
+            rationale: The statement fixes a provider rather than defining a learner operation.
+            misconceptions:
+              - implementation-as-function
+          QA:
+            rationale: No authentication usability or security outcome is quantified or otherwise specified.
+            misconceptions:
+              - technology-as-quality
+        takeaway: A mandated integration provider is a technical constraint even when organizational policy requires it.
+        related_questions: []
+  - id: ar-019
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: discrimination
+    domain: education
+    concepts:
+      - function-vs-quality
+    qa_subtypes:
+      - usability
+    stages:
+      - id: initial
+        statement: At least 90% of first-time instructors must be able to publish an assignment within three minutes without assistance.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: No interaction technology or UI design is prescribed.
+            misconceptions: []
+          BC:
+            rationale: The time threshold measures a user task rather than a project deadline.
+            misconceptions: []
+          FR:
+            rationale: Publishing is the underlying function; the focus is how readily users perform it.
+            misconceptions:
+              - topic-as-classification
+          QA:
+            rationale: This is a usability requirement with a user population, task and success threshold.
+            misconceptions: []
+        takeaway: A success threshold for a defined group performing a task describes usability.
+        related_questions:
+          - ar-020
+  - id: ar-020
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: discrimination
+    domain: education
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Instructors must be able to publish assignments at a scheduled time.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: No scheduler technology is mandated.
+            misconceptions: []
+          BC:
+            rationale: A scheduled publication time is not a development deadline.
+            misconceptions: []
+          FR:
+            rationale: This defines a scheduling capability; the time is part of its functional semantics.
+            misconceptions: []
+          QA:
+            rationale: No usability or timeliness tolerance is specified.
+            misconceptions: []
+        takeaway: When scheduling is the capability being requested, the schedule is part of the functional requirement.
+        related_questions:
+          - ar-019
+  - id: ar-021
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: interpretation
+    domain: logistics
+    concepts:
+      - tactics-vs-requirements
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The approved architecture brief requires two independently deployed replicas of the tracking service.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The architecture brief fixes the deployment structure by requiring two independently deployed replicas. Availability may motivate that choice.
+            misconceptions: []
+          BC:
+            rationale: The stated restriction is on deployment structure, not business resources.
+            misconceptions: []
+          FR:
+            rationale: No shipment-tracking capability is defined.
+            misconceptions: []
+          QA:
+            rationale: Replication is a mechanism, not a required availability outcome.
+            misconceptions:
+              - technology-as-quality
+        takeaway: A mandated architectural tactic is a technical constraint in that context.
+        related_questions: []
+  - id: ar-022
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: interpretation
+    domain: logistics
+    concepts:
+      - budget-vs-resource-efficiency
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Company policy caps total annual spending on the tracking service at $100,000.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: No infrastructure or technology is mandated.
+            misconceptions: []
+          BC:
+            rationale: The stated cap is an externally imposed operating budget. It may drive efficiency goals but does not establish one for a particular workload.
+            misconceptions: []
+          FR:
+            rationale: No tracking behavior is defined.
+            misconceptions: []
+          QA:
+            rationale: The statement fixes a business spending envelope rather than a workload-specific resource efficiency target.
+            misconceptions: []
+        takeaway: A monetary cap on service operations is a business constraint.
+        related_questions:
+          - ar-023
+  - id: ar-023
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: interpretation
+    domain: logistics
+    concepts:
+      - budget-vs-resource-efficiency
+    qa_subtypes:
+      - performance
+    stages:
+      - id: initial
+        statement: At a workload of one million tracking updates per day, compute consumption must remain below 50 vCPU-hours per day.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: No compute platform is mandated.
+            misconceptions: []
+          BC:
+            rationale: The bound measures technical resource use under load, not a monetary budget.
+            misconceptions:
+              - any-cost-as-business
+          FR:
+            rationale: The number of updates is a workload condition; resource consumption is the focus.
+            misconceptions: []
+          QA:
+            rationale: "This is a resource efficiency requirement: consumption is bounded for a given workload."
+            misconceptions: []
+        takeaway: A limit on computing resources for a given workload describes resource efficiency.
+        related_questions:
+          - ar-006
+          - ar-022
+  - id: ar-029
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: interpretation
+    domain: media
+    concepts:
+      - technology-vs-quality
+      - business-vs-technical-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: A contractual integration specification requires the service to produce H.264 video.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The encoding format is mandated by the integration contract, constraining implementation choices.
+            misconceptions: []
+          BC:
+            rationale: The contractual origin does not change the technical nature of the restriction.
+            misconceptions:
+              - constraint-origin-confusion
+          FR:
+            rationale: Producing video is a capability, but the focus here is the prescribed encoding format.
+            misconceptions:
+              - implementation-as-function
+          QA:
+            rationale: No visual quality, bitrate or encoding performance target is stated.
+            misconceptions: []
+        takeaway: A contract can impose a technical constraint by mandating an interface or output format.
+        related_questions: []
+  - id: ar-030
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: interpretation
+    domain: media
+    concepts:
+      - business-rules-vs-business-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The service may be commercially offered only in countries covered by the company’s distribution licenses.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: No geographic detection technology is mandated.
+            misconceptions: []
+          BC:
+            rationale: The licensing scope restricts the business offering; it does not itself specify a geolocation or access-control feature.
+            misconceptions: []
+          FR:
+            rationale: A deployment or market restriction is stated, not a required software enforcement operation.
+            misconceptions: []
+          QA:
+            rationale: No quality of location enforcement is specified.
+            misconceptions: []
+        takeaway: A limit on where a company may offer a service constrains the business offering.
+        related_questions:
+          - ar-032
+  - id: ar-031
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: interpretation
+    domain: media
+    concepts:
+      - function-vs-quality
+      - tactics-vs-requirements
+    qa_subtypes:
+      - availability
+    stages:
+      - id: initial
+        statement: After a playback server fails, ongoing streams must resume within five seconds without user intervention.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: No failover or replication technology is mandated.
+            misconceptions: []
+          BC:
+            rationale: The time concerns service recovery rather than a project deadline.
+            misconceptions: []
+          FR:
+            rationale: Resuming is a behavior, but the primary concern is recovery quality after failure.
+            misconceptions:
+              - topic-as-classification
+          QA:
+            rationale: This expresses recoverability with a failure stimulus and response bound.
+            misconceptions: []
+        takeaway: A time bound for restoring service after a specified failure describes a recovery quality target.
+        related_questions: []
+  - id: ar-032
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-16
+    difficulty: interpretation
+    domain: media
+    concepts:
+      - business-rules-vs-business-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The service must reject requests to play titles for which the viewer’s country has no distribution license.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: No location or access-control technology is mandated.
+            misconceptions: []
+          BC:
+            rationale: Unlike the licensing restriction itself, this statement specifies software behavior.
+            misconceptions:
+              - business-rule-as-constraint
+          FR:
+            rationale: This specifies an access decision and domain rule that the system must enforce.
+            misconceptions: []
+          QA:
+            rationale: No accuracy or effectiveness target for country detection or enforcement is specified.
+            misconceptions: []
+        takeaway: A restriction becomes a functional requirement when the statement requires the system to enforce it.
+        related_questions:
+          - ar-030

@@ -155,6 +155,18 @@ export function loadBank(
   return { bank, taxonomy };
 }
 
+export function buildBank(bankPath: string, taxonomyPath?: string) {
+  const { bank, taxonomy } = loadBank(bankPath, taxonomyPath);
+  return {
+    activity_id: "drivers-ed",
+    bank_version: bank.bank_version,
+    taxonomy,
+    questions: bank.questions
+      .filter((question) => question.status === "approved")
+      .sort((first, second) => (first.id < second.id ? -1 : 1)),
+  };
+}
+
 function sortedKeys(_key: string, value: unknown) {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
     return value;
@@ -184,20 +196,11 @@ function run(args: string[]) {
   }
   if (!extra.length && (command === "validate" || command === "build-bank")) {
     const path = argument ?? defaultBank;
-    const { bank, taxonomy } = loadBank(path);
     if (command === "validate") {
+      const { bank } = loadBank(path);
       console.log(`Validated ${bank.questions.length} question(s) in ${path}.`);
     } else {
-      const questions = bank.questions
-        .filter((question) => question.status === "approved")
-        .sort((first, second) => (first.id < second.id ? -1 : 1));
-      const bundle = {
-        activity_id: "drivers-ed",
-        bank_version: bank.bank_version,
-        taxonomy,
-        questions,
-      };
-      console.log(JSON.stringify(bundle, sortedKeys, 2));
+      console.log(JSON.stringify(buildBank(path), sortedKeys, 2));
     }
     return;
   }

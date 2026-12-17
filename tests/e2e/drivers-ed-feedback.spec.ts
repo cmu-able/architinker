@@ -173,9 +173,7 @@ test("arrow keys commit the classification in the matching direction", async ({
     ],
   ] as const) {
     await page.goto("/");
-    await page
-      .getByRole("link", { name: "Open Driver’s Ed development preview" })
-      .click();
+    await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
     await expect(page.getByRole("main")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("region", { name: "Question" })).toBeFocused();
