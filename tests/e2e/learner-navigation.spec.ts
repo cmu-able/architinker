@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+test.use({ baseURL: "http://127.0.0.1:4174" });
+
 test("opens the Driver’s Ed preview and returns to the activities", async ({
   page,
 }) => {
@@ -19,6 +21,9 @@ test("opens the Driver’s Ed preview and returns to the activities", async ({
   await expect(page.getByRole("note")).toHaveText(
     "Development preview. This example uses synthetic content.",
   );
+  await expect(
+    page.getByRole("button", { name: "Business constraint" }),
+  ).toBeVisible();
   await expect(page.getByRole("main")).toBeFocused();
 
   await page.reload();

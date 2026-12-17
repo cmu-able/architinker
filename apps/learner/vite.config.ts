@@ -5,10 +5,10 @@ import type { ComponentProps } from "react";
 import { defineConfig } from "vite";
 import { loadBank } from "../../tools/content/drivers-ed.ts";
 
-export default defineConfig(({ mode, isPreview }) => {
-  const usesSyntheticQuestion = mode === "drivers-ed-preview";
+export default defineConfig(({ command, mode, isPreview }) => {
+  const usesPreviewBuild = mode === "drivers-ed-preview";
   let previewStage: ComponentProps<typeof DriversEdDevelopmentView>["stage"];
-  if (usesSyntheticQuestion && !isPreview) {
+  if (!isPreview && (command === "serve" || usesPreviewBuild)) {
     const bankPath = new URL(
       "../../content/drivers-ed/bank.yaml",
       import.meta.url,
@@ -29,7 +29,7 @@ export default defineConfig(({ mode, isPreview }) => {
     base: "./",
     plugins: [react()],
     build: {
-      outDir: usesSyntheticQuestion
+      outDir: usesPreviewBuild
         ? "node_modules/.cache/drivers-ed-preview"
         : "dist",
     },
