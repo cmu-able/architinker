@@ -26,9 +26,11 @@
   text-align: center;
   font-size: clamp(1.125rem, 3vw, 1.5rem);
   font-weight: 650;
+  touch-action: pinch-zoom;
+  user-select: none;
 }
 
-.drivers-ed-keyboard {
+.drivers-ed-input {
   font-size: 0.875rem;
   font-weight: 400;
 }
@@ -63,6 +65,11 @@
   background: #f5f6f1;
   color: #50635b;
   border-color: #b9c4b9;
+}
+
+.drivers-ed-board button[data-swipe-preview="true"] {
+  background: #174d40;
+  color: #fff;
 }
 
 .drivers-ed-card:focus-visible,
