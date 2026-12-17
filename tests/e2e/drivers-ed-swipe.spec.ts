@@ -149,3 +149,35 @@ test("a touch drag outside the question still scrolls the page", async ({
     .toBeGreaterThan(0);
   await expect(page.getByRole("region", { name: "Feedback" })).toBeHidden();
 });
+
+test("the question card follows a drag and returns after a canceled swipe", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#/activities/drivers-ed");
+  const question = page.getByRole("region", { name: "Question" });
+  const feedback = page.getByRole("region", { name: "Feedback" });
+  const { x, y } = await cardCenter(question);
+
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 28, y);
+  expect((await cardCenter(question)).x).toBeGreaterThan(x + 5);
+  await page.mouse.up();
+
+  await expect
+    .poll(async () => Math.abs((await cardCenter(question)).x - x))
+    .toBeLessThan(1);
+  await expect(feedback).toBeHidden();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 72, y);
+  await expect(question.getByRole("status")).toHaveText(
+    "Release to select Quality attribute.",
+  );
+  expect((await cardCenter(question)).x).toBeCloseTo(x, 0);
+  await page.mouse.up();
+  await expect(feedback).toBeFocused();
+});

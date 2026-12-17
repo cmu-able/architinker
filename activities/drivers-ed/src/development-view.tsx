@@ -71,8 +71,13 @@ export function DriversEdDevelopmentView({
   }, [answer, index]);
 
   function clearSwipe() {
+    if (!swipeStart.current) return;
+
     swipeStart.current = null;
     setSwipePreview(undefined);
+    card.current?.removeAttribute("data-dragging");
+    card.current?.style.removeProperty("--swipe-x");
+    card.current?.style.removeProperty("--swipe-y");
   }
 
   function commitAnswer(category: Category) {
@@ -89,13 +94,18 @@ export function DriversEdDevelopmentView({
     if (!event.isPrimary || event.button !== 0 || swipeStart.current) return;
 
     event.currentTarget.setPointerCapture(pointerId);
+    event.currentTarget.dataset.dragging = "true";
     swipeStart.current = { pointerId, clientX, clientY };
   }
 
   function previewSwipe(event: PointerEvent<HTMLElement>) {
     const start = swipeStart.current;
-    if (start?.pointerId === event.pointerId)
-      setSwipePreview(swipeCategory(start, event));
+    if (start?.pointerId !== event.pointerId) return;
+
+    const { style } = event.currentTarget;
+    style.setProperty("--swipe-x", `${event.clientX - start.clientX}px`);
+    style.setProperty("--swipe-y", `${event.clientY - start.clientY}px`);
+    setSwipePreview(swipeCategory(start, event));
   }
 
   function finishSwipe(event: PointerEvent<HTMLElement>) {
