@@ -29,3 +29,32 @@ questions:
             misconceptions: [technology-as-quality]
         takeaway: Classify a mandated implementation technology as a technical constraint.
         related_questions: []
+  - id: synthetic-cancellation
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: recognition
+    domain: reservations
+    concepts: [function-vs-quality]
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The reservation system must let customers cancel a booking.
+        accepted: [FR]
+        defensible: []
+        feedback:
+          TC:
+            rationale: Customers need a cancellation feature. The implementation is left open.
+            misconceptions: [topic-as-classification]
+          BC:
+            rationale: The statement describes an action the system must support for customers.
+            misconceptions: [topic-as-classification]
+          FR:
+            rationale: Canceling a booking is a capability the system must provide.
+            misconceptions: []
+          QA:
+            rationale: The statement specifies a capability. A quality target could specify how quickly cancellation must complete.
+            misconceptions: [topic-as-classification]
+        takeaway: Classify a capability the system must provide as a functional requirement.
+        related_questions: []
