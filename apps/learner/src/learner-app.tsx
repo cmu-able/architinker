@@ -1,5 +1,14 @@
 import { activityId, DriversEdDevelopmentView } from "@architinker/drivers-ed";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type ComponentProps,
+} from "react";
+
+declare const __DRIVERS_ED_PREVIEW_STAGE__: ComponentProps<
+  typeof DriversEdDevelopmentView
+>["stage"];
 
 const homeRoute = "#/";
 const driversEdRoute = `#/activities/${activityId}`;
@@ -44,7 +53,7 @@ export function LearnerApp() {
             <a className="back-link" href={homeRoute}>
               Back to activities
             </a>
-            <DriversEdDevelopmentView />
+            <DriversEdDevelopmentView stage={__DRIVERS_ED_PREVIEW_STAGE__} />
           </>
         ) : route === homeRoute ? (
           <>

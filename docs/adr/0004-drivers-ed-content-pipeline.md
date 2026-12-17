@@ -7,3 +7,5 @@ Keep the authored YAML, versioned taxonomy, and Zod schemas in `content/drivers-
 Identify a bundle with the activity ID, author-supplied bank version, and embedded versioned taxonomy. Sort questions by ID and JSON object keys by code unit. Preserve authored array order within questions and taxonomy, including stage order. Emit UTF-8 JSON with a final newline and no build timestamp or source path. Validate the complete bank before emitting any JSON. An approved question can link only to another approved question so every related-question link resolves in the bundle.
 
 The compiler checks plausible revision and evidence declarations within a bank. Comparing declarations against published revisions and maintaining release manifests with content hashes and algorithm versions are M5 work.
+
+The `drivers-ed-preview` build mode reuses bank validation at build time and passes one synthetic stage through the activity’s public view. Its build output is separate from the default learner build and the approved bundle.

@@ -12,7 +12,7 @@ export default defineConfig({
   ],
   webServer: {
     command:
-      "pnpm --filter @architinker/learner preview --host 127.0.0.1 --port 4173 --strictPort",
+      "pnpm --filter @architinker/learner preview --mode drivers-ed-preview --host 127.0.0.1 --port 4173 --strictPort",
     url: baseURL,
   },
 });
