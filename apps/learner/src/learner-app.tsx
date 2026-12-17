@@ -22,8 +22,30 @@ function readRoute() {
   return window.location.hash || homeRoute;
 }
 
+function PracticeNavigation({ position }: { position: "top" | "bottom" }) {
+  return (
+    <nav
+      className={`practice-navigation practice-navigation--${position}`}
+      aria-label="Activity navigation"
+    >
+      <a
+        className="practice-back"
+        href={homeRoute}
+        aria-label="Back to activities"
+      >
+        <span aria-hidden="true">←</span>
+      </a>
+      <div className="practice-location">
+        ArchiTinker <span aria-hidden="true">/</span>{" "}
+        <strong aria-current="page">Driver’s Ed</strong>
+      </div>
+    </nav>
+  );
+}
+
 export function LearnerApp() {
   const route = useSyncExternalStore(subscribeToRoute, readRoute);
+  const isPractice = route === driversEdRoute;
   const main = useRef<HTMLElement>(null);
   const previousRoute = useRef(route);
 
@@ -37,24 +59,26 @@ export function LearnerApp() {
   }, [route]);
 
   return (
-    <div className="shell">
-      <header>
-        <a
-          className="wordmark"
-          href={homeRoute}
-          aria-current={route === homeRoute ? "page" : undefined}
-        >
-          ArchiTinker
-        </a>
-      </header>
+    <div className={isPractice ? "shell shell--practice" : "shell"}>
+      {isPractice ? (
+        <PracticeNavigation position="top" />
+      ) : (
+        <header>
+          <a
+            className="wordmark"
+            href={homeRoute}
+            aria-current={route === homeRoute ? "page" : undefined}
+          >
+            <span className="wordmark-icon" aria-hidden="true">
+              A
+            </span>
+            ArchiTinker
+          </a>
+        </header>
+      )}
       <main ref={main} tabIndex={-1}>
-        {route === driversEdRoute ? (
-          <>
-            <a className="back-link" href={homeRoute}>
-              Back to activities
-            </a>
-            <DriversEdDevelopmentView stages={__DRIVERS_ED_PREVIEW_STAGES__} />
-          </>
+        {isPractice ? (
+          <DriversEdDevelopmentView stages={__DRIVERS_ED_PREVIEW_STAGES__} />
         ) : route === homeRoute ? (
           <>
             <h1>Software architecture practice</h1>
@@ -78,6 +102,7 @@ export function LearnerApp() {
           </>
         )}
       </main>
+      {isPractice && <PracticeNavigation position="bottom" />}
     </div>
   );
 }
