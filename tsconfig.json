@@ -5,6 +5,7 @@
   },
   "include": [
     "playwright.config.ts",
+    "activities/*/tests/**/*.ts",
     "tests/e2e/**/*.ts",
     "tools/content/**/*.ts"
   ]

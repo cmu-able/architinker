@@ -6,9 +6,9 @@ import {
   type ComponentProps,
 } from "react";
 
-declare const __DRIVERS_ED_STAGES__: ComponentProps<
-  typeof DriversEdDevelopmentView
->["stages"];
+declare const __DRIVERS_ED_STAGES__: NonNullable<
+  ComponentProps<typeof DriversEdDevelopmentView>["stages"]
+>;
 
 const homeRoute = "#/";
 const driversEdRoute = `#/activities/${activityId}`;

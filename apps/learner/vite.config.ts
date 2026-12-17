@@ -7,7 +7,9 @@ import { buildBank, loadBank } from "../../tools/content/drivers-ed.ts";
 
 export default defineConfig(({ mode, isPreview }) => {
   const usesPreviewBuild = mode === "drivers-ed-preview";
-  let stages: ComponentProps<typeof DriversEdDevelopmentView>["stages"];
+  let stages: NonNullable<
+    ComponentProps<typeof DriversEdDevelopmentView>["stages"]
+  > = [];
   if (!isPreview) {
     const bankPath = fileURLToPath(
       new URL("../../content/drivers-ed/bank.yaml", import.meta.url),
@@ -27,7 +29,7 @@ export default defineConfig(({ mode, isPreview }) => {
     } else {
       const { questions } = buildBank(bankPath, taxonomyPath);
       // M1 practices the initial stage of each question. M2 adds contextual stages.
-      stages = questions.flatMap((question) => question.stages.slice(0, 1));
+      stages = questions.map(({ stages: [initial] }) => initial);
     }
   }
 
@@ -40,7 +42,7 @@ export default defineConfig(({ mode, isPreview }) => {
         : "dist",
     },
     define: {
-      __DRIVERS_ED_STAGES__: JSON.stringify(stages) ?? "undefined",
+      __DRIVERS_ED_STAGES__: JSON.stringify(stages),
     },
   };
 });

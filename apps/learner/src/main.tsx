@@ -3,7 +3,10 @@ import { createRoot } from "react-dom/client";
 import { LearnerApp } from "./learner-app.tsx";
 import "./styles.css";
 
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root");
+if (!root) throw new Error("Learner root element is missing.");
+
+createRoot(root).render(
   <StrictMode>
     <LearnerApp />
   </StrictMode>,

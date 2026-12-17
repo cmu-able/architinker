@@ -29,6 +29,11 @@ type SwipeStart = Pick<
   "pointerId" | "clientX" | "clientY"
 >;
 
+type PracticeState =
+  | { phase: "question"; index: number }
+  | { phase: "feedback"; index: number; answer: Category }
+  | { phase: "complete"; index: number };
+
 function swipeCategory(start: SwipeStart, end: PointerEvent<HTMLElement>) {
   const dx = end.clientX - start.clientX;
   const dy = end.clientY - start.clientY;
@@ -61,10 +66,12 @@ export function DriversEdDevelopmentView({
   const [practiceOrder] = useState(() =>
     shufflePracticeStages(stages, Math.random),
   );
-  const [{ index, answer }, setAttempt] = useState<{
-    index: number;
-    answer?: Category;
-  }>({ index: 0 });
+  const [practice, setPractice] = useState<PracticeState>({
+    phase: "question",
+    index: 0,
+  });
+  const { phase, index } = practice;
+  const answer = phase === "feedback" ? practice.answer : undefined;
   const stage = practiceOrder[index];
   const outcome =
     stage && answer ? classificationOutcome(stage, answer) : undefined;
@@ -73,8 +80,8 @@ export function DriversEdDevelopmentView({
   const [swipePreview, setSwipePreview] = useState<Category>();
 
   useEffect(() => {
-    if (answer || index > 0) card.current?.focus();
-  }, [answer, index]);
+    if (phase !== "question" || index > 0) card.current?.focus();
+  }, [phase, index]);
 
   function clearSwipe() {
     if (!swipeStart.current) return;
@@ -88,9 +95,9 @@ export function DriversEdDevelopmentView({
 
   function commitAnswer(category: Category) {
     clearSwipe();
-    setAttempt((current) =>
-      current.index === index && !current.answer
-        ? { index, answer: category }
+    setPractice((current) =>
+      current.index === index && current.phase === "question"
+        ? { phase: "feedback", index, answer: category }
         : current,
     );
   }
@@ -139,11 +146,15 @@ export function DriversEdDevelopmentView({
   }
 
   function advance() {
-    setAttempt((current) =>
-      current.index === index && current.answer
-        ? { index: index + 1 }
-        : current,
-    );
+    setPractice((current) => {
+      if (current.index !== index || current.phase !== "feedback")
+        return current;
+
+      const next = index + 1;
+      return next < practiceOrder.length
+        ? { phase: "question", index: next }
+        : { phase: "complete", index: next };
+    });
   }
 
   function handleFeedbackKey(event: KeyboardEvent<HTMLElement>) {
@@ -257,7 +268,7 @@ export function DriversEdDevelopmentView({
           ))}
         </div>
       )}
-      {!stage && index > 0 && (
+      {phase === "complete" && (
         <section
           className="drivers-ed-card drivers-ed-complete"
           ref={card}

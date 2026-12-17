@@ -12,7 +12,8 @@ function readYaml<T>(path: string, schema: z.ZodType<T>): T {
   try {
     source = parse(readFileSync(path, "utf8"), { maxAliasCount: 0 });
   } catch (error) {
-    throw new Error(`${path}: ${(error as Error).message}`, { cause: error });
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`${path}: ${message}`, { cause: error });
   }
 
   const parsed = schema.safeParse(source);
@@ -171,11 +172,9 @@ function sortedKeys(_key: string, value: unknown) {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
     return value;
   }
-  return Object.fromEntries(
-    Object.keys(value)
-      .sort()
-      .map((key) => [key, (value as Record<string, unknown>)[key]]),
-  );
+  const entries: [string, unknown][] = Object.entries(value);
+  entries.sort(([first], [second]) => (first < second ? -1 : 1));
+  return Object.fromEntries(entries);
 }
 
 function run(args: string[]) {
@@ -213,7 +212,7 @@ if (import.meta.main) {
   try {
     run(process.argv.slice(2));
   } catch (error) {
-    console.error((error as Error).message);
+    console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
   }
 }

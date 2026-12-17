@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   classificationOutcome,
   shufflePracticeStages,
+  type ClassificationStage,
 } from "../src/domain/classification.ts";
 
 const cancellationRule = {
@@ -18,7 +19,7 @@ const cancellationRule = {
     QA: { rationale: "The cutoff defines a rule for cancellation." },
   },
   takeaway: "A rule the system must enforce describes required behavior.",
-};
+} satisfies ClassificationStage;
 
 test("distinguishes accepted, defensible, and incorrect classifications", () => {
   assert.equal(classificationOutcome(cancellationRule, "FR"), "Correct");

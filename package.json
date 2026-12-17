@@ -13,7 +13,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "typecheck": "pnpm -r run typecheck && tsc --project tsconfig.json",
-    "test": "node --test \"activities/*/tests/*.test.mjs\" \"tools/architecture/*.test.mjs\" \"tools/content/tests/*.test.mjs\"",
+    "test": "node --test \"activities/*/tests/*.test.{mjs,ts}\" \"tools/architecture/*.test.mjs\" \"tools/content/tests/*.test.mjs\"",
     "build": "pnpm --filter @architinker/learner build",
     "test:e2e": "pnpm build && pnpm build --mode drivers-ed-preview && playwright test",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:architecture && pnpm content:validate && pnpm test && pnpm test:e2e",
