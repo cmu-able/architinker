@@ -15,7 +15,7 @@ const stage = z.strictObject({
   statement: text,
   additional_context: text.optional(),
   assumption_explanations: z.partialRecord(category, text).optional(),
-  accepted: z.array(category).min(1),
+  accepted: z.tuple([category], category),
   defensible: z.array(category),
   feedback: z.record(category, feedback),
   takeaway: text,
@@ -44,7 +44,7 @@ export const bankSchema = z.strictObject({
       domain: id,
       concepts: z.array(id).min(1),
       qa_subtypes: z.array(id),
-      stages: z.array(stage).min(1),
+      stages: z.tuple([stage], stage),
     }),
   ),
 });

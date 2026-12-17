@@ -8,11 +8,28 @@ export const categoryLabels = {
 export type Category = keyof typeof categoryLabels;
 
 export interface ClassificationStage {
-  statement: string;
-  accepted: readonly Category[];
-  defensible: readonly Category[];
-  feedback: Record<Category, { rationale: string }>;
-  takeaway: string;
+  readonly statement: string;
+  readonly accepted: readonly [Category, ...Category[]];
+  readonly defensible: readonly Category[];
+  readonly feedback: Readonly<Record<Category, { readonly rationale: string }>>;
+  readonly takeaway: string;
+}
+
+export function shufflePracticeStages(
+  stages: readonly ClassificationStage[],
+  random: () => number,
+) {
+  const order = [...stages];
+  for (let index = order.length - 1; index > 0; index--) {
+    const selected = Math.floor(random() * (index + 1));
+    const current = order[index];
+    const drawn = order[selected];
+    if (current === undefined || drawn === undefined) {
+      throw new RangeError("Shuffle index is outside the practice bank.");
+    }
+    [order[index], order[selected]] = [drawn, current];
+  }
+  return order;
 }
 
 export function classificationOutcome(

@@ -1,4 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { keepBankOrder } from "./practice-order.ts";
+
+test.beforeEach(({ page }) => keepBankOrder(page));
 
 function bounds(locator: Locator) {
   return locator.evaluate((element) => {

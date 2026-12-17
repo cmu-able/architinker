@@ -8,4 +8,4 @@ Identify a bundle with the activity ID, author-supplied bank version, and embedd
 
 The compiler checks plausible revision and evidence declarations within a bank. Comparing declarations against published revisions and maintaining release manifests with content hashes and algorithm versions are M5 work.
 
-The default learner build and local development server use the compiler’s approved question list at build time. The shell passes the initial stages through the activity’s public view in stable question ID order. The activity owns advancement. The `drivers-ed-preview` mode uses two synthetic stages for interaction testing and writes its build to a separate directory.
+The default learner build and local development server use the compiler’s approved question list at build time. The shell passes the initial stages through the activity’s public view in stable question ID order. The activity shuffles a copy once at the start of each practice run and owns advancement. The `drivers-ed-preview` mode uses two synthetic stages for interaction testing and writes its build to a separate directory.

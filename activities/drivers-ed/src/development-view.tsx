@@ -8,6 +8,7 @@ import {
 import {
   categoryLabels,
   classificationOutcome,
+  shufflePracticeStages,
   type Category,
   type ClassificationStage,
 } from "./domain/classification.ts";
@@ -27,6 +28,11 @@ type SwipeStart = Pick<
   PointerEvent<HTMLElement>,
   "pointerId" | "clientX" | "clientY"
 >;
+
+type PracticeState =
+  | { phase: "question"; index: number }
+  | { phase: "feedback"; index: number; answer: Category }
+  | { phase: "complete"; index: number };
 
 function swipeCategory(start: SwipeStart, end: PointerEvent<HTMLElement>) {
   const dx = end.clientX - start.clientX;
@@ -57,11 +63,16 @@ export function DriversEdDevelopmentView({
 }: {
   stages?: readonly ClassificationStage[];
 }) {
-  const [{ index, answer }, setAttempt] = useState<{
-    index: number;
-    answer?: Category;
-  }>({ index: 0 });
-  const stage = stages[index];
+  const [practiceOrder] = useState(() =>
+    shufflePracticeStages(stages, Math.random),
+  );
+  const [practice, setPractice] = useState<PracticeState>({
+    phase: "question",
+    index: 0,
+  });
+  const { phase, index } = practice;
+  const answer = phase === "feedback" ? practice.answer : undefined;
+  const stage = practiceOrder[index];
   const outcome =
     stage && answer ? classificationOutcome(stage, answer) : undefined;
   const card = useRef<HTMLElement>(null);
@@ -69,8 +80,8 @@ export function DriversEdDevelopmentView({
   const [swipePreview, setSwipePreview] = useState<Category>();
 
   useEffect(() => {
-    if (answer || index > 0) card.current?.focus();
-  }, [answer, index]);
+    if (phase !== "question" || index > 0) card.current?.focus();
+  }, [phase, index]);
 
   function clearSwipe() {
     if (!swipeStart.current) return;
@@ -84,9 +95,9 @@ export function DriversEdDevelopmentView({
 
   function commitAnswer(category: Category) {
     clearSwipe();
-    setAttempt((current) =>
-      current.index === index && !current.answer
-        ? { index, answer: category }
+    setPractice((current) =>
+      current.index === index && current.phase === "question"
+        ? { phase: "feedback", index, answer: category }
         : current,
     );
   }
@@ -135,11 +146,15 @@ export function DriversEdDevelopmentView({
   }
 
   function advance() {
-    setAttempt((current) =>
-      current.index === index && current.answer
-        ? { index: index + 1 }
-        : current,
-    );
+    setPractice((current) => {
+      if (current.index !== index || current.phase !== "feedback")
+        return current;
+
+      const next = index + 1;
+      return next < practiceOrder.length
+        ? { phase: "question", index: next }
+        : { phase: "complete", index: next };
+    });
   }
 
   function handleFeedbackKey(event: KeyboardEvent<HTMLElement>) {
@@ -160,7 +175,7 @@ export function DriversEdDevelopmentView({
   return (
     <div className="drivers-ed">
       <h1 className="drivers-ed-title">Driver’s Ed</h1>
-      {stages.length === 0 && (
+      {practiceOrder.length === 0 && (
         <p role="note">Practice is unavailable in this build.</p>
       )}
       {stage && (
@@ -206,7 +221,7 @@ export function DriversEdDevelopmentView({
                 type="button"
                 onClick={advance}
               >
-                {index + 1 < stages.length ? "Next" : "Finish"}
+                {index + 1 < practiceOrder.length ? "Next" : "Finish"}
               </button>
             </section>
           ) : (
@@ -253,7 +268,7 @@ export function DriversEdDevelopmentView({
           ))}
         </div>
       )}
-      {!stage && index > 0 && (
+      {phase === "complete" && (
         <section
           className="drivers-ed-card drivers-ed-complete"
           ref={card}
@@ -261,7 +276,7 @@ export function DriversEdDevelopmentView({
           aria-labelledby="drivers-ed-complete"
         >
           <h2 id="drivers-ed-complete">Practice complete</h2>
-          <p>You classified {stages.length} practice questions.</p>
+          <p>You classified {practiceOrder.length} practice questions.</p>
         </section>
       )}
     </div>
