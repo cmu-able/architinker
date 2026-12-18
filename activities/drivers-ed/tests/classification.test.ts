@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   classificationOutcome,
-  shufflePracticeStages,
+  shufflePracticeQuestions,
+  type ClassificationQuestion,
   type ClassificationStage,
 } from "../src/domain/classification.ts";
 
@@ -31,36 +32,41 @@ test("distinguishes accepted, defensible, and incorrect classifications", () => 
 test("shuffles all questions once while preserving the input bank", () => {
   const statements = ["Cancel a booking", "List departures", "Issue a refund"];
   const bank = Object.freeze(
-    statements.map((statement) => ({ ...cancellationRule, statement })),
+    statements.map((statement): ClassificationQuestion => ({
+      stages: [{ ...cancellationRule, statement }],
+    })),
   );
 
-  const shuffled = shufflePracticeStages(bank, () => 0);
-  const otherOrder = shufflePracticeStages(bank, () => 0.999999);
+  const shuffled = shufflePracticeQuestions(bank, () => 0);
+  const otherOrder = shufflePracticeQuestions(bank, () => 0.999999);
 
   assert.deepEqual(
     shuffled,
-    shufflePracticeStages(bank, () => 0),
+    shufflePracticeQuestions(bank, () => 0),
   );
   assert.notDeepEqual(shuffled, otherOrder);
   for (const order of [shuffled, otherOrder]) {
     assert.notEqual(order, bank);
     assert.deepEqual(
-      order.map((question) => question.statement).sort(),
+      order.map((question) => question.stages[0].statement).sort(),
       [...statements].sort(),
     );
   }
   assert.deepEqual(
-    bank.map((question) => question.statement),
+    bank.map((question) => question.stages[0].statement),
     statements,
   );
 });
 
 test("handles empty and single-question banks without drawing randomness", () => {
   const unexpectedDraw = () => assert.fail("No swap is needed");
-  const singleton = Object.freeze([cancellationRule]);
+  const question: ClassificationQuestion = {
+    stages: [cancellationRule],
+  };
+  const singleton = Object.freeze([question]);
 
-  assert.deepEqual(shufflePracticeStages([], unexpectedDraw), []);
-  const shuffled = shufflePracticeStages(singleton, unexpectedDraw);
-  assert.deepEqual(shuffled, [cancellationRule]);
+  assert.deepEqual(shufflePracticeQuestions([], unexpectedDraw), []);
+  const shuffled = shufflePracticeQuestions(singleton, unexpectedDraw);
+  assert.deepEqual(shuffled, [question]);
   assert.notEqual(shuffled, singleton);
 });

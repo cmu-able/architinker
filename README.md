@@ -31,7 +31,7 @@ The development container includes Chromium’s system libraries. On a fresh Lin
 
 ## Driver’s Ed content
 
-Run `pnpm dev` and open Driver’s Ed to try the M1 practice set. Each practice run shuffles the bank once and presents each question once. Swipe or use the arrows or answer buttons to classify a statement, then choose **Next** to advance. The default development server and learner build both use the approved bank. Run `pnpm dev --mode drivers-ed-preview` for the two synthetic questions used in interaction tests.
+Run `pnpm dev`, open Driver’s Ed, choose your session length, and select **Start**. Each practice run shuffles the bank once and presents each question once. Swipe or use the arrows or answer buttons to classify a statement. From feedback, choose **Next** to advance or **Stop session** to see the summary. The summary offers more practice if questions remain. The default development server and learner build both use the approved bank. Run `pnpm dev --mode drivers-ed-preview` for the two synthetic questions used in interaction tests.
 
 The preview uses provisional swipe thresholds. A swipe needs at least 48 CSS pixels of travel along its primary axis, which must be at least 1.5 times the travel along the other axis.
 

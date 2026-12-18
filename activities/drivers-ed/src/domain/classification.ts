@@ -9,17 +9,24 @@ export type Category = keyof typeof categoryLabels;
 
 export interface ClassificationStage {
   readonly statement: string;
+  readonly additional_context?: string | undefined;
+  readonly assumption_explanations?:
+    Readonly<Partial<Record<Category, string>>> | undefined;
   readonly accepted: readonly [Category, ...Category[]];
   readonly defensible: readonly Category[];
   readonly feedback: Readonly<Record<Category, { readonly rationale: string }>>;
   readonly takeaway: string;
 }
 
-export function shufflePracticeStages(
-  stages: readonly ClassificationStage[],
+export interface ClassificationQuestion {
+  readonly stages: readonly [ClassificationStage, ...ClassificationStage[]];
+}
+
+export function shufflePracticeQuestions(
+  questions: readonly ClassificationQuestion[],
   random: () => number,
 ) {
-  const order = [...stages];
+  const order = [...questions];
   for (let index = order.length - 1; index > 0; index--) {
     const selected = Math.floor(random() * (index + 1));
     const current = order[index];

@@ -6,10 +6,9 @@ import {
   type ComponentProps,
 } from "react";
 
-declare const __DRIVERS_ED_STAGES__: NonNullable<
-  ComponentProps<typeof DriversEdDevelopmentView>["stages"]
+declare const __DRIVERS_ED_QUESTIONS__: NonNullable<
+  ComponentProps<typeof DriversEdDevelopmentView>["questions"]
 >;
-
 const homeRoute = "#/";
 const driversEdRoute = `#/activities/${activityId}`;
 
@@ -78,7 +77,7 @@ export function LearnerApp() {
       )}
       <main ref={main} tabIndex={-1}>
         {isPractice ? (
-          <DriversEdDevelopmentView stages={__DRIVERS_ED_STAGES__} />
+          <DriversEdDevelopmentView questions={__DRIVERS_ED_QUESTIONS__} />
         ) : route === homeRoute ? (
           <>
             <h1>Software architecture practice</h1>
