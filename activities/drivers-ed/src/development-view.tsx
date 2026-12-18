@@ -87,9 +87,7 @@ export function DriversEdDevelopmentView({
   questions?: readonly ClassificationQuestion[];
   guide?: readonly { readonly id: string; readonly definition: string }[];
 }) {
-  const [bankOrder] = useState(() =>
-    shufflePracticeQuestions(questions, Math.random),
-  );
+  const [bankOrder, setBankOrder] = useState(questions);
   const [focus, setFocus] = useState("");
   const [mode, setMode] = useState<PracticeMode>("mixed");
   const [guidedIndex, setGuidedIndex] = useState(0);
@@ -253,6 +251,11 @@ export function DriversEdDevelopmentView({
     if (!event.repeat) advance();
   }
 
+  function chooseAnotherSession() {
+    setSessionLength(undefined);
+    setPractice({ phase: "question", index: 0, stageIndex: 0 });
+  }
+
   return (
     <div className="drivers-ed">
       <h1 className="drivers-ed-title">Driver’s Ed</h1>
@@ -375,7 +378,10 @@ export function DriversEdDevelopmentView({
           <button
             type="button"
             disabled={startCount === 0}
-            onClick={() => setSessionLength(startCount)}
+            onClick={() => {
+              setBankOrder(shufflePracticeQuestions(questions, Math.random));
+              setSessionLength(startCount);
+            }}
           >
             <span aria-live="polite">
               {startCount === 0
@@ -518,18 +524,20 @@ export function DriversEdDevelopmentView({
               {extensionCount === 1 ? "question" : "questions"}
             </button>
           )}
-          {guided && (
+          {guided && nextGuided && (
             <button
               type="button"
               onClick={() => {
-                if (nextGuided) setGuidedIndex(guidedIndex + 1);
-                setSessionLength(undefined);
-                setPractice({ phase: "question", index: 0, stageIndex: 0 });
+                setGuidedIndex(guidedIndex + 1);
+                chooseAnotherSession();
               }}
             >
-              {nextGuided ? "Next distinction" : "Back to guide"}
+              Next distinction
             </button>
           )}
+          <button type="button" onClick={chooseAnotherSession}>
+            Choose another session
+          </button>
         </section>
       )}
     </div>

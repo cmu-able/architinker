@@ -3,6 +3,40 @@ import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
 test.use({ baseURL: "http://127.0.0.1:4175" });
 
+test("learners can change modes after exhausting a focused session", async ({
+  page,
+}) => {
+  await keepBankOrder(page);
+  await page.goto("/#/activities/drivers-ed");
+  const mode = page.getByLabel("Practice mode");
+  await mode.selectOption({ label: "Focused practice" });
+  await page
+    .getByLabel("Focused practice")
+    .selectOption({ label: "Availability" });
+  await page
+    .getByRole("button", { name: "Start 1 question", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Quality attribute" }).click();
+  await page.getByRole("button", { name: "Finish" }).click();
+
+  const summary = page.getByRole("region", { name: "Practice complete" });
+  await expect(summary).toContainText("You classified 1 practice question.");
+  await summary
+    .getByRole("button", { name: "Choose another session" })
+    .click({ timeout: 2000 });
+
+  const session = page.getByRole("region", { name: "Choose a session" });
+  await expect(session).toBeFocused();
+  await mode.selectOption({ label: "Mixed practice" });
+  await session.getByRole("button", { name: "Start 5 questions" }).click();
+  const question = page.getByRole("region", { name: "Question" });
+  await expect(question).toBeFocused();
+  await expect(question).toContainText(
+    "95% of product searches must complete within 300 milliseconds",
+  );
+  await expect(summary).toBeHidden();
+});
+
 test("Adaptive practice preview starts a mixed session from the full bank", async ({
   page,
 }) => {
@@ -238,6 +272,9 @@ test("Continuous practice can stop after one answer", async ({ page }) => {
   await expect(summary).toHaveText(/You classified 1 practice question\./);
   await expect(summary).toBeFocused();
   await expect(feedback).toBeHidden();
+  await expect(
+    summary.getByRole("button", { name: "Choose another session" }),
+  ).toBeVisible();
 });
 
 test("Extended practice shows the available count and finishes at the end of a short bank", async ({

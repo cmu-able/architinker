@@ -21,3 +21,5 @@ Use **Focused practice** in the session pane to choose a classification, quality
 **Guided practice** starts with Function vs quality. Each distinction shows its taxonomy explanation and uses the existing session choices with approved examples for that concept. Learners can jump to any available distinction or select **Next distinction** from the summary. The [version 1 sequence](../content/drivers-ed/guided-practice.ts) skips distinctions that have no examples in the current bank.
 
 **Adaptive practice (preview)** offers the same session lengths and draws from the full shuffled bank. The pane explains that personalized recommendations and spaced review are planned for M4.
+
+**Choose another session** returns from any summary to session selection, where learners can switch modes, filters, or lengths. A new session starts with a fresh shuffle.
