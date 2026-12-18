@@ -33,6 +33,8 @@ test("shuffles all questions once while preserving the input bank", () => {
   const statements = ["Cancel a booking", "List departures", "Issue a refund"];
   const bank = Object.freeze(
     statements.map((statement): ClassificationQuestion => ({
+      concepts: [],
+      qa_subtypes: [],
       stages: [{ ...cancellationRule, statement }],
     })),
   );
@@ -61,6 +63,8 @@ test("shuffles all questions once while preserving the input bank", () => {
 test("handles empty and single-question banks without drawing randomness", () => {
   const unexpectedDraw = () => assert.fail("No swap is needed");
   const question: ClassificationQuestion = {
+    concepts: [],
+    qa_subtypes: [],
     stages: [cancellationRule],
   };
   const singleton = Object.freeze([question]);
