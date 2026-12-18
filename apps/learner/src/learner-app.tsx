@@ -9,6 +9,10 @@ import {
 declare const __DRIVERS_ED_QUESTIONS__: NonNullable<
   ComponentProps<typeof DriversEdDevelopmentView>["questions"]
 >;
+declare const __DRIVERS_ED_GUIDE__: NonNullable<
+  ComponentProps<typeof DriversEdDevelopmentView>["guide"]
+>;
+
 const homeRoute = "#/";
 const driversEdRoute = `#/activities/${activityId}`;
 
@@ -77,7 +81,10 @@ export function LearnerApp() {
       )}
       <main ref={main} tabIndex={-1}>
         {isPractice ? (
-          <DriversEdDevelopmentView questions={__DRIVERS_ED_QUESTIONS__} />
+          <DriversEdDevelopmentView
+            questions={__DRIVERS_ED_QUESTIONS__}
+            guide={__DRIVERS_ED_GUIDE__}
+          />
         ) : route === homeRoute ? (
           <>
             <h1>Software architecture practice</h1>

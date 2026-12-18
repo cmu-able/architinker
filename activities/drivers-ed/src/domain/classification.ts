@@ -20,6 +20,27 @@ export interface ClassificationStage {
 
 export interface ClassificationQuestion {
   readonly stages: readonly [ClassificationStage, ...ClassificationStage[]];
+  readonly concepts: readonly string[];
+  readonly qa_subtypes: readonly string[];
+}
+
+export function openingQualitySubtypes(question: ClassificationQuestion) {
+  return question.stages[0].accepted.includes("QA") ? question.qa_subtypes : [];
+}
+
+export function matchesPracticeFocus(
+  question: ClassificationQuestion,
+  focus: string,
+) {
+  return (
+    question.stages[0].accepted.some(
+      (category) => focus === `classification:${category}`,
+    ) ||
+    question.concepts.some((concept) => focus === `concept:${concept}`) ||
+    openingQualitySubtypes(question).some(
+      (subtype) => focus === `qa-subtype:${subtype}`,
+    )
+  );
 }
 
 export function shufflePracticeQuestions(
