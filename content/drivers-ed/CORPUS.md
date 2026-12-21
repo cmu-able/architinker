@@ -4,18 +4,27 @@ This working guide proposes coverage and human review criteria for graduate soft
 
 ## Starting bank
 
-The [original JSON seed](architecture-question-bank.json) contains 32 questions, eight per classification. All 32 have corresponding lowercase IDs in the [YAML bank](bank.yaml), which is the authoring source for the activity. Twenty-five seed questions are instructor-approved and seven are drafts. Expansion questions `ar-033`–`ar-053` extend the coverage. Two synthetic interaction fixtures sit outside these corpus counts.
+The [original JSON seed](architecture-question-bank.json) contains 32 questions, eight per classification. All 32 have corresponding lowercase IDs in the [YAML bank](bank.yaml), which is the authoring source for the activity. All 32 seed questions are instructor-approved. Expansion questions `ar-033`–`ar-053` extend the coverage. Two synthetic interaction fixtures sit outside these corpus counts.
 
-The seed’s difficulty mix is eight recognition, twelve discrimination, and twelve interpretation questions. Questions `ar-049`–`ar-051` add multi-stage items for deployability, energy efficiency, and integrability. Questions `ar-052` and `ar-053` use stakeholder wording for responsiveness and AI grounding. The corpus has 53 items, 34 approved and 19 drafts. The approved learner bank has 16 QA, six TC, six BC, and six FR items by opening classification. Track the wider bank by opening classification and review each contextual stage independently.
+The seed’s difficulty mix is eight recognition, twelve discrimination, and twelve interpretation questions. Questions `ar-049`–`ar-051` add multi-stage items for deployability, energy efficiency, and integrability. Questions `ar-052` and `ar-053` use stakeholder wording for responsiveness and AI grounding. The corpus has 100 approved items. The approved learner bank has 47 QA, 17 TC, 16 BC, and 20 FR items by opening classification. Track the wider bank by opening classification and review each contextual stage independently.
 
-On 2026-12-20 the owner approved `ar-013`, `ar-026`, `ar-034`, `ar-036`, `ar-040`, `ar-041`, `ar-042`, `ar-049`, and `ar-052` for bank version `m1-calibration`. On 2026-12-21 the owner approved `ar-010`, `ar-011`, `ar-012`, `ar-015`, `ar-025`, `ar-027`, `ar-028`, `ar-037`, and `ar-038` for `m1-calibration-2`. The published links resolve within the approved bank. The following authoring connections remain useful for a later review.
+On 2026-12-20 the owner approved `ar-013`, `ar-026`, `ar-034`, `ar-036`, `ar-040`, `ar-041`, `ar-042`, `ar-049`, and `ar-052` for bank version `m1-calibration`. On 2026-12-21 the owner approved `ar-010`, `ar-011`, `ar-012`, `ar-015`, `ar-025`, `ar-027`, `ar-028`, `ar-037`, and `ar-038` for `m1-calibration-2`. The published links resolve within the approved bank. The following connections are recorded for authoring.
 
-| Approved question                         | Related draft                                                       |
+| Approved question                         | Related question                                                    |
 | ----------------------------------------- | ------------------------------------------------------------------- |
 | `ar-011` account balance confidentiality  | `ar-009` required protocol                                          |
 | `ar-037` routing accuracy                 | `ar-046` required inference platform and `ar-047` pilot data budget |
+| `ar-061` human review of permit policy    | `ar-039` quality of AI explanations                                 |
 | `ar-041` AI auditability                  | `ar-039` quality of AI explanations                                 |
 | `ar-049` initial catalog release deadline | `ar-002` retail delivery deadline                                   |
+
+On 2026-12-21 the owner approved the permit-system review batch, `ar-054`–`ar-062`, for bank version `m1-permit-review`. They contrast staffing with a prescribed platform, recoverability with a save-and-reopen feature, and policy review functionality with the quality of human oversight. The batch also covers deployability and confidence calibration. The owner subsequently confirmed approval for all 19 remaining questions discussed in earlier reviews, completing review of the first 62 questions in bank version `m1-reviewed-corpus`.
+
+On 2026-12-21 the owner approved the emergency-housing batch, `ar-063`–`ar-071`, for bank version `m1-housing-review`. It adds examples of data freshness, auditability, grounding, and confidentiality, with a contextual item that turns a clause about approval authority into a rule the placement system enforces.
+
+On 2026-12-21 the owner approved the environmental-research batch, `ar-072`–`ar-080`, for bank version `m1-research-review`. The batch contrasts reproducibility with auditability, robustness with grounding, and a grant obligation with a platform workflow.
+
+On 2026-12-21 the owner approved `ar-081`–`ar-100` for bank version `corpus-100-reviewed`. These questions cover live theater, building operations, food distribution, and network operations. The questions include stakeholder wording for accessibility, fault tolerance, data consistency, inventory accuracy, and observability. The review also distinguishes a site-outage limit during rollout from an operator’s ability to take a service offline.
 
 ## Target mix
 
@@ -149,19 +158,19 @@ Choose the most specific node the statement supports. Use a parent when the conc
 
 ## Software quality coverage
 
-Use ISO/IEC 25010:2023’s nine product-quality families as an initial breadth check. The examples below illustrate selected qualities within each family. Functional suitability needs special care for this activity. A statement that introduces a capability is FR. A statement that measures correctness on defined inputs can be QA. Coverage labels in this guide are provisional. A draft uses existing app subtype tags where they fit. [ISO/IEC 25010:2023](https://www.iso.org/standard/78176.html), [product-quality characteristics and subcharacteristics](https://quality.arc42.org/standards/iso-25010).
+Use ISO/IEC 25010:2023’s nine product-quality families as an initial breadth check. The examples below illustrate selected qualities within each family. Functional suitability needs special care for this activity. A statement that introduces a capability is FR. A statement that measures correctness on defined inputs can be QA. Coverage labels in this guide are provisional. Questions use existing app subtype tags where they fit. [ISO/IEC 25010:2023](https://www.iso.org/standard/78176.html), [product-quality characteristics and subcharacteristics](https://quality.arc42.org/standards/iso-25010).
 
-| Family                 | Approved examples                                                        | Draft examples                                    | Next gap                                                                       |
-| ---------------------- | ------------------------------------------------------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Functional suitability | —                                                                        | `ar-033` functional correctness                   | Add human review of where correctness becomes a business rule or a capability. |
-| Performance efficiency | `ar-003` latency, `ar-023` resource use, `ar-052` responsiveness         | —                                                 | Add throughput or capacity under a stated workload.                            |
-| Compatibility          | `ar-034` interoperability, paired with format mandate `ar-013`           | —                                                 | Add coexistence on shared infrastructure.                                      |
-| Interaction capability | `ar-019` novice task completion                                          | `ar-039` understanding an explanation             | Add inclusive use with assistive technology and recovery from user error.      |
-| Reliability            | `ar-031` recovery, `ar-042` recovery from model outage                   | `ar-007` availability                             | Add fault tolerance that preserves service during failure.                     |
-| Security               | `ar-011` account balance confidentiality, `ar-040` callback-only numbers | `ar-044` confidentiality                          | Add integrity and auditability outside AI.                                     |
-| Maintainability        | `ar-015` modifiability                                                   | `ar-035` testability                              | Add a matched change scenario in a new domain.                                 |
-| Flexibility            | `ar-036` portability across environments                                 | —                                                 | Add scalability or replaceability with a stated condition.                     |
-| Safety                 | `ar-027` stopping after a hazard                                         | `ar-043` safety rule with a defensible QA reading | Add a hazard-warning or degraded-mode scenario.                                |
+| Family                 | Approved examples                                                                                  | Next gap                                                                       |
+| ---------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Functional suitability | `ar-033` functional correctness                                                                    | Add human review of where correctness becomes a business rule or a capability. |
+| Performance efficiency | `ar-003` latency, `ar-023` resource use, `ar-052` responsiveness                                   | Add throughput or capacity under a stated workload.                            |
+| Compatibility          | `ar-034` interoperability, paired with format mandate `ar-013`                                     | Add coexistence on shared infrastructure.                                      |
+| Interaction capability | `ar-019` novice task completion, `ar-039` understanding an explanation                             | Add inclusive use with assistive technology and recovery from user error.      |
+| Reliability            | `ar-031` recovery, `ar-042` recovery from model outage, `ar-007` availability                      | Add fault tolerance that preserves service during failure.                     |
+| Security               | `ar-011` account balance confidentiality, `ar-040` callback-only numbers, `ar-044` confidentiality | Add integrity and auditability outside AI.                                     |
+| Maintainability        | `ar-015` modifiability, `ar-035` testability                                                       | Add a matched change scenario in a new domain.                                 |
+| Flexibility            | `ar-036` portability across environments                                                           | Add scalability or replaceability with a stated condition.                     |
+| Safety                 | `ar-027` stopping after a hazard, `ar-043` safety rule with a defensible QA reading                | Add a hazard-warning or degraded-mode scenario.                                |
 
 ## AI quality coverage
 

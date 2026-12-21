@@ -3,7 +3,7 @@ import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
 test.use({ baseURL: "http://127.0.0.1:4175" });
 
-const approvedQuestionCount = 34;
+const approvedQuestionCount = 100;
 
 async function answerQualityQuestion(page: Page) {
   const quality = page.getByRole("button", { name: "Quality attribute" });
@@ -30,15 +30,15 @@ test("learners can change modes after exhausting a focused session", async ({
     .getByLabel("Focused practice")
     .selectOption({ label: "Availability" });
   await page
-    .getByRole("button", { name: "Start 2 questions", exact: true })
+    .getByRole("button", { name: "Start 5 questions", exact: true })
     .click();
-  for (const action of ["Next", "Finish"]) {
+  for (const action of ["Next", "Next", "Next", "Next", "Finish"]) {
     await answerQualityQuestion(page);
     await page.getByRole("button", { name: action, exact: true }).click();
   }
 
   const summary = page.getByRole("region", { name: "Practice complete" });
-  await expect(summary).toContainText("You classified 2 practice questions.");
+  await expect(summary).toContainText("You classified 5 practice questions.");
   await summary
     .getByRole("button", { name: "Choose another session" })
     .click({ timeout: 2000 });
@@ -50,7 +50,7 @@ test("learners can change modes after exhausting a focused session", async ({
   const question = page.getByRole("region", { name: "Question" });
   await expect(question).toBeFocused();
   await expect(question).toContainText(
-    "95% of product searches must complete within 300 milliseconds",
+    "The retail application must use the company’s existing PostgreSQL platform for order data.",
   );
   await expect(summary).toBeHidden();
 });
@@ -92,12 +92,12 @@ test("Adaptive practice preview starts a mixed session from the full bank", asyn
   await expect(question).toBeFocused();
   await expect(preview).toBeHidden();
   await expect(question).toContainText(
-    "95% of product searches must complete within 300 milliseconds",
+    "The retail application must use the company’s existing PostgreSQL platform for order data.",
   );
-  await page.getByRole("button", { name: "Quality attribute" }).click();
+  await page.getByRole("button", { name: "Technical constraint" }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(question).toContainText(
-    "Customers must be able to search products by name and category.",
+    "The initial release must be delivered before the holiday shopping season.",
   );
 });
 
@@ -116,9 +116,9 @@ test("Guided practice lets learners jump into the sequence and continue to the n
     { timeout: 2000 },
   );
   await guide
-    .getByRole("button", { name: "Start 3 questions", exact: true })
+    .getByRole("button", { name: "Start 5 questions", exact: true })
     .click();
-  for (const action of ["Next", "Next", "Finish"]) {
+  for (const action of ["Next", "Next", "Next", "Next", "Finish"]) {
     await answerQualityQuestion(page);
     await page.getByRole("button", { name: action, exact: true }).click();
   }
@@ -129,7 +129,7 @@ test("Guided practice lets learners jump into the sequence and continue to the n
   await expect(distinction.locator("option:checked")).toHaveText(
     "Budget vs resource efficiency",
   );
-  await guide.getByRole("button", { name: "Start 3 questions" }).click();
+  await guide.getByRole("button", { name: "Start 5 questions" }).click();
   await expect(page.getByRole("region", { name: "Question" })).toContainText(
     "The development budget must not exceed $750,000.",
   );
@@ -169,7 +169,7 @@ test("Focused practice can select a quality attribute subtype", async ({
   await page
     .getByLabel("Focused practice")
     .selectOption({ label: "Performance" }, { timeout: 2000 });
-  await page.getByRole("button", { name: "Start 3 questions" }).click();
+  await page.getByRole("button", { name: "Start 4 questions" }).click();
   const question = page.getByRole("region", { name: "Question" });
   const quality = page.getByRole("button", { name: "Quality attribute" });
   await expect(question).toContainText(
@@ -184,10 +184,13 @@ test("Focused practice can select a quality attribute subtype", async ({
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(question).toContainText("the app should feel quick");
   await quality.click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(question).toContainText("the captions should keep up");
+  await quality.click();
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(
     page.getByRole("region", { name: "Practice complete" }),
-  ).toContainText("You classified 3 practice questions.");
+  ).toContainText("You classified 4 practice questions.");
 });
 
 test("Focused practice can select a concept", async ({ page }) => {
@@ -200,18 +203,18 @@ test("Focused practice can select a concept", async ({ page }) => {
     .getByLabel("Focused practice")
     .selectOption({ label: "Delivery vs response time" }, { timeout: 2000 });
   await page
-    .getByRole("button", { name: "Start 3 questions", exact: true })
+    .getByRole("button", { name: "Start 5 questions", exact: true })
     .click();
   await expect(page.getByRole("region", { name: "Question" })).toContainText(
-    "During normal load, 95% of product searches must complete within 300 milliseconds.",
+    "The initial release must be delivered before the holiday shopping season.",
   );
-  for (const action of ["Next", "Next", "Finish"]) {
+  for (const action of ["Next", "Next", "Next", "Next", "Finish"]) {
     await answerQualityQuestion(page);
     await page.getByRole("button", { name: action, exact: true }).click();
   }
   await expect(
     page.getByRole("region", { name: "Practice complete" }),
-  ).toContainText("You classified 3 practice questions.");
+  ).toContainText("You classified 5 practice questions.");
 });
 
 test("Focused practice limits a session to the selected classification", async ({
@@ -224,11 +227,8 @@ test("Focused practice limits a session to the selected classification", async (
   await page
     .getByLabel("Focused practice")
     .selectOption({ label: "Quality attribute" }, { timeout: 2000 });
-  const qualityQuestionCount = 16;
-  await page.getByRole("radio", { name: "Extended · 20" }).check();
-  await page
-    .getByRole("button", { name: `Start ${qualityQuestionCount} questions` })
-    .click();
+  const qualityQuestionCount = 47;
+  await startContinuousPractice(page);
   const feedback = page.getByRole("region", { name: "Feedback" });
   for (let number = 1; number <= qualityQuestionCount; number++) {
     await answerQualityQuestion(page);
@@ -399,6 +399,11 @@ test("the default learner build runs the approved practice bank", async ({
   const quality = page.getByRole("button", { name: "Quality attribute" });
   const next = feedback.getByRole("button", { name: "Next", exact: true });
 
+  await page.getByRole("button", { name: "Technical constraint" }).click();
+  await next.click();
+  await page.getByRole("button", { name: "Business constraint" }).click();
+  await next.click();
+
   const statement = question.getByText(
     "During normal load, 95% of product searches must complete within 300 milliseconds.",
     { exact: true },
@@ -427,7 +432,7 @@ test("the default learner build runs the approved practice bank", async ({
     "Define “normal load” before measuring whether searches meet it.",
   );
 
-  for (let remaining = approvedQuestionCount - 1; remaining > 0; remaining--) {
+  for (let remaining = approvedQuestionCount - 3; remaining > 0; remaining--) {
     await next.click();
     await answerQualityQuestion(page);
   }
