@@ -1,0 +1,198 @@
+# Driver’s Ed corpus review guide
+
+This working guide proposes coverage and human review criteria for graduate software architecture practice. The learner still chooses among technical constraint (TC), business constraint (BC), functional requirement (FR), and quality attribute (QA). The quality labels below help authors select and compare examples. Classification and architectural significance are separate judgments.
+
+## Starting bank
+
+The [original JSON seed](architecture-question-bank.json) contains 32 questions, eight per classification. All 32 have corresponding lowercase IDs in the [YAML bank](bank.yaml), which is the authoring source for the activity. Twenty-five seed questions are instructor-approved and seven are drafts. Expansion questions `ar-033`–`ar-053` extend the coverage. Two synthetic interaction fixtures sit outside these corpus counts.
+
+The seed’s difficulty mix is eight recognition, twelve discrimination, and twelve interpretation questions. Questions `ar-049`–`ar-051` add multi-stage items for deployability, energy efficiency, and integrability. Questions `ar-052` and `ar-053` use stakeholder wording for responsiveness and AI grounding. The corpus has 53 items, 34 approved and 19 drafts. The approved learner bank has 16 QA, six TC, six BC, and six FR items by opening classification. Track the wider bank by opening classification and review each contextual stage independently.
+
+On 2026-12-20 the owner approved `ar-013`, `ar-026`, `ar-034`, `ar-036`, `ar-040`, `ar-041`, `ar-042`, `ar-049`, and `ar-052` for bank version `m1-calibration`. On 2026-12-21 the owner approved `ar-010`, `ar-011`, `ar-012`, `ar-015`, `ar-025`, `ar-027`, `ar-028`, `ar-037`, and `ar-038` for `m1-calibration-2`. The published links resolve within the approved bank. The following authoring connections remain useful for a later review.
+
+| Approved question                         | Related draft                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------- |
+| `ar-011` account balance confidentiality  | `ar-009` required protocol                                          |
+| `ar-037` routing accuracy                 | `ar-046` required inference platform and `ar-047` pilot data budget |
+| `ar-041` AI auditability                  | `ar-039` quality of AI explanations                                 |
+| `ar-049` initial catalog release deadline | `ar-002` retail delivery deadline                                   |
+
+## Target mix
+
+Aim for 400 approved questions, with around 200 requiring a meaningful judgment about context or competing characterizations. The existing difficulty targets still provide a starting allocation. Plan for 80 recognition, 120 discrimination, 120 interpretation, and 80 contextual-reasoning questions. The 80 contextual items and about 120 single-stage items could meet the nuance target. Count nuance independently of difficulty and count a multi-stage question once.
+
+A reviewer credits nuance when they can name the plausible competing interpretation and identify the clause, assumption, or revealed fact that settles the classification or leaves both readings defensible. For QA items, the judgment can also turn on which quality outcome is primary, provided the feedback explains the distinction. A matched pair, a long scenario, or a difficult domain term alone gives no evidence of nuance. Deliberately ambiguous stages should explain which assumptions support the accepted and defensible labels.
+
+As a planning baseline, aim for a roughly balanced four-way opening classification mix, with counts near 100 per category. Use 16 domain groups as a draft coverage map, with an average of 25 questions per group as a planning reference. Rebalance after review based on useful scenarios. Track domain and system type separately so a long list of sectors does not hide a predominance of web applications.
+
+| Domain group                          | Candidate software settings                              |
+| ------------------------------------- | -------------------------------------------------------- |
+| Healthcare                            | Patient records, appointment systems, care coordination  |
+| Finance and insurance                 | Payments, claims, personal banking                       |
+| Commerce                              | Checkout, marketplaces, inventory                        |
+| Education                             | Learning platforms, assessments, classroom tools         |
+| Government and civic services         | Benefits, permits, public libraries                      |
+| Justice and legal services            | Court scheduling, records, document review               |
+| Freight and logistics                 | Dispatch, warehousing, shipment tracking                 |
+| Passenger transportation              | Rail timetables, ticketing, passenger information        |
+| Manufacturing                         | Factory scheduling, inspection, industrial controls      |
+| Energy and utilities                  | Metering, demand forecasting, outage coordination        |
+| Agriculture and food                  | Field sensors, irrigation planning, traceability         |
+| Built environment                     | Building controls, facilities, construction coordination |
+| Media and culture                     | Streaming, archives, digital publishing                  |
+| Telecommunications and infrastructure | Network operations, cloud platforms, developer tooling   |
+| Science and environment               | Research pipelines, field monitoring, modeling           |
+| Workplace and enterprise              | Collaboration, procurement, employee support             |
+
+Within these groups, vary real-time and embedded systems, offline mobile tools, batch pipelines, integration platforms, and interactive services. Distribute AI-centered scenarios across domains and all four classifications. For example, compare a non-AI record-retrieval service with an AI summarizer in the same workflow, then compare the summarizer’s requirements with an AI forecasting or routing product in a different domain.
+
+## Software Architecture in Practice coverage
+
+Use the fourth edition’s ten dedicated quality-attribute chapters as the initial architecture checklist. Track examples where each quality is the primary outcome, and use matched cases to contrast it with a prescribed tactic or an adjacent quality. [Pearson’s fourth-edition contents](https://www.pearson.com/en-us/subject-catalog/p/Bass-Software-Architecture-in-Practice-4th-Edition/P200000000111).
+
+| Quality           | Starting examples            | Useful distinction                                                                                               |
+| ----------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Availability      | `ar-007`, `ar-031`, `ar-042` | Readiness and recovery versus a prescribed redundancy tactic                                                     |
+| Deployability     | `ar-049`                     | Operational software rollout versus a project delivery deadline                                                  |
+| Energy efficiency | `ar-050`                     | Energy per useful workload versus fixed power hardware or a project budget                                       |
+| Integrability     | `ar-051`                     | Effort to incorporate a component versus how well integrated components exchange information (`ar-034`)          |
+| Modifiability     | `ar-015`                     | Effort and impact of a change versus the new capability it provides                                              |
+| Performance       | `ar-003`, `ar-023`           | Latency, throughput, or resource use versus a delivery deadline or spending restriction                          |
+| Safety            | `ar-027`, `ar-043`           | Hazardous outcome and response versus an operator control, a rule the system enforces, or a prescribed mechanism |
+| Security          | `ar-011`, `ar-044`           | Confidentiality or integrity outcome versus a mandated protocol                                                  |
+| Testability       | `ar-035`                     | Effort to reproduce and observe behavior versus the required behavior itself                                     |
+| Usability         | `ar-019`, `ar-039`           | Task success or understanding versus presence of a user-facing feature                                           |
+
+## Proposed quality attribute tree
+
+This tree gives authors a way to move from broad qualities to more specific outcomes. The main branches draw on ISO/IEC 25010:2023. The tree also places all ten dedicated textbook qualities and adds branches for qualities that matter when AI is central to a system. The placements are a Driver’s Ed proposal. The reference models inform the tree and the coverage checks below. [ISO product quality model](https://www.iso.org/standard/78176.html), [ISO quality tree](https://docs.arc42.org/tips/1-14/), [textbook contents](https://www.pearson.com/en-us/subject-catalog/p/Bass-Software-Architecture-in-Practice-4th-Edition/P200000000111), [NIST AI trustworthiness characteristics](https://airc.nist.gov/airmf-resources/airmf/3-sec-characteristics/).
+
+```text
+Quality attributes
+├── Functional suitability
+│   ├── Functional completeness
+│   ├── Functional appropriateness
+│   └── Output quality
+│       ├── Correctness and accuracy
+│       ├── Grounding
+│       ├── Output completeness
+│       └── Confidence calibration
+├── Performance efficiency
+│   ├── Performance
+│   │   ├── Response time
+│   │   ├── Throughput
+│   │   └── Capacity
+│   └── Resource efficiency
+│       ├── Compute and memory efficiency
+│       └── Energy efficiency
+├── Compatibility and integration
+│   ├── Coexistence
+│   ├── Interoperability
+│   └── Integrability
+├── Interaction capability
+│   ├── Usability
+│   │   ├── Learnability
+│   │   ├── Ease of operation
+│   │   └── Protection from user error
+│   ├── Accessibility and inclusivity
+│   └── Understandability of system outputs
+│       ├── Explainability
+│       └── Interpretability
+├── Reliability
+│   ├── Availability
+│   ├── Faultlessness
+│   ├── Fault tolerance
+│   ├── Recoverability
+│   └── Robustness
+├── Security
+│   ├── Confidentiality
+│   ├── Integrity
+│   ├── Authenticity
+│   ├── Accountability for security-relevant actions
+│   ├── Non-repudiation
+│   └── Resistance to attack
+├── Maintainability
+│   ├── Modifiability
+│   ├── Analysability
+│   ├── Modularity
+│   ├── Reusability
+│   └── Testability
+├── Flexibility
+│   ├── Portability
+│   ├── Scalability
+│   └── Replaceability
+├── Deployment and operation
+│   ├── Deployability
+│   │   ├── Installability
+│   │   └── Rollback capability
+│   └── Observability
+├── Safety
+│   ├── Hazard detection and warning
+│   ├── Fail-safe behavior
+│   └── Safe integration
+├── Privacy
+│   ├── Data minimization
+│   └── Purpose limitation
+├── Transparency and accountability
+│   ├── Disclosure of AI use and limitations
+│   └── Auditability
+│       ├── Decision traceability
+│       └── Data and model provenance
+└── Fairness
+    ├── Parity of relevant error rates
+    └── Equity of relevant outcomes
+```
+
+**Grounding lives at Functional suitability → Output quality → Grounding.** It asks whether the specified source material supports each claim. Accuracy asks whether the claim is correct against a reference. A claim can faithfully reflect a filing that contains an error. A true claim can lack support in the supplied filings. Traceability asks whether a reviewer can follow the claim back to a source. A traceable citation can still fail to substantiate the claim. Compare the measured criterion in `ar-048` with the stakeholder wording in `ar-053`. [Groundedness and correctness examples](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-llm-evaluation-phase).
+
+Choose the most specific node the statement supports. Use a parent when the concern is broad. Record another branch in feedback when it helps explain a plausible reading. For example, `ar-045` measures accuracy under degraded inputs, so robustness is the primary node. `ar-038` bounds an error-rate gap between language groups, so fairness is primary. `ar-049` uses elapsed time to measure deployability. AI can be central to requirements across the tree, including deployability for model updates and availability when a model dependency fails.
+
+## Software quality coverage
+
+Use ISO/IEC 25010:2023’s nine product-quality families as an initial breadth check. The examples below illustrate selected qualities within each family. Functional suitability needs special care for this activity. A statement that introduces a capability is FR. A statement that measures correctness on defined inputs can be QA. Coverage labels in this guide are provisional. A draft uses existing app subtype tags where they fit. [ISO/IEC 25010:2023](https://www.iso.org/standard/78176.html), [product-quality characteristics and subcharacteristics](https://quality.arc42.org/standards/iso-25010).
+
+| Family                 | Approved examples                                                        | Draft examples                                    | Next gap                                                                       |
+| ---------------------- | ------------------------------------------------------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Functional suitability | —                                                                        | `ar-033` functional correctness                   | Add human review of where correctness becomes a business rule or a capability. |
+| Performance efficiency | `ar-003` latency, `ar-023` resource use, `ar-052` responsiveness         | —                                                 | Add throughput or capacity under a stated workload.                            |
+| Compatibility          | `ar-034` interoperability, paired with format mandate `ar-013`           | —                                                 | Add coexistence on shared infrastructure.                                      |
+| Interaction capability | `ar-019` novice task completion                                          | `ar-039` understanding an explanation             | Add inclusive use with assistive technology and recovery from user error.      |
+| Reliability            | `ar-031` recovery, `ar-042` recovery from model outage                   | `ar-007` availability                             | Add fault tolerance that preserves service during failure.                     |
+| Security               | `ar-011` account balance confidentiality, `ar-040` callback-only numbers | `ar-044` confidentiality                          | Add integrity and auditability outside AI.                                     |
+| Maintainability        | `ar-015` modifiability                                                   | `ar-035` testability                              | Add a matched change scenario in a new domain.                                 |
+| Flexibility            | `ar-036` portability across environments                                 | —                                                 | Add scalability or replaceability with a stated condition.                     |
+| Safety                 | `ar-027` stopping after a hazard                                         | `ar-043` safety rule with a defensible QA reading | Add a hazard-warning or degraded-mode scenario.                                |
+
+## AI quality coverage
+
+Use the NIST AI Risk Management Framework as a breadth check for AI scenarios. Some qualities extend familiar software concerns. Others need their own outcome, audience, or evaluation population. AI scenarios should also exercise functions and constraints, as in the first stage of `ar-039` and the platform and budget contrasts in `ar-046` and `ar-047`. [NIST AI RMF trustworthiness characteristics](https://airc.nist.gov/airmf-resources/airmf/3-sec-characteristics/).
+
+| Trustworthiness concern         | Examples                                                                                            | Review focus                                                                                                              |
+| ------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Valid and reliable              | `ar-037` routing accuracy (approved), `ar-045` robustness to late inputs, `ar-048` grounded answers | Define the intended use and reference judgments. Add calibration, drift over time, or selective answering in later items. |
+| Safe                            | `ar-043` route exclusion under a simulated closure                                                  | Name the harm and operating condition.                                                                                    |
+| Secure and resilient            | `ar-044` confidentiality, `ar-042` recovery after a model outage (approved)                         | Identify the protected information or minimum service to restore.                                                         |
+| Accountable and transparent     | `ar-041` reconstruction of a recommendation and any override (approved)                             | Treat traceability as evidence that supports accountability. Review who bears responsibility in a separate scenario.      |
+| Explainable and interpretable   | `ar-039` understanding the displayed reason                                                         | Identify the audience. Add an example where a plausible explanation fails to reflect the model’s actual basis.            |
+| Privacy-enhanced                | `ar-040` limits on reusing employee contact details (approved)                                      | Name the data, its original purpose, and the downstream use at issue.                                                     |
+| Fair, with harmful bias managed | `ar-038` disparity in routing errors (approved)                                                     | Identify the specific harm, affected groups, and metric. A single disparity metric covers one aspect of fairness.         |
+
+Use AI-specific scenarios for model drift, grounding, calibration, abstention, and human oversight. Also revisit the textbook qualities around model and data dependencies, such as safe rollback of a model release, reproducibility of an evaluation, or inference energy per completed task. Track cross-cutting concerns such as operability and broader environmental impact where they produce a distinct, testable outcome.
+
+## What makes a good question
+
+- **One learning objective per stage.** A reviewer should be able to point to the clause that determines the classification and identify the closest competing interpretation. When a different reading is reasonable, clarify the prompt or use a contextual stage with an explicit defensible answer and assumption.
+- **Realistic and self-contained.** Give learners the domain facts needed to reason about the requirement. Use synthetic examples and plausible values, and define unfamiliar terms through the scenario. Avoid giving away an answer through labels, repeated templates, or phrases that appear only in one category.
+- **A mix of stakeholder language and refined scenarios.** Draw prompts from the kinds of statements stakeholders write in briefs, emails, policies, or acceptance notes. A QA prompt can express the desired outcome in everyday language without a number. Include quantified and qualitative wording across the four categories so learners have to read what the statement asks for.
+- **Refinement where the quality may drive the architecture.** Explain what the current wording establishes and what still needs agreement. For a refined scenario, identify who or what experiences the outcome, the stimulus or workload, the relevant conditions, the expected response, and a measure. For AI, consider the evaluation population and how reviewers will establish the reference outcome. Mark any example threshold as a proposal or leave it open for stakeholder agreement.
+- **Answer-specific feedback.** Give each of TC, BC, FR, and QA a rationale tied to the wording. Tag a misconception only when the option reflects that reasoning error. Make the takeaway transferable. For a significant driver, optionally explain what design decision it would affect.
+- **Human review before approval.** Ask a reviewer to classify from the statement before reading the key, then compare their reasoning with the expected and defensible answers. Check the feedback, difficulty, fairness, internal links, and near duplicates before approval. Check whether a protection outcome could be read as a rule to enforce. For example, `ar-011` focuses on confidentiality between signed-in customers.
+
+## What makes a good corpus
+
+- **Breadth with useful contrasts.** As a provisional starting target, aim for two questions in different domains for each priority quality and a matched contrast with a plausible FR, TC, or BC where it teaches a distinction. A quality with one draft has an example. It still needs review and independent evidence of transfer.
+- **Difficulty and category balance.** Use recognition for clear cases, discrimination for close contrasts, interpretation for plausible surface cues, and contextual reasoning for evidence that changes or clarifies the answer. Track approved and draft coverage separately. Balance the overall approved pool even when a draft batch concentrates on one category.
+- **Enough independent evidence.** Reserve independent examples for later practice and distinguish them from matched pairs that teach together. Vary domains, stakeholders, wording, and operational conditions. Keep near duplicates only where the changed detail drives a purposeful contrast.
+- **A reviewable coverage record.** Track classification, quality, domain, difficulty, misconception, contrast, and approval state by stable ID. A single question can inform overlapping coverage rows. Keep one primary teaching objective and count the item once in bank totals. Human approval and observed learner performance are separate evidence.
+
+A decision for discussion is how finely to split the app’s quality filters. The corpus can already distinguish, for example, AI explainability and privacy in feedback and coverage review. Adding these as focused-practice filters would require agreeing on subtype names and how they relate to existing qualities.

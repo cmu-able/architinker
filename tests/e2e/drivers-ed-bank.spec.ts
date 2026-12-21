@@ -3,6 +3,8 @@ import { keepBankOrder } from "./practice-order.ts";
 
 test.use({ baseURL: "http://127.0.0.1:4175" });
 
+const approvedQuestionCount = 34;
+
 test("the default learner build runs the approved M1 practice bank", async ({
   page,
 }) => {
@@ -42,7 +44,7 @@ test("the default learner build runs the approved M1 practice bank", async ({
     "Define “normal load” before measuring whether searches meet it.",
   );
 
-  for (let remaining = 15; remaining > 0; remaining--) {
+  for (let remaining = approvedQuestionCount - 1; remaining > 0; remaining--) {
     await next.click();
     await quality.click();
   }
@@ -50,7 +52,9 @@ test("the default learner build runs the approved M1 practice bank", async ({
   await feedback.getByRole("button", { name: "Finish", exact: true }).click();
   await expect(
     page.getByRole("region", { name: "Practice complete" }),
-  ).toContainText("You classified 16 practice questions.");
+  ).toContainText(
+    `You classified ${approvedQuestionCount} practice questions.`,
+  );
 });
 
 test("each practice run keeps one shuffled order with no repeated questions", async ({
@@ -74,7 +78,7 @@ test("each practice run keeps one shuffled order with no repeated questions", as
     await setDraw(laterDraw);
 
     const order = [];
-    for (let remaining = 16; remaining > 0; remaining--) {
+    for (let remaining = approvedQuestionCount; remaining > 0; remaining--) {
       order.push(await question.innerText());
       await quality.click();
       await feedback
@@ -95,7 +99,7 @@ test("each practice run keeps one shuffled order with no repeated questions", as
   const sameStart = await completeRun(0, 0.999999);
   const differentStart = await completeRun(0.999999, 0.999999);
 
-  expect(new Set(first).size).toBe(16);
+  expect(new Set(first).size).toBe(approvedQuestionCount);
   expect(sameStart).toEqual(first);
   expect(differentStart).not.toEqual(first);
   expect([...differentStart].sort()).toEqual([...first].sort());

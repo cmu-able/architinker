@@ -42,6 +42,10 @@ Maintain a versioned taxonomy covering function versus quality; technology versu
 ### Question design
 Use diverse domains and four difficulty levels: recognition, discrimination, interpretation and contextual reasoning. Balance categories, concepts, domains and difficulty; avoid superficial lexical cues and repetitive templates. Include matched contrasts that vary a meaningful condition while holding other details stable. Aim eventually for approximately 400 approved questions (80 recognition, 120 discrimination, 120 interpretation, 80 contextual); this is a content planning target, not a release gate. Compound decomposition is deferred.
 
+Aim for about half the corpus to require a meaningful judgment about context, competing characterizations, or a defensible alternative. Use the dedicated quality-attribute chapters in Bass, Clements, and Kazman’s *Software Architecture in Practice* as a baseline. Extend that coverage to quality concerns that arise when AI is central to a system. Practice the same distinctions across different software domains and operating environments. The [corpus guide](../../content/drivers-ed/CORPUS.md) records coverage and working review targets.
+
+Mix requirements expressed in natural stakeholder language with refined scenarios. A learner should be able to recognize a quality concern before a measure or threshold has been agreed. When a concern may drive the architecture, use feedback to show what an architect would clarify with stakeholders and how they might turn it into a testable scenario.
+
 ## 4. Student experience
 
 ### Navigation and modes

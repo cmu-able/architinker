@@ -1,4 +1,4 @@
-bank_version: m1-initial
+bank_version: m1-calibration-2
 questions:
   - id: synthetic-storage
     revision: 1
@@ -639,3 +639,1332 @@ questions:
         takeaway: A restriction becomes a functional requirement when the statement requires the system to enforce it.
         related_questions:
           - ar-030
+  - id: ar-013
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-20
+    difficulty: discrimination
+    domain: transport
+    concepts: [technology-vs-quality, business-vs-technical-constraints]
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The ticketing system must exchange timetable data in the rail partner’s proprietary message format.
+        accepted: [TC]
+        defensible: []
+        feedback:
+          TC:
+            rationale: The partner’s format fixes the structure and encoding of the messages the system exchanges.
+            misconceptions: []
+          BC:
+            rationale: The partner sets the mandate, and it directly restricts the technical interface.
+            misconceptions: [constraint-origin-confusion]
+          FR:
+            rationale: Exchanging timetables is the underlying capability. The format clause prescribes how the interface represents those timetables.
+            misconceptions: [implementation-as-function]
+          QA:
+            rationale: The requirement prescribes a format. An interoperability target could instead specify what information the systems must exchange and use successfully.
+            misconceptions: [technology-as-quality]
+        takeaway: A required message format constrains the interface even when interoperability motivates it.
+        related_questions: []
+  - id: ar-015
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-21
+    difficulty: discrimination
+    domain: transport
+    concepts: [technology-vs-quality, function-vs-quality]
+    qa_subtypes: [modifiability]
+    stages:
+      - id: initial
+        statement: Once a new rail partner provides a documented timetable feed and sample messages, an engineer familiar with the ticketing system must be able to integrate the feed in at most two engineer-days.
+        accepted: [QA]
+        defensible: []
+        feedback:
+          TC:
+            rationale: The effort target leaves the adapter framework and integration design open.
+            misconceptions: []
+          BC:
+            rationale: The two engineer-days measure effort to make a defined change to the system. A business constraint could instead limit staffing available for the integration.
+            misconceptions: []
+          FR:
+            rationale: Importing timetables is the underlying capability. The requirement bounds the effort to add another source.
+            misconceptions: [topic-as-classification]
+          QA:
+            rationale: Adding a partner feed is a change to the system. The effort bound expresses modifiability under stated conditions.
+            misconceptions: []
+        takeaway: An effort target for a defined system change describes modifiability.
+        related_questions: [ar-013]
+  - id: ar-024
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: logistics
+    concepts: [function-vs-quality]
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The tracking service must accept shipment location updates that include a shipment identifier, a location, and the time the location was observed.
+        accepted: [FR]
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement identifies the information in an update while leaving the wire format and transport protocol open.
+            misconceptions: []
+          BC:
+            rationale: The requirement describes an input the service handles during operation. It places no limit on delivery or business resources.
+            misconceptions: []
+          FR:
+            rationale: Accepting a location update is a service capability, and the statement defines what information that input contains.
+            misconceptions: []
+          QA:
+            rationale: The observation time is data about the shipment’s location. The statement sets no target for how quickly the service accepts an update.
+            misconceptions: [topic-as-classification]
+        takeaway: A timestamp in an input describes data. A performance target would bound the time to process that input.
+        related_questions: [ar-023]
+  - id: ar-026
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-20
+    difficulty: interpretation
+    domain: manufacturing
+    concepts: [business-vs-technical-constraints, delivery-vs-response-time]
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Plant management permits installation of the production scheduling system only during the annual maintenance shutdown.
+        accepted: [BC]
+        defensible: []
+        feedback:
+          TC:
+            rationale: Plant management limits when the installation can take place and leaves the deployment technology open.
+            misconceptions: []
+          BC:
+            rationale: The plant’s operating calendar restricts the rollout window available to the project.
+            misconceptions: []
+          FR:
+            rationale: The restriction applies to the installation team’s work. The statement specifies no behavior for the scheduling system.
+            misconceptions: []
+          QA:
+            rationale: The shutdown identifies when installation is permitted. The statement gives no target for system downtime or response time.
+            misconceptions: [any-timing-as-performance]
+        takeaway: An organizational limit on when a rollout can occur is a business constraint.
+        related_questions: []
+  - id: ar-001
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: recognition
+    domain: retail
+    concepts:
+      - technology-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The retail application must use the company’s existing PostgreSQL platform for order data.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The database platform is fixed, narrowing the available persistence designs.
+            misconceptions: []
+          BC:
+            rationale: The restriction is on a technology, not project resources.
+            misconceptions: []
+          FR:
+            rationale: No user or domain capability is specified.
+            misconceptions: []
+          QA:
+            rationale: No required performance, reliability, or other quality is stated.
+            misconceptions: []
+        takeaway: Mandating a database platform limits the technical solution space.
+        related_questions: []
+  - id: ar-002
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: recognition
+    domain: retail
+    concepts:
+      - delivery-vs-response-time
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The initial release must be delivered before the holiday shopping season.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: No technology is prescribed.
+            misconceptions: []
+          BC:
+            rationale: The release deadline limits development time and may favor reuse or reduced scope.
+            misconceptions: []
+          FR:
+            rationale: No shopping capability is specified.
+            misconceptions: []
+          QA:
+            rationale: The deadline concerns delivery, not runtime response time.
+            misconceptions:
+              - any-timing-as-performance
+        takeaway: A deadline for shipping software limits delivery.
+        related_questions:
+          - ar-003
+  - id: ar-007
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: recognition
+    domain: healthcare
+    concepts:
+      - function-vs-quality
+    qa_subtypes:
+      - availability
+    stages:
+      - id: initial
+        statement: The patient record service must successfully complete at least 99.95% of the scheduled one-per-minute synthetic read checks in each calendar month.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: No redundancy or hosting mechanism is mandated.
+            misconceptions: []
+          BC:
+            rationale: The percentage concerns service operation, not funding or schedule.
+            misconceptions: []
+          FR:
+            rationale: It qualifies access to records rather than defining a record operation.
+            misconceptions: []
+          QA:
+            rationale: The denominator is the number of scheduled checks. The share that succeed estimates how often the service is available for reads, a specific aspect of reliability. Throughput would count how many requests the service handles per unit of time.
+            misconceptions: []
+        takeaway: An availability target specifies how consistently an existing service can be used.
+        related_questions: []
+  - id: ar-008
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: recognition
+    domain: healthcare
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Clinicians must be able to amend a patient’s medication list.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the editing and storage mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The statement specifies work clinicians do in the application.
+            misconceptions: []
+          FR:
+            rationale: Amending a medication list is a user action the service must support.
+            misconceptions: []
+          QA:
+            rationale: The statement gives no target for how reliably, safely, or quickly clinicians can make the edit.
+            misconceptions: []
+        takeaway: A requirement to support an edit specifies a capability.
+        related_questions:
+          - ar-007
+  - id: ar-009
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: discrimination
+    domain: banking
+    concepts:
+      - technology-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: All service-to-service connections must use TLS 1.3.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: This prescribes a communication security technology. A security objective may motivate it but is not stated.
+            misconceptions: []
+          BC:
+            rationale: The direct restriction concerns the protocol.
+            misconceptions: []
+          FR:
+            rationale: It constrains how communication is implemented, rather than defining a business capability.
+            misconceptions: []
+          QA:
+            rationale: The protocol is prescribed. An outcome could instead describe the information that must remain protected.
+            misconceptions:
+              - technology-as-quality
+        takeaway: A required protocol constrains implementation even when it serves a security goal.
+        related_questions:
+          - ar-011
+  - id: ar-010
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-21
+    difficulty: discrimination
+    domain: banking
+    concepts:
+      - business-rules-vs-business-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The product must receive regulatory approval before commercial launch.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: No technical mechanism for compliance is mandated.
+            misconceptions: []
+          BC:
+            rationale: An external approval condition restricts when the business may release the product.
+            misconceptions: []
+          FR:
+            rationale: The approval is a condition placed on the launch team. It describes no workflow the product must provide.
+            misconceptions: []
+          QA:
+            rationale: No runtime quality or compliance behavior is specified.
+            misconceptions: []
+        takeaway: External approval can restrict when a product may launch.
+        related_questions:
+          - ar-032
+  - id: ar-011
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-21
+    difficulty: discrimination
+    domain: banking
+    concepts:
+      - technology-vs-quality
+      - function-vs-quality
+    qa_subtypes:
+      - security
+    stages:
+      - id: initial
+        statement: Customer account balances must remain confidential to other customers, including when each customer is signed into the banking app.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement leaves access-control and data-isolation mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The restriction concerns who can learn account data during operation.
+            misconceptions: []
+          FR:
+            rationale: The app may display balances to their owners. This statement specifies whose balances other customers must be unable to see.
+            misconceptions:
+              - topic-as-classification
+          QA:
+            rationale: This is a confidentiality outcome enforced across different signed-in customers.
+            misconceptions: []
+        takeaway: A requirement for confidentiality can state what must remain protected and under which conditions.
+        related_questions: []
+  - id: ar-012
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-21
+    difficulty: discrimination
+    domain: banking
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Customers must be able to freeze and unfreeze their debit cards.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the integration and implementation open.
+            misconceptions: []
+          BC:
+            rationale: The statement describes a customer action available in the system.
+            misconceptions: []
+          FR:
+            rationale: The service must provide two customer actions for controlling card use.
+            misconceptions: []
+          QA:
+            rationale: The freeze feature can reduce exposure to misuse. The statement specifies the capability itself.
+            misconceptions:
+              - topic-as-classification
+        takeaway: A customer control can serve a security goal and still describe a feature.
+        related_questions:
+          - ar-011
+  - id: ar-018
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: discrimination
+    domain: education
+    concepts:
+      - delivery-vs-response-time
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The application must be ready for the first day of the fall semester.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: No platform or implementation is mandated.
+            misconceptions: []
+          BC:
+            rationale: The academic calendar imposes a delivery deadline.
+            misconceptions: []
+          FR:
+            rationale: No learning capability is specified.
+            misconceptions: []
+          QA:
+            rationale: The date concerns delivery rather than application responsiveness.
+            misconceptions:
+              - any-timing-as-performance
+        takeaway: A date tied to the academic calendar constrains delivery.
+        related_questions:
+          - ar-019
+  - id: ar-025
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-21
+    difficulty: interpretation
+    domain: manufacturing
+    concepts:
+      - technology-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The plant’s approved equipment list requires the controller to use a specific safety-certified PLC model.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The approved list mandates a hardware model for the controller.
+            misconceptions: []
+          BC:
+            rationale: The plant sets the rule, and the direct restriction is on hardware.
+            misconceptions:
+              - constraint-origin-confusion
+          FR:
+            rationale: The statement names equipment. It gives no operation for the controller to perform.
+            misconceptions: []
+          QA:
+            rationale: Certification motivates the equipment choice. The statement gives no safety outcome for the integrated system.
+            misconceptions:
+              - technology-as-quality
+        takeaway: A mandatory controller model limits the equipment that can be used.
+        related_questions:
+          - ar-027
+  - id: ar-027
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-21
+    difficulty: interpretation
+    domain: manufacturing
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: If a protective guard opens during operation, hazardous motion must cease within 100 milliseconds.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: No sensor or stopping mechanism is mandated.
+            misconceptions: []
+          BC:
+            rationale: The bound applies to system response, not project scheduling.
+            misconceptions: []
+          FR:
+            rationale: Stopping is behavior. The condition and response bound specify how promptly the system must make the situation safe.
+            misconceptions: []
+          QA:
+            rationale: The trigger and maximum stopping time describe an observable safety outcome. The timing bound also characterizes performance.
+            misconceptions: []
+        takeaway: A response bound linked to a hazard can express a safety outcome.
+        related_questions:
+          - ar-025
+          - ar-028
+  - id: ar-028
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-21
+    difficulty: interpretation
+    domain: manufacturing
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: An operator must be able to request a controlled stop from the control panel.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The control panel is where the operator acts. The statement leaves the implementation of the stop sequence open.
+            misconceptions: []
+          BC:
+            rationale: The requirement describes what the operator can do during operation.
+            misconceptions: []
+          FR:
+            rationale: It requires the system to accept a controlled-stop request.
+            misconceptions: []
+          QA:
+            rationale: There is no bound on stopping time or other safe-state outcome.
+            misconceptions:
+              - topic-as-classification
+        takeaway: A control the operator must be able to activate describes a capability.
+        related_questions:
+          - ar-027
+  - id: ar-033
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: commerce
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: When replaying the approved checkout cases, the storefront must match the expected tax total to the cent on every case.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        assumption_explanations:
+          QA: If the storefront already calculates tax, use the cases as a benchmark to assess the correctness of the results.
+          FR: If the cases serve as examples of the tax rules checkout must implement, the expected totals specify the required behavior for those inputs.
+        feedback:
+          TC:
+            rationale: The target leaves the calculation engine open.
+            misconceptions: []
+          BC:
+            rationale: The rule sets an output-quality target for the storefront.
+            misconceptions: []
+          FR:
+            rationale: Expected results can define what checkout must calculate for a given basket and tax situation.
+            misconceptions: []
+          QA:
+            rationale: When the tax calculation already exists, matching the reference totals measures the functional correctness of its results on the tested cases.
+            misconceptions: []
+        takeaway: Ask whether the examples specify the calculation the system must perform or serve as a benchmark for assessing it.
+        related_questions: []
+  - id: ar-034
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-20
+    difficulty: discrimination
+    domain: transport
+    concepts:
+      - technology-vs-quality
+      - function-vs-quality
+    qa_subtypes:
+      - interoperability
+    stages:
+      - id: initial
+        statement: For each supported rail partner, imported timetables must preserve the departure instants and cancellation status recorded in the source feed for every case in the joint acceptance suite.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        assumption_explanations:
+          FR: If the importer’s behavior is being specified for the first time, preserving these two fields defines what it must do.
+          QA: If the importer already handles these fields, the acceptance suite measures how faithfully it preserves their meaning across partner feeds.
+        feedback:
+          TC:
+            rationale: The requirement leaves the exchange format and import mechanism open.
+            misconceptions: []
+          BC:
+            rationale: The joint suite defines how the parties measure the system outcome.
+            misconceptions: []
+          FR:
+            rationale: Preserving departure instants and cancellation status can be read as a rule for what the importer must do with those fields.
+            misconceptions: []
+          QA:
+            rationale: If those fields are already part of the import capability, the suite tests whether their meaning survives the exchange with each partner.
+            misconceptions: []
+        takeaway: Ask whether a requirement defines how an importer handles fields or measures how faithfully an existing import preserves their meaning.
+        related_questions:
+          - ar-013
+  - id: ar-035
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: commerce
+    concepts:
+      - function-vs-quality
+    qa_subtypes:
+      - testability
+    stages:
+      - id: initial
+        statement: In a sandbox, a checkout failure observed during a payment-provider outage must be reproducible by an engineer within ten minutes from its recorded test inputs.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the replay tools and recording format open.
+            misconceptions: []
+          BC:
+            rationale: The time bound measures effort to reproduce a failure in a test environment.
+            misconceptions: []
+          FR:
+            rationale: Replaying inputs may be a supporting feature. The target measures how readily engineers can reproduce an observed failure.
+            misconceptions: []
+          QA:
+            rationale: The engineer must recreate the failure in a sandbox, so the effort bound measures testability. Auditability would ask how well the records let someone reconstruct what happened in the original incident.
+            misconceptions: []
+        takeaway: A bound on the effort to reproduce a failure can describe testability.
+        related_questions: [ar-041]
+  - id: ar-036
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-20
+    difficulty: interpretation
+    domain: logistics
+    concepts:
+      - function-vs-quality
+      - technology-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: When the dispatch simulator moves to either of the two supported operating-system environments, its existing planning scenarios must pass without changes to application source code.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The two supported environments define what portability is measured against. The statement leaves the adaptation mechanism open.
+            misconceptions: []
+          BC:
+            rationale: The condition evaluates the effort of adapting software across environments.
+            misconceptions: []
+          FR:
+            rationale: Dispatch simulation is the capability. The target describes retaining that capability across environments.
+            misconceptions: []
+          QA:
+            rationale: Requiring no source edits limits maintenance effort. The move between operating systems makes portability the specific quality being tested.
+            misconceptions: []
+        takeaway: When a requirement limits source changes, check what triggers the change. Moving to another environment points to portability.
+        related_questions: []
+  - id: ar-037
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-21
+    difficulty: interpretation
+    domain: public-services
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: On the agreed evaluation set of previously unseen service inquiries, the assistant must route at least 95% to the queue selected by the reference reviewers.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement specifies no classifier or model family.
+            misconceptions: []
+          BC:
+            rationale: The reviewers provide the reference judgments used to measure system quality.
+            misconceptions: []
+          FR:
+            rationale: Routing inquiries is the capability. The percentage states how well it must route them.
+            misconceptions: []
+          QA:
+            rationale: The threshold measures routing accuracy across all unseen examples in the evaluation set. It can be met even if routing errors fall disproportionately on one language group.
+            misconceptions: []
+        takeaway: AI accuracy targets need an intended task, an evaluation population, and a reference outcome.
+        related_questions:
+          - ar-038
+  - id: ar-038
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-21
+    difficulty: interpretation
+    domain: public-services
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: On eligible inquiries in the evaluation set, the assistant’s rate of incorrectly sending inquiries to the general queue must differ by at most five percentage points between the two supported language groups.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the model and language-processing approach open.
+            misconceptions: []
+          BC:
+            rationale: The threshold measures a disparity in system errors.
+            misconceptions: []
+          FR:
+            rationale: Routing is the capability. The target compares one harmful error across groups.
+            misconceptions: []
+          QA:
+            rationale: The requirement measures fairness by limiting the gap in one routing error between the two language groups. Both groups could have high error rates and still meet this target.
+            misconceptions: []
+        takeaway: A fairness target should name the groups, the error or outcome being compared, and how the gap is measured.
+        related_questions:
+          - ar-037
+  - id: ar-039
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: contextual-reasoning
+    domain: public-services
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The review screen must show staff why the assistant recommended a queue.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement leaves the explanation method open.
+            misconceptions: []
+          BC:
+            rationale: The statement describes what the review screen presents to staff.
+            misconceptions: []
+          FR:
+            rationale: Displaying a reason adds a staff-facing capability.
+            misconceptions: []
+          QA:
+            rationale: The wording specifies the presence of a reason. It gives no standard for how useful or accurate the reason is.
+            misconceptions: []
+        takeaway: Showing an explanation is a capability whose quality can be specified separately.
+        related_questions: []
+      - id: understand-reason
+        statement: During a trial with representative referrals, at least nine in ten reviewers must be able to identify the policy rule behind a recommendation from its displayed explanation.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: No explanation-generation mechanism is mandated.
+            misconceptions: []
+          BC:
+            rationale: The exercise measures how well the system supports reviewers.
+            misconceptions: []
+          FR:
+            rationale: The explanation display is already present. The new statement measures what reviewers can infer from it.
+            misconceptions: []
+          QA:
+            rationale: Identifying the policy rule measures how usable the explanation is for reviewers and whether they can interpret the recommendation in the context of their work.
+            misconceptions: []
+        takeaway: An explanation quality target states what a particular audience should be able to understand.
+        related_questions: []
+        additional_context: The screen already displays a reason with each recommendation. Staff report that some reasons are too vague to tell which policy rule applies.
+        assumption_explanations:
+          QA: With the display capability in place, success is measured by whether reviewers can identify the relevant policy rule.
+  - id: ar-040
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-20
+    difficulty: interpretation
+    domain: workplace-support
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: In tests using synthetic chat transcripts, generated support summaries must omit every personal phone number that employees shared solely for a callback.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        assumption_explanations:
+          QA: If support summaries are already generated, the test measures whether callback-only contact details stay confidential in those outputs.
+          FR: If the requirement is defining how the summarizer must handle callback-only numbers, omission is a rule the system must enforce.
+        feedback:
+          TC:
+            rationale: The requirement leaves the generation and redaction methods open.
+            misconceptions: []
+          BC:
+            rationale: The restriction applies to what the system outputs during use. It places no limit on project resources or delivery.
+            misconceptions: []
+          FR:
+            rationale: An author can read this as an explicit rule to omit a particular class of data from each generated summary.
+            misconceptions: []
+          QA:
+            rationale: The test checks whether summaries keep personal numbers confidential. The callback-only condition makes the privacy concern specific to what employees shared the numbers for.
+            misconceptions: []
+        takeaway: Ask whether the requirement is defining an omission rule or testing how well a generator protects information shared for a limited purpose.
+        related_questions: []
+  - id: ar-041
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-20
+    difficulty: interpretation
+    domain: public-services
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: For at least 99% of sampled past routing decisions, an independent reviewer must be able to establish the model version and the staff override, if any, from the review record.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement leaves the record format and storage open.
+            misconceptions: []
+          BC:
+            rationale: The independent review defines who verifies the outcome.
+            misconceptions: []
+          FR:
+            rationale: Producing a review record may be a feature. The threshold measures how consistently the record supports reconstruction.
+            misconceptions: []
+          QA:
+            rationale: Reconstructing a decision and any override is an auditability outcome that supports accountability.
+            misconceptions: []
+        takeaway: A traceability target can support accountability by making past decisions independently reviewable.
+        related_questions: []
+  - id: ar-042
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-20
+    difficulty: interpretation
+    domain: logistics
+    concepts:
+      - function-vs-quality
+    qa_subtypes:
+      - availability
+    stages:
+      - id: initial
+        statement: If the route prediction model becomes unavailable during dispatch, dispatchers must regain access to the last confirmed plans within 30 seconds.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The recovery target leaves failover and storage design open.
+            misconceptions: []
+          BC:
+            rationale: The time bound applies during operation after a dependency fails.
+            misconceptions: []
+          FR:
+            rationale: Accessing plans is a capability. The requirement measures its restoration after a failure.
+            misconceptions: []
+          QA:
+            rationale: The model outage and recovery bound specify a resilience outcome for the dispatch service.
+            misconceptions: []
+        takeaway: An AI dependency can fail while the broader system retains a measurable recovery obligation.
+        related_questions:
+          - ar-031
+  - id: ar-043
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: manufacturing
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: In simulated shifts where a loading bay is marked closed, the AI planning assistant must issue no recommendation to route a crew through that bay.
+        accepted:
+          - FR
+        defensible:
+          - QA
+        assumption_explanations:
+          FR: If the requirement defines route-selection behavior, the closure is an input that makes the route ineligible.
+          QA: If the route-selection rules are already defined, the simulation can measure whether the planner avoids unsafe recommendations when a bay is closed.
+        feedback:
+          TC:
+            rationale: The requirement leaves the system’s safety controls open.
+            misconceptions: []
+          BC:
+            rationale: The closure is a test condition for system output.
+            misconceptions: []
+          FR:
+            rationale: This states a domain rule for the planner. A route through a closed bay must be excluded from its recommendations.
+            misconceptions: []
+          QA:
+            rationale: As an evaluation criterion for an existing planner, zero recommendations through a closed bay measures a safety outcome under the simulated condition.
+            misconceptions: []
+        takeaway: A safety concern can lead to a functional rule about which recommendations the system may make.
+        related_questions: []
+  - id: ar-044
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: workplace-support
+    concepts:
+      - function-vs-quality
+    qa_subtypes:
+      - security
+    stages:
+      - id: initial
+        statement: An employee using the policy assistant must be unable to obtain text from restricted policy documents they lack permission to read, including in generated summaries.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the authorization and retrieval mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The permission policy defines whose information the assistant may disclose during use.
+            misconceptions: []
+          FR:
+            rationale: Answering questions and generating summaries are capabilities. This requirement specifies what the assistant must keep confidential.
+            misconceptions: []
+          QA:
+            rationale: The requirement defines a confidentiality boundary that applies to generated output as well as source documents.
+            misconceptions: []
+        takeaway: An AI output must uphold confidentiality even when it paraphrases protected source material.
+        related_questions:
+          - ar-011
+  - id: ar-045
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: logistics
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: On the evaluation suite, the route assistant must keep at least 95% of its delay estimates within five minutes of the observed delay when location reports arrive two minutes late.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the model and data-handling design open.
+            misconceptions: []
+          BC:
+            rationale: The late reports describe an operational condition used to measure quality.
+            misconceptions: []
+          FR:
+            rationale: Estimating delays is a capability. The target measures how well estimates hold up under degraded inputs.
+            misconceptions: []
+          QA:
+            rationale: The five-minute tolerance measures prediction error against the observed delay. The two-minute input lag is the condition under which the estimate must remain accurate, so the target measures robustness.
+            misconceptions: []
+        takeaway: For a time-based prediction, distinguish how close the estimate is to reality from how long the system takes to produce it. Robustness asks how well the result holds up as inputs degrade.
+        related_questions:
+          - ar-037
+  - id: ar-046
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: discrimination
+    domain: public-services
+    concepts:
+      - technology-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The inquiry assistant’s routing model must run on the agency’s existing inference platform.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The existing inference platform is mandatory and restricts deployment options.
+            misconceptions: []
+          BC:
+            rationale: The agency mandates a technical platform directly.
+            misconceptions:
+              - constraint-origin-confusion
+          FR:
+            rationale: Routing is the underlying capability. The statement limits where the model runs.
+            misconceptions: []
+          QA:
+            rationale: The mandate specifies a platform and leaves routing accuracy and operational quality unspecified.
+            misconceptions:
+              - technology-as-quality
+        takeaway: A fixed inference platform is a technical constraint even when the component being deployed is an AI model.
+        related_questions:
+          - ar-037
+  - id: ar-047
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: discrimination
+    domain: public-services
+    concepts:
+      - budget-vs-resource-efficiency
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The agency has allocated at most $40,000 to prepare and label data for the inquiry assistant’s pilot.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The spending cap leaves labeling tools and technical approaches open.
+            misconceptions: []
+          BC:
+            rationale: The cap limits the resources the pilot team can spend on preparing data.
+            misconceptions: []
+          FR:
+            rationale: The statement gives no feature the assistant must provide.
+            misconceptions: []
+          QA:
+            rationale: This is an allowance for project work. It does not measure runtime resource consumption or the quality of the labeled data.
+            misconceptions: []
+        takeaway: A cap on what a project may spend preparing AI data is a business constraint.
+        related_questions:
+          - ar-037
+  - id: ar-048
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: workplace-support
+    concepts: [function-vs-quality]
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: "On representative employee questions, at least 98% of factual claims in the assistant's answers must be supported by the cited, current policy passages, as judged by policy reviewers."
+        accepted: [QA]
+        defensible: []
+        feedback:
+          TC:
+            rationale: The claim-level target leaves the retrieval, generation, and citation mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The reviewers assess answer quality during evaluation. They do not constrain project resources or delivery.
+            misconceptions: []
+          FR:
+            rationale: Answering with citations is the capability. The threshold measures whether the cited material actually supports the answer.
+            misconceptions: [topic-as-classification]
+          QA:
+            rationale: The 98% target measures grounding by checking whether the cited passages support each factual claim. A claim can be accurate and still fail this check if its citation does not support it.
+            misconceptions: []
+        takeaway: Judge a grounded answer by whether its evidence supports its claims. An appropriate coverage measure can separately check whether the assistant answers enough questions.
+        related_questions: [ar-037, ar-044]
+  - id: ar-049
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-20
+    difficulty: contextual-reasoning
+    domain: public-libraries
+    concepts: [delivery-vs-response-time, context-and-intent]
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The public library’s catalog update must go live within two minutes.
+        accepted: [QA]
+        defensible: [BC]
+        assumption_explanations:
+          QA: If the clock starts when an operator publishes a prepared update, the time bound measures how promptly the system deploys it.
+          BC: If the two minutes name the remaining externally imposed publication window, the time bound limits when the team may deliver.
+        feedback:
+          TC:
+            rationale: The statement sets a time bound while leaving the rollout tools and method open.
+            misconceptions: []
+          BC:
+            rationale: A closing publication window could impose this deadline. Ask what starts the clock.
+            misconceptions: []
+          FR:
+            rationale: Publishing a catalog update is the underlying capability. The two-minute bound is the part that needs classification.
+            misconceptions: [topic-as-classification]
+          QA:
+            rationale: A two-minute bound on releasing an already prepared update would measure deployability. The clock start is still unspecified.
+            misconceptions: []
+        takeaway: Ask what starts the clock before classifying a time bound on a release.
+        related_questions: []
+      - id: routine-rollout
+        additional_context: A librarian initiates a routine release after staff have approved the new catalog version. The library wants to bound the delay before branches can access it.
+        statement: An approved catalog version must be live at all online branches within two minutes after the librarian initiates its release.
+        accepted: [QA]
+        defensible: []
+        assumption_explanations:
+          QA: The clock starts with an operational release action and stops when branches can use the new version.
+        feedback:
+          TC:
+            rationale: The requirement leaves the distribution and rollout mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The clock starts with every routine release. It gives the project no calendar deadline.
+            misconceptions: []
+          FR:
+            rationale: The release capability already exists. This statement adds a bound on rollout duration.
+            misconceptions: [topic-as-classification]
+          QA:
+            rationale: This is a deployability requirement because it asks how quickly a routine rollout reaches all online branches. Elapsed time is the performance measure used to assess that rollout.
+            misconceptions: []
+        takeaway: Deployability describes the rollout outcome. Time to complete the rollout is one way to measure it.
+        related_questions: [ar-003]
+  - id: ar-050
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: contextual-reasoning
+    domain: agriculture
+    concepts: [technology-vs-quality, budget-vs-resource-efficiency]
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The orchard monitoring station must use the existing solar controller model approved by the farm’s equipment team.
+        accepted: [TC]
+        defensible: []
+        feedback:
+          TC:
+            rationale: Specifying the controller model restricts the power hardware the monitoring station can use.
+            misconceptions: []
+          BC:
+            rationale: The equipment team sets the rule, and it directly restricts the station’s hardware.
+            misconceptions: [constraint-origin-confusion]
+          FR:
+            rationale: The requirement names an implementation component and gives no monitoring behavior for the station to perform.
+            misconceptions: [implementation-as-function]
+          QA:
+            rationale: The controller choice may be motivated by energy concerns. The statement gives no target for energy consumption.
+            misconceptions: [technology-as-quality]
+        takeaway: A mandatory power component constrains the design even when energy efficiency motivates the choice.
+        related_questions: []
+      - id: energy-per-survey
+        additional_context: The team is now free to replace the controller. The station still needs to complete a full survey each day while drawing limited energy from storage.
+        statement: In a bench test of a full survey day, the station must draw no more than 18 watt-hours from storage while recording and uploading all 96 scheduled readings.
+        accepted: [QA]
+        defensible: []
+        assumption_explanations:
+          QA: The limit is evaluated as measured energy draw for a completed workload, with the power hardware left open.
+        feedback:
+          TC:
+            rationale: The test specifies the energy consumed, leaving the controller, storage hardware, and software design open.
+            misconceptions: []
+          BC:
+            rationale: Watt-hours here measure runtime energy use. They give no cap on what the project may spend.
+            misconceptions: [any-cost-as-business]
+          FR:
+            rationale: Recording and uploading all readings defines the workload. The new target limits the energy consumed while doing it.
+            misconceptions: [topic-as-classification]
+          QA:
+            rationale: The target relates energy draw to a fixed amount of useful work, making it an energy-efficiency outcome.
+            misconceptions: []
+        takeaway: An energy limit for a completed workload measures energy efficiency.
+        related_questions: [ar-023]
+  - id: ar-051
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: contextual-reasoning
+    domain: utilities
+    concepts: [context-and-intent, technology-vs-quality]
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The meter platform must accept hourly consumption readings from building gateways and attach them to the corresponding service accounts.
+        accepted: [FR]
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement identifies a source of readings and leaves the protocol and storage design open.
+            misconceptions: []
+          BC:
+            rationale: The requirement specifies what the platform does with inputs during operation.
+            misconceptions: []
+          FR:
+            rationale: Receiving readings and assigning them to accounts describes a system capability.
+            misconceptions: []
+          QA:
+            rationale: Hourly identifies the readings handled by the platform. The requirement sets no bound on processing delay, integration effort, or successful exchanges.
+            misconceptions: [topic-as-classification]
+        takeaway: The information a platform must process and how it must use it describe functionality.
+        related_questions: [ar-024]
+      - id: onboard-gateway
+        additional_context: The platform already handles hourly readings. The utility will buy gateways from several vendors and needs to limit the engineering work needed to bring each new model into the platform.
+        statement: Given a documented interface and sample readings for a new gateway model, an engineer must be able to connect one to the staging platform and pass the existing end-to-end metering checks in one working day.
+        accepted: [QA]
+        defensible: []
+        assumption_explanations:
+          QA: The experiment starts with a separate component and measures the work needed to incorporate and verify it in a functioning system.
+        feedback:
+          TC:
+            rationale: Documentation and samples are inputs to the integration work. They impose no protocol or adapter design.
+            misconceptions: []
+          BC:
+            rationale: The working day measures effort for each gateway integration under stated conditions. It gives no date by which the utility must launch.
+            misconceptions: []
+          FR:
+            rationale: Receiving readings is already supported. The new requirement measures how easily a new component can be incorporated.
+            misconceptions: [topic-as-classification]
+          QA:
+            rationale: The one-day limit bounds the effort to change the platform, which supports a modifiability reading. Integrability is more specific because the change is adding a separately supplied gateway and verifying that it works with the platform. Correct exchange once the systems are connected is an interoperability outcome.
+            misconceptions: []
+        takeaway: Integrability concerns the work needed to combine components. Interoperability concerns whether connected systems can exchange and use information correctly.
+        related_questions: [ar-015, ar-034]
+  - id: ar-052
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-20
+    difficulty: interpretation
+    domain: environmental-monitoring
+    concepts: [classification-vs-specification-quality, function-vs-quality]
+    qa_subtypes: [performance]
+    stages:
+      - id: initial
+        statement: When we’re out on a survey and the signal is weak, the app should feel quick when we save a sighting.
+        accepted: [QA]
+        defensible: []
+        feedback:
+          TC:
+            rationale: Weak signal is an operating condition. The stakeholder leaves the storage and sync design open.
+            misconceptions: []
+          BC:
+            rationale: The concern is how the app responds during fieldwork. There is no deadline for delivering the app.
+            misconceptions: []
+          FR:
+            rationale: Saving a sighting is the underlying capability. The stakeholder is asking how quickly the app should respond when they use it.
+            misconceptions: [topic-as-classification]
+          QA:
+            rationale: This expresses a responsiveness concern. If it drives the design, clarify whether users are waiting for confirmation of a local save or confirmation that the sighting has synced.
+            misconceptions: []
+        takeaway: Everyday language can express a performance requirement before the team has agreed what to time.
+        improved_specification: Under representative weak-signal conditions, measure the elapsed time from tapping Save to confirmation that the sighting is stored on the device. Agree with surveyors on an acceptable delay and the share of saves that should meet it.
+        related_questions: [ar-003]
+  - id: ar-053
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: legal-services
+    concepts: [classification-vs-specification-quality, function-vs-quality]
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: For case intake, the AI summaries should stick to what the filings actually say, even when facts are missing.
+        accepted: [QA]
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement leaves the model, retrieval, and generation approach open.
+            misconceptions: []
+          BC:
+            rationale: The concern describes the quality of summaries produced during intake.
+            misconceptions: []
+          FR:
+            rationale: Preparing a summary is the capability. The stakeholder is concerned about whether the facts in that summary are supported by the filings.
+            misconceptions: [topic-as-classification]
+          QA:
+            rationale: This expresses a grounding concern. If it drives the design, agree on what counts as support, how to handle missing facts, and how reviewers will judge a representative set of summaries.
+            misconceptions: []
+        takeaway: Stakeholders can describe a grounding problem before the team agrees on an evaluation method or threshold.
+        improved_specification: On representative synthetic filings, including ones with missing facts, have reviewers check whether each factual claim is supported by the supplied filings. Agree with intake staff on an acceptable rate of unsupported claims and how to treat consequential errors.
+        related_questions: [ar-048]
