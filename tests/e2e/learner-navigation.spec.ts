@@ -1,7 +1,42 @@
 import { expect, test } from "@playwright/test";
-import { startContinuousPractice } from "./practice-order.ts";
+import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
 test.use({ baseURL: "http://127.0.0.1:4174" });
+
+test("the instructor report link opens a new tab with the prefilled stage reference", async ({
+  page,
+  context,
+}) => {
+  const form = "https://docs.google.com/forms/d/e/synthetic-form/viewform";
+  await context.route(`${form}?**`, (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: "<h1>Synthetic classification report form</h1>",
+    }),
+  );
+  await keepBankOrder(page);
+  await page.goto("/#/activities/drivers-ed");
+  await page.getByRole("button", { name: "Start 5 questions" }).click();
+  const report = page.getByRole("link", {
+    name: "Report a classification issue",
+  });
+  await expect(report).toBeHidden();
+  await page.getByRole("button", { name: "Quality attribute" }).click();
+  const opened = page.waitForEvent("popup");
+  await report.click();
+  const responder = await opened;
+  await expect(
+    responder.getByRole("heading", {
+      name: "Synthetic classification report form",
+    }),
+  ).toBeVisible();
+  const url = new URL(responder.url());
+  expect(url.origin + url.pathname).toBe(form);
+  expect(url.searchParams.get("entry.123")).toBe(
+    "During normal load, 95% of product searches must complete within 300 milliseconds.\n\nar-003 · rev 1 · stage initial · bank m1-initial · accepted QA",
+  );
+  await expect(page.getByRole("region", { name: "Feedback" })).toBeVisible();
+});
 
 test("opens the Driver’s Ed preview and returns to the activities", async ({
   page,

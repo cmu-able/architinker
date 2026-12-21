@@ -448,6 +448,16 @@ export function DriversEdDevelopmentView({
                   </button>
                 )}
               </div>
+              {stage.instructorReportUrl && (
+                <a
+                  className="drivers-ed-report-link"
+                  href={stage.instructorReportUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Report a classification issue
+                </a>
+              )}
             </section>
           ) : (
             <section

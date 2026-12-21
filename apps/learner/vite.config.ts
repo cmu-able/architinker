@@ -16,7 +16,36 @@ function loadPreviewBank(bankPath: string, taxonomyPath: string) {
       return question;
     },
   );
-  return { questions, taxonomy };
+  return { questions, taxonomy, bank_version: bank.bank_version };
+}
+
+function instructorReportLink(template: string | undefined) {
+  if (!template) return;
+
+  const url = URL.parse(template);
+  const referenceField =
+    url &&
+    [...url.searchParams].find(
+      ([name, value]) =>
+        /^entry\.\d+$/.test(name) && value === "PILOT_QUESTION_REFERENCE",
+    )?.[0];
+  if (
+    !url ||
+    url.origin !== "https://docs.google.com" ||
+    !/^\/forms\/d\/e\/[\w-]+\/viewform$/.test(url.pathname) ||
+    !referenceField
+  ) {
+    throw new Error(
+      "DRIVERS_ED_REPORT_FORM must be a Google Forms prefilled responder link with a PILOT_QUESTION_REFERENCE field.",
+    );
+  }
+
+  return (reference: string) => {
+    const responder = new URL(url.pathname, url.origin);
+    responder.searchParams.set("usp", "pp_url");
+    responder.searchParams.set(referenceField, reference);
+    return responder.href;
+  };
 }
 
 export default defineConfig(({ mode, isPreview }) => {
@@ -37,11 +66,26 @@ export default defineConfig(({ mode, isPreview }) => {
     const bundle = usesPreviewBuild
       ? loadPreviewBank(bankPath, taxonomyPath)
       : buildBank(bankPath, taxonomyPath);
-    questions = bundle.questions.map(({ stages, concepts, qa_subtypes }) => ({
-      stages,
-      concepts,
-      qa_subtypes,
-    }));
+    const reportLink = instructorReportLink(process.env.DRIVERS_ED_REPORT_FORM);
+    questions = bundle.questions.map((question) => {
+      const { id, revision, stages, concepts, qa_subtypes } = question;
+      if (!reportLink) return { stages, concepts, qa_subtypes };
+
+      const withReport = (stage: (typeof stages)[number]) => {
+        const reference = `${id} · rev ${revision} · stage ${stage.id} · bank ${bundle.bank_version} · accepted ${stage.accepted.join(", ")}`;
+        const report = [stage.additional_context, stage.statement, reference]
+          .filter(Boolean)
+          .join("\n\n");
+        return { ...stage, instructorReportUrl: reportLink(report) };
+      };
+
+      const [opening, ...later] = stages;
+      return {
+        stages: [withReport(opening), ...later.map(withReport)],
+        concepts,
+        qa_subtypes,
+      };
+    });
     guide = guidedDistinctionsV1.flatMap((id) => {
       const concept = bundle.taxonomy.concepts[id];
       if (!concept)

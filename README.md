@@ -37,6 +37,10 @@ The preview uses provisional swipe thresholds. A swipe needs at least 48 CSS pix
 
 Run `pnpm content:validate` to validate the default YAML bank. The [content authoring notes](content/drivers-ed/README.md) show how to build a bundle, export JSON Schema, and reproduce a validation failure.
 
+## Instructor pilot feedback
+
+Set `DRIVERS_ED_REPORT_FORM` on `pnpm dev` or `pnpm build` for the instructor pilot. Use a Google Forms prefilled responder link with `PILOT_QUESTION_REFERENCE` in the **Question wording and reference** paragraph field. Driver’s Ed fills that field with the prompt, any context shown with that stage, and the question ID, revision, stage, bank version, and accepted classification. The feedback card shows **Report a classification issue** when the setting is present. Review responses in the form’s private linked spreadsheet.
+
 ## Static build
 
 Run `pnpm build` to write `apps/learner/dist/`. A static host can serve that directory at its root or below a path prefix with a trailing slash. Relative assets and the `#/activities/drivers-ed` route work without server rewrites. For a local production preview, run `pnpm --filter @architinker/learner preview`. S0 has no backend requirement or deployment workflow.

@@ -9,6 +9,7 @@ export type Category = keyof typeof categoryLabels;
 
 export interface ClassificationStage {
   readonly statement: string;
+  readonly instructorReportUrl?: string | undefined;
   readonly additional_context?: string | undefined;
   readonly assumption_explanations?:
     Readonly<Partial<Record<Category, string>>> | undefined;
