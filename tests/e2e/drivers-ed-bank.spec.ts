@@ -390,6 +390,9 @@ test("the default learner build runs the approved M1 practice bank", async ({
   expect(statementRight).toBeLessThan(buttonLeft);
   await page.mouse.up();
   await expect(feedback.getByText("Correct", { exact: true })).toBeVisible();
+  await expect(
+    feedback.getByRole("link", { name: "Report a classification issue" }),
+  ).toBeHidden();
   await expect(feedback).toContainText(
     "Define “normal load” before measuring whether searches meet it.",
   );
