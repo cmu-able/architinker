@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { keepBankOrder } from "./practice-order.ts";
+import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
 test.beforeEach(({ page }) => keepBankOrder(page));
 
@@ -47,6 +47,7 @@ test("previews clear swipes and commits only when the learner releases", async (
   ] as const) {
     await page.goto("/");
     await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
+    await startContinuousPractice(page);
     const start = await cardCenter(question);
 
     await input.send("Input.dispatchTouchEvent", {
@@ -78,6 +79,7 @@ test("short, diagonal, and interrupted drags leave the question ready", async ({
   page,
 }) => {
   await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
   const input = await page.context().newCDPSession(page);
   const question = page.getByRole("region", { name: "Question" });
   const preview = question.getByRole("status");
@@ -127,6 +129,7 @@ test("a touch drag outside the question still scrolls the page", async ({
 }) => {
   await page.setViewportSize({ width: 393, height: 380 });
   await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
   await expect(page.getByRole("region", { name: "Question" })).toBeVisible();
   const input = await page.context().newCDPSession(page);
 
@@ -156,6 +159,7 @@ test("the question card follows a drag and returns after a canceled swipe", asyn
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
   const question = page.getByRole("region", { name: "Question" });
   const feedback = page.getByRole("region", { name: "Feedback" });
   const { x, y } = await cardCenter(question);

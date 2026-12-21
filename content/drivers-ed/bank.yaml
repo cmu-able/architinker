@@ -34,10 +34,10 @@ questions:
     evidence_version: 1
     status: draft
     change_kind: initial
-    difficulty: recognition
+    difficulty: contextual-reasoning
     domain: reservations
     concepts: [function-vs-quality]
-    qa_subtypes: []
+    qa_subtypes: [performance]
     stages:
       - id: initial
         statement: The reservation system must let customers cancel a booking.
@@ -57,6 +57,29 @@ questions:
             rationale: The statement specifies a capability. A quality target could specify how quickly cancellation must complete.
             misconceptions: [topic-as-classification]
         takeaway: Classify a capability the system must provide as a functional requirement.
+        related_questions: []
+      - id: confirmation-time
+        additional_context: Customers already have a way to cancel. The new concern is how quickly they receive confirmation.
+        statement: The system must confirm a cancellation within two seconds.
+        accepted: [QA]
+        defensible: [FR]
+        assumption_explanations:
+          FR: If confirmation is a new capability, the statement also specifies a notification the system must provide.
+          QA: With the cancellation capability established, the new two-second bound makes response time the focus.
+        feedback:
+          TC:
+            rationale: The statement leaves the confirmation mechanism open.
+            misconceptions: []
+          BC:
+            rationale: The two seconds measure system response during operation.
+            misconceptions: []
+          FR:
+            rationale: Sending a confirmation is a capability. The time limit also specifies how well it must perform.
+            misconceptions: []
+          QA:
+            rationale: The statement sets a measurable response-time target for confirmation.
+            misconceptions: []
+        takeaway: A time bound on a system action expresses a performance quality attribute.
         related_questions: []
   - id: ar-003
     revision: 1

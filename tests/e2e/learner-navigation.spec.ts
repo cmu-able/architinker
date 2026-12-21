@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { startContinuousPractice } from "./practice-order.ts";
 
 test.use({ baseURL: "http://127.0.0.1:4174" });
 
@@ -23,10 +24,13 @@ test("opens the Driver’s Ed preview and returns to the activities", async ({
   expect(
     await heading.evaluate((element) => element.getBoundingClientRect().height),
   ).toBeLessThanOrEqual(1);
+  const session = page.getByRole("region", { name: "Choose a session" });
+  await expect(session).toBeVisible();
+  await expect(page.getByRole("main")).toBeFocused();
+  await startContinuousPractice(page);
   await expect(
     page.getByRole("button", { name: "Business constraint" }),
   ).toBeVisible();
-  await expect(page.getByRole("main")).toBeFocused();
   const navigation = page.getByRole("navigation", {
     name: "Activity navigation",
   });
@@ -43,7 +47,7 @@ test("opens the Driver’s Ed preview and returns to the activities", async ({
   await expect(description).toBeHidden();
 
   await page.reload();
-  await expect(question).toBeVisible();
+  await expect(session).toBeVisible();
 
   await navigation.getByRole("link", { name: "Back to activities" }).click();
   await expect(
@@ -51,5 +55,5 @@ test("opens the Driver’s Ed preview and returns to the activities", async ({
   ).toBeVisible();
 
   await page.goBack();
-  await expect(question).toBeVisible();
+  await expect(session).toBeVisible();
 });

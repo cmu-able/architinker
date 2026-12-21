@@ -5,10 +5,23 @@ import type { ComponentProps } from "react";
 import { defineConfig } from "vite";
 import { buildBank, loadBank } from "../../tools/content/drivers-ed.ts";
 
+function loadPreviewBank(bankPath: string, taxonomyPath: string) {
+  const { bank } = loadBank(bankPath, taxonomyPath);
+  const questions = ["synthetic-storage", "synthetic-cancellation"].map(
+    (id) => {
+      const question = bank.questions.find((question) => question.id === id);
+      if (!question)
+        throw new Error(`Missing Driver’s Ed preview question for ${id}.`);
+      return question;
+    },
+  );
+  return questions;
+}
+
 export default defineConfig(({ mode, isPreview }) => {
   const usesPreviewBuild = mode === "drivers-ed-preview";
-  let stages: NonNullable<
-    ComponentProps<typeof DriversEdDevelopmentView>["stages"]
+  let questions: NonNullable<
+    ComponentProps<typeof DriversEdDevelopmentView>["questions"]
   > = [];
   if (!isPreview) {
     const bankPath = fileURLToPath(
@@ -17,20 +30,10 @@ export default defineConfig(({ mode, isPreview }) => {
     const taxonomyPath = fileURLToPath(
       new URL("../../content/drivers-ed/taxonomy.yaml", import.meta.url),
     );
-    if (usesPreviewBuild) {
-      const { bank } = loadBank(bankPath, taxonomyPath);
-      stages = ["synthetic-storage", "synthetic-cancellation"].map((id) => {
-        const stage = bank.questions.find((question) => question.id === id)
-          ?.stages[0];
-        if (!stage)
-          throw new Error(`Missing Driver’s Ed preview stage for ${id}.`);
-        return stage;
-      });
-    } else {
-      const { questions } = buildBank(bankPath, taxonomyPath);
-      // M1 practices the initial stage of each question. M2 adds contextual stages.
-      stages = questions.map(({ stages: [initial] }) => initial);
-    }
+    const compiledQuestions = usesPreviewBuild
+      ? loadPreviewBank(bankPath, taxonomyPath)
+      : buildBank(bankPath, taxonomyPath).questions;
+    questions = compiledQuestions.map(({ stages }) => ({ stages }));
   }
 
   return {
@@ -42,7 +45,7 @@ export default defineConfig(({ mode, isPreview }) => {
         : "dist",
     },
     define: {
-      __DRIVERS_ED_STAGES__: JSON.stringify(stages),
+      __DRIVERS_ED_QUESTIONS__: JSON.stringify(questions),
     },
   };
 });
