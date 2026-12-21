@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { keepBankOrder } from "./practice-order.ts";
+import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
 test.beforeEach(({ page }) => keepBankOrder(page));
 
@@ -10,13 +10,105 @@ function bounds(locator: Locator) {
   });
 }
 
+test("the two-question Adaptive preview fits on a small phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/#/activities/drivers-ed");
+  const session = page.getByRole("region", { name: "Choose a session" });
+  await session
+    .getByLabel("Practice mode")
+    .selectOption({ label: "Adaptive practice (preview)" }, { timeout: 2000 });
+
+  const start = session.getByRole("button", { name: "Start 2 questions" });
+  await expect(session.getByRole("radio")).toHaveCount(0);
+  await expect(start).toBeInViewport({ ratio: 1 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollHeight),
+  ).toBeLessThanOrEqual(640);
+  await start.click();
+  await expect(page.getByRole("region", { name: "Question" })).toBeFocused();
+});
+
+test("a subtype is unavailable when it only matches a later stage", async ({
+  page,
+}) => {
+  await page.goto("/#/activities/drivers-ed");
+  await page
+    .getByLabel("Practice mode")
+    .selectOption({ label: "Focused practice" });
+  const focus = page.getByLabel("Focused practice");
+  await expect(focus).toBeVisible();
+  await expect(
+    focus.getByRole("option", { name: "Performance", exact: true }),
+  ).toHaveCount(0, { timeout: 2000 });
+});
+
+test("a contextual question reveals its next stage only after advancing from feedback", async ({
+  page,
+}) => {
+  await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
+  const question = page.getByRole("region", { name: "Question" });
+  const feedback = page.getByRole("region", { name: "Feedback" });
+  const context = page.getByText(
+    "Customers already have a way to cancel. The new concern is how quickly they receive confirmation.",
+  );
+
+  await page.getByRole("button", { name: "Technical constraint" }).click();
+  await feedback.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(question).toContainText(
+    "The reservation system must let customers cancel a booking.",
+  );
+  await expect(context).toBeHidden();
+  await page.getByRole("button", { name: "Functional requirement" }).click();
+  await expect(feedback.getByText("Correct", { exact: true })).toBeVisible();
+  await expect(context).toBeHidden();
+  await feedback
+    .getByRole("button", { name: "Reveal context" })
+    .click({ timeout: 2000 });
+
+  await expect(question).toBeFocused();
+  await expect(context).toBeVisible();
+  await expect(question).toContainText(
+    "The system must confirm a cancellation within two seconds.",
+  );
+});
+
+test("contextual feedback explains a defensible alternative", async ({
+  page,
+}) => {
+  await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
+  const feedback = page.getByRole("region", { name: "Feedback" });
+  const functional = page.getByRole("button", {
+    name: "Functional requirement",
+  });
+
+  await page.getByRole("button", { name: "Technical constraint" }).click();
+  await feedback.getByRole("button", { name: "Next", exact: true }).click();
+  await functional.click();
+  await feedback.getByRole("button", { name: "Reveal context" }).click();
+  await functional.click();
+
+  await expect(feedback.getByText("Defensible", { exact: true })).toBeVisible();
+  await expect(
+    feedback.getByText("Quality attribute", { exact: true }),
+  ).toBeVisible();
+  await expect(feedback).toContainText(
+    "If confirmation is a new capability, the statement also specifies a notification the system must provide.",
+    { timeout: 2000 },
+  );
+});
+
 test("the practice board fills most of a phone screen", async ({ page }) => {
+  await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
   for (const viewport of [
     { width: 320, height: 740 },
     { width: 393, height: 852 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.goto("/#/activities/drivers-ed");
     const board = await bounds(
       page.getByRole("group", { name: "Classification" }),
     );
@@ -40,6 +132,7 @@ test("positions the answer buttons around the question and replaces it with feed
   page,
 }) => {
   await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
 
   const prompt = page.getByText(
     "The reservation system must store bookings in PostgreSQL.",
@@ -83,6 +176,7 @@ test("committing a classification shows answer-specific feedback", async ({
   page,
 }) => {
   await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
 
   const qualityAttribute = page.getByRole("button", {
     name: /Quality attribute/i,
@@ -123,6 +217,7 @@ test("committing a classification shows answer-specific feedback", async ({
 test("keeps feedback visible until the learner advances", async ({ page }) => {
   await page.clock.install();
   await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
 
   const next = page.getByRole("button", { name: "Next", exact: true });
   const feedback = page.getByRole("region", { name: "Feedback" });
@@ -148,10 +243,19 @@ test("keeps feedback visible until the learner advances", async ({ page }) => {
   await page.getByRole("button", { name: "Functional requirement" }).click();
   await expect(feedback.getByText("Correct", { exact: true })).toBeVisible();
 
+  const summary = page.getByRole("region", { name: "Practice complete" });
+  await feedback.getByRole("button", { name: "Stop session" }).click();
+  await expect(summary).toContainText("You classified 1 practice question.");
+  await summary
+    .getByRole("button", { name: "Continue with 1 more question" })
+    .click();
+  await expect(page.getByRole("region", { name: "Question" })).toContainText(
+    "The system must confirm a cancellation within two seconds.",
+  );
+  await quality.click();
   await feedback.getByRole("button", { name: "Finish" }).click();
-  await expect(
-    page.getByRole("region", { name: "Practice complete" }),
-  ).toBeFocused();
+  await expect(summary).toBeFocused();
+  await expect(summary).toContainText("You classified 2 practice questions.");
   await expect(feedback).toBeHidden();
 });
 
@@ -179,6 +283,12 @@ test("arrow keys commit the classification in the matching direction", async ({
     await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
     await expect(page.getByRole("main")).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByLabel("Practice mode")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("button", { name: "Start 2 questions" }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
     await expect(page.getByRole("region", { name: "Question" })).toBeFocused();
     await page.keyboard.press(key);
 
@@ -195,6 +305,7 @@ test("a fresh Enter press advances or finishes from the focused feedback card", 
   page,
 }) => {
   await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
 
   const feedback = page.getByRole("region", { name: "Feedback" });
   await page.getByRole("button", { name: "Quality attribute" }).focus();
@@ -213,6 +324,13 @@ test("a fresh Enter press advances or finishes from the focused feedback card", 
   );
 
   await page.keyboard.press("ArrowLeft");
+  await expect(feedback).toBeFocused();
+  await expect(
+    feedback.getByRole("button", { name: "Reveal context" }),
+  ).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(question).toBeFocused();
+  await page.keyboard.press("ArrowRight");
   await expect(feedback).toBeFocused();
   await expect(feedback.getByRole("button", { name: "Finish" })).toBeVisible();
   await page.keyboard.press("Enter");

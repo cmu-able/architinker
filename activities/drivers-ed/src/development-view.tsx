@@ -8,9 +8,11 @@ import {
 import {
   categoryLabels,
   classificationOutcome,
-  shufflePracticeStages,
+  matchesPracticeFocus,
+  openingQualitySubtypes,
+  shufflePracticeQuestions,
   type Category,
-  type ClassificationStage,
+  type ClassificationQuestion,
 } from "./domain/classification.ts";
 import "./development-view.css";
 
@@ -23,16 +25,32 @@ const answerControls = [
 
 const minimumSwipeDistance = 48;
 const minimumAxisRatio = 1.5;
+const sessionLengths = [
+  { name: "Quick", count: 5 },
+  { name: "Standard", count: 10 },
+  { name: "Extended", count: 20 },
+  { name: "Continuous", count: Infinity },
+] as const;
+const extensionSize = 5;
+const practiceModes = [
+  { id: "mixed", name: "Mixed practice" },
+  { id: "focused", name: "Focused practice" },
+  { id: "guided", name: "Guided practice" },
+  { id: "adaptive-preview", name: "Adaptive practice (preview)" },
+] as const;
 
 type SwipeStart = Pick<
   PointerEvent<HTMLElement>,
   "pointerId" | "clientX" | "clientY"
 >;
 
-type PracticeState =
-  | { phase: "question"; index: number }
-  | { phase: "feedback"; index: number; answer: Category }
-  | { phase: "complete"; index: number };
+type PracticeState = { index: number; stageIndex: number } & (
+  | { phase: "question" }
+  | { phase: "feedback"; answer: Category }
+  | { phase: "complete" }
+);
+
+type PracticeMode = (typeof practiceModes)[number]["id"];
 
 function swipeCategory(start: SwipeStart, end: PointerEvent<HTMLElement>) {
   const dx = end.clientX - start.clientX;
@@ -58,30 +76,81 @@ function swipeCategory(start: SwipeStart, end: PointerEvent<HTMLElement>) {
     ?.category;
 }
 
+function focusLabel(id: string) {
+  return id.charAt(0).toUpperCase() + id.slice(1).replaceAll("-", " ");
+}
+
 export function DriversEdDevelopmentView({
-  stages = [],
+  questions = [],
+  guide = [],
 }: {
-  stages?: readonly ClassificationStage[];
+  questions?: readonly ClassificationQuestion[];
+  guide?: readonly { readonly id: string; readonly definition: string }[];
 }) {
-  const [practiceOrder] = useState(() =>
-    shufflePracticeStages(stages, Math.random),
+  const [bankOrder, setBankOrder] = useState(questions);
+  const [focus, setFocus] = useState("");
+  const [mode, setMode] = useState<PracticeMode>("mixed");
+  const [guidedIndex, setGuidedIndex] = useState(0);
+  const guided = mode === "guided" ? guide[guidedIndex] : undefined;
+  const nextGuided = guide[guidedIndex + 1];
+  const [requestedLength, setRequestedLength] = useState<number>(
+    sessionLengths[0].count,
   );
+  const concepts = [
+    ...new Set(questions.flatMap((question) => question.concepts)),
+  ].sort();
+  const qaSubtypes = [
+    ...new Set(questions.flatMap(openingQualitySubtypes)),
+  ].sort();
+  const practiceFocus = guided
+    ? `concept:${guided.id}`
+    : mode === "focused"
+      ? focus
+      : "";
+  const practiceOrder = practiceFocus
+    ? bankOrder.filter((question) =>
+        matchesPracticeFocus(question, practiceFocus),
+      )
+    : bankOrder;
+  const startCount = Math.min(requestedLength, practiceOrder.length);
+  const [sessionLength, setSessionLength] = useState<number>();
+  const practiceLength = sessionLength ?? 0;
   const [practice, setPractice] = useState<PracticeState>({
     phase: "question",
     index: 0,
+    stageIndex: 0,
   });
-  const { phase, index } = practice;
+  const { phase, index, stageIndex } = practice;
+  const extensionCount = Math.min(extensionSize, practiceOrder.length - index);
   const answer = phase === "feedback" ? practice.answer : undefined;
-  const stage = practiceOrder[index];
+  const question =
+    phase !== "complete" && index < practiceLength
+      ? practiceOrder[index]
+      : undefined;
+  const stage = question?.stages[stageIndex];
+  const hasNextStage =
+    question !== undefined && stageIndex + 1 < question.stages.length;
+  const hasNextQuestion = index + 1 < practiceLength;
   const outcome =
     stage && answer ? classificationOutcome(stage, answer) : undefined;
+  const assumption =
+    stage && answer
+      ? (stage.assumption_explanations?.[answer] ??
+        stage.assumption_explanations?.[stage.accepted[0]])
+      : undefined;
   const card = useRef<HTMLElement>(null);
+  const previousSessionLength = useRef<number>(undefined);
   const swipeStart = useRef<SwipeStart>(null);
   const [swipePreview, setSwipePreview] = useState<Category>();
 
   useEffect(() => {
-    if (phase !== "question" || index > 0) card.current?.focus();
-  }, [phase, index]);
+    if (
+      sessionLength !== undefined ||
+      previousSessionLength.current !== undefined
+    )
+      card.current?.focus();
+    previousSessionLength.current = sessionLength;
+  }, [phase, index, stageIndex, sessionLength]);
 
   function clearSwipe() {
     if (!swipeStart.current) return;
@@ -96,8 +165,10 @@ export function DriversEdDevelopmentView({
   function commitAnswer(category: Category) {
     clearSwipe();
     setPractice((current) =>
-      current.index === index && current.phase === "question"
-        ? { phase: "feedback", index, answer: category }
+      current.index === index &&
+      current.stageIndex === stageIndex &&
+      current.phase === "question"
+        ? { phase: "feedback", index, stageIndex, answer: category }
         : current,
     );
   }
@@ -145,15 +216,23 @@ export function DriversEdDevelopmentView({
     if (!event.repeat) commitAnswer(control.category);
   }
 
-  function advance() {
+  function advance(stop = false) {
     setPractice((current) => {
-      if (current.index !== index || current.phase !== "feedback")
+      if (
+        current.index !== index ||
+        current.stageIndex !== stageIndex ||
+        current.phase !== "feedback"
+      )
         return current;
 
-      const next = index + 1;
-      return next < practiceOrder.length
-        ? { phase: "question", index: next }
-        : { phase: "complete", index: next };
+      const next = hasNextStage
+        ? { index, stageIndex: stageIndex + 1 }
+        : { index: index + 1, stageIndex: 0 };
+      return {
+        ...next,
+        phase:
+          !stop && (hasNextStage || hasNextQuestion) ? "question" : "complete",
+      };
     });
   }
 
@@ -172,11 +251,145 @@ export function DriversEdDevelopmentView({
     if (!event.repeat) advance();
   }
 
+  function chooseAnotherSession() {
+    setSessionLength(undefined);
+    setPractice({ phase: "question", index: 0, stageIndex: 0 });
+  }
+
   return (
     <div className="drivers-ed">
       <h1 className="drivers-ed-title">Driver’s Ed</h1>
-      {practiceOrder.length === 0 && (
+      {bankOrder.length === 0 && (
         <p role="note">Practice is unavailable in this build.</p>
+      )}
+      {sessionLength === undefined && bankOrder.length > 0 && (
+        <section
+          className="drivers-ed-card drivers-ed-session"
+          aria-labelledby="drivers-ed-session-title"
+          ref={card}
+          tabIndex={-1}
+        >
+          <h2 id="drivers-ed-session-title">Choose a session</h2>
+          <label htmlFor="drivers-ed-mode">Practice mode</label>
+          <select
+            id="drivers-ed-mode"
+            value={mode}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              const selected = practiceModes.find(({ id }) => id === value);
+              if (selected) setMode(selected.id);
+            }}
+          >
+            {practiceModes
+              .filter(({ id }) => id !== "guided" || guide.length > 0)
+              .map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+          </select>
+          {guided && (
+            <>
+              <label htmlFor="drivers-ed-distinction">Distinction</label>
+              <select
+                id="drivers-ed-distinction"
+                value={guided.id}
+                onChange={(event) =>
+                  setGuidedIndex(event.currentTarget.selectedIndex)
+                }
+              >
+                {guide.map(({ id }) => (
+                  <option key={id} value={id}>
+                    {focusLabel(id)}
+                  </option>
+                ))}
+              </select>
+              <p>{guided.definition}</p>
+            </>
+          )}
+          {mode === "adaptive-preview" && (
+            <p>
+              Mixed questions. Personalized recommendations and spaced review
+              are planned.
+            </p>
+          )}
+          {mode === "focused" && (
+            <>
+              <label htmlFor="drivers-ed-focus">Focused practice</label>
+              <select
+                id="drivers-ed-focus"
+                value={focus}
+                onChange={(event) => setFocus(event.currentTarget.value)}
+              >
+                <option value="">All questions</option>
+                <optgroup label="Classification">
+                  {Object.entries(categoryLabels).map(([category, label]) => (
+                    <option key={category} value={`classification:${category}`}>
+                      {label}
+                    </option>
+                  ))}
+                </optgroup>
+                {qaSubtypes.length > 0 && (
+                  <optgroup label="Quality attribute subtype">
+                    {qaSubtypes.map((subtype) => (
+                      <option key={subtype} value={`qa-subtype:${subtype}`}>
+                        {focusLabel(subtype)}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                <optgroup label="Concept">
+                  {concepts.map((concept) => (
+                    <option key={concept} value={`concept:${concept}`}>
+                      {focusLabel(concept)}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </>
+          )}
+          {practiceOrder.length > sessionLengths[0].count && (
+            <fieldset className="drivers-ed-length">
+              <legend>
+                Session length{" "}
+                <span role="status">
+                  {practiceOrder.length} questions available
+                </span>
+              </legend>
+              <div>
+                {sessionLengths.map(({ name, count }) => (
+                  <label key={name}>
+                    <input
+                      type="radio"
+                      name="drivers-ed-length"
+                      checked={requestedLength === count}
+                      onChange={() => setRequestedLength(count)}
+                    />
+                    <span>
+                      {name}
+                      {Number.isFinite(count) && ` · ${count}`}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {startCount === 0 && <p role="status">No matching questions.</p>}
+          <button
+            type="button"
+            disabled={startCount === 0}
+            onClick={() => {
+              setBankOrder(shufflePracticeQuestions(questions, Math.random));
+              setSessionLength(startCount);
+            }}
+          >
+            <span aria-live="polite">
+              {startCount === 0
+                ? "Start practice"
+                : `Start ${startCount} ${startCount === 1 ? "question" : "questions"}`}
+            </span>
+          </button>
+        </section>
       )}
       {stage && (
         <div
@@ -212,17 +425,29 @@ export function DriversEdDevelopmentView({
               </dl>
               <p id="drivers-ed-rationale">
                 {stage.feedback[answer].rationale}
+                {assumption && ` ${assumption}`}
               </p>
               <p className="drivers-ed-takeaway" id="drivers-ed-takeaway">
                 {stage.takeaway}
               </p>
-              <button
-                className="drivers-ed-advance"
-                type="button"
-                onClick={advance}
-              >
-                {index + 1 < practiceOrder.length ? "Next" : "Finish"}
-              </button>
+              <div className="drivers-ed-feedback-actions">
+                <button
+                  className="drivers-ed-advance"
+                  type="button"
+                  onClick={() => advance()}
+                >
+                  {hasNextStage
+                    ? "Reveal context"
+                    : hasNextQuestion
+                      ? "Next"
+                      : "Finish"}
+                </button>
+                {(hasNextStage || hasNextQuestion) && (
+                  <button type="button" onClick={() => advance(true)}>
+                    Stop session
+                  </button>
+                )}
+              </div>
             </section>
           ) : (
             <section
@@ -238,7 +463,14 @@ export function DriversEdDevelopmentView({
               onLostPointerCapture={cancelSwipe}
             >
               <div>
-                <p id="drivers-ed-statement">{stage.statement}</p>
+                <div id="drivers-ed-statement">
+                  {stage.additional_context && (
+                    <p className="drivers-ed-context">
+                      {stage.additional_context}
+                    </p>
+                  )}
+                  <p>{stage.statement}</p>
+                </div>
                 <p
                   className="drivers-ed-input"
                   id="drivers-ed-input"
@@ -276,7 +508,36 @@ export function DriversEdDevelopmentView({
           aria-labelledby="drivers-ed-complete"
         >
           <h2 id="drivers-ed-complete">Practice complete</h2>
-          <p>You classified {practiceOrder.length} practice questions.</p>
+          <p>
+            You classified {index} practice{" "}
+            {index === 1 ? "question" : "questions"}.
+          </p>
+          {extensionCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSessionLength(index + extensionCount);
+                setPractice({ phase: "question", index, stageIndex });
+              }}
+            >
+              Continue with {extensionCount} more{" "}
+              {extensionCount === 1 ? "question" : "questions"}
+            </button>
+          )}
+          {guided && nextGuided && (
+            <button
+              type="button"
+              onClick={() => {
+                setGuidedIndex(guidedIndex + 1);
+                chooseAnotherSession();
+              }}
+            >
+              Next distinction
+            </button>
+          )}
+          <button type="button" onClick={chooseAnotherSession}>
+            Choose another session
+          </button>
         </section>
       )}
     </div>
