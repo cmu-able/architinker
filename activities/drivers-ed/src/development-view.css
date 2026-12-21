@@ -147,6 +147,10 @@
   text-align: center;
 }
 
+.drivers-ed-complete button + button {
+  margin-block-start: 0.5rem;
+}
+
 .drivers-ed-board button,
 .drivers-ed-session button,
 .drivers-ed-complete button {
@@ -187,6 +191,22 @@
   border-color: #bcff79;
   background: #bcff79;
   color: #101b13;
+}
+
+.drivers-ed-session select {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-block-size: 2.875rem;
+  padding-inline: 0.625rem;
+  border: 1px solid #6285a9;
+  border-radius: 0.75rem;
+  background: #18263d;
+  color: #d6edff;
+  font: inherit;
+}
+
+.drivers-ed-session button:disabled {
+  opacity: 0.65;
 }
 
 .drivers-ed-session button:enabled:hover {
@@ -292,6 +312,7 @@
 .drivers-ed-card:focus-visible,
 .drivers-ed-board button:focus-visible,
 .drivers-ed-session button:focus-visible,
+.drivers-ed-session select:focus-visible,
 .drivers-ed-complete button:focus-visible {
   outline: 2px solid #84eaff;
   outline-offset: 3px;

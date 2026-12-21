@@ -10,6 +10,40 @@ function bounds(locator: Locator) {
   });
 }
 
+test("the two-question Adaptive preview fits on a small phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/#/activities/drivers-ed");
+  const session = page.getByRole("region", { name: "Choose a session" });
+  await session
+    .getByLabel("Practice mode")
+    .selectOption({ label: "Adaptive practice (preview)" }, { timeout: 2000 });
+
+  const start = session.getByRole("button", { name: "Start 2 questions" });
+  await expect(session.getByRole("radio")).toHaveCount(0);
+  await expect(start).toBeInViewport({ ratio: 1 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollHeight),
+  ).toBeLessThanOrEqual(640);
+  await start.click();
+  await expect(page.getByRole("region", { name: "Question" })).toBeFocused();
+});
+
+test("a subtype is unavailable when it only matches a later stage", async ({
+  page,
+}) => {
+  await page.goto("/#/activities/drivers-ed");
+  await page
+    .getByLabel("Practice mode")
+    .selectOption({ label: "Focused practice" });
+  const focus = page.getByLabel("Focused practice");
+  await expect(focus).toBeVisible();
+  await expect(
+    focus.getByRole("option", { name: "Performance", exact: true }),
+  ).toHaveCount(0, { timeout: 2000 });
+});
+
 test("a contextual question reveals its next stage only after advancing from feedback", async ({
   page,
 }) => {
@@ -248,6 +282,8 @@ test("arrow keys commit the classification in the matching direction", async ({
     await page.goto("/");
     await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
     await expect(page.getByRole("main")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByLabel("Practice mode")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(
       page.getByRole("button", { name: "Start 2 questions" }),
