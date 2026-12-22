@@ -220,9 +220,11 @@ export async function loadSession(): Promise<SavedSession | null> {
 // Keep failed local answers in memory until a later transaction saves them.
 let pendingWrite: Promise<void> = Promise.resolve();
 const unsavedAttempts = new Map<string, SavedAttempt>();
+let unsavedSession: SavedSession | undefined;
 
 export function saveSession(value: SavedSession): Promise<void> {
   const snapshot = savedSessionSchema.parse(value);
+  unsavedSession = snapshot;
   if (snapshot.practice.phase === "feedback") {
     const { practice } = snapshot;
     const question = sessionQuestions(snapshot)[practice.index];
@@ -249,6 +251,7 @@ export function saveSession(value: SavedSession): Promise<void> {
     .catch(() => {})
     .then(async () => {
       await persistSession(snapshot, attempts);
+      if (unsavedSession === snapshot) unsavedSession = undefined;
       for (const attempt of attempts) {
         if (unsavedAttempts.get(attempt.id) === attempt)
           unsavedAttempts.delete(attempt.id);
@@ -307,6 +310,7 @@ export function resetProgress(): Promise<void> {
           const request = indexedDB.deleteDatabase(databaseName);
           request.onsuccess = () => {
             unsavedAttempts.clear();
+            unsavedSession = undefined;
             resolve();
           };
           request.onerror = () => reject(request.error);
@@ -338,10 +342,16 @@ export async function loadAttempts(): Promise<readonly SavedAttempt[]> {
 }
 
 export async function hasResumableSession(): Promise<boolean> {
-  const session = await loadSession();
+  const session = await resumeSession();
   return (
     session !== null &&
     session.sessionLength !== null &&
     session.practice.phase !== "complete"
   );
+}
+
+// Same-page navigation can resume a failed write without pretending it is durable.
+export async function resumeSession(): Promise<SavedSession | null> {
+  await pendingWrite.catch(() => {});
+  return unsavedSession ?? loadSession();
 }

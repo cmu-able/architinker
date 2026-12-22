@@ -16,7 +16,7 @@ import {
   type ClassificationQuestion,
 } from "./domain/classification.ts";
 import {
-  loadSession,
+  resumeSession,
   resetProgress,
   saveSession,
   type SavedSession,
@@ -101,7 +101,7 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
   }>();
   useEffect(() => {
     let active = true;
-    loadSession().then(
+    resumeSession().then(
       (session) => {
         if (active) setLoaded({ session, error: false });
       },
@@ -118,6 +118,7 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
     <PracticeView
       {...props}
       key={generation}
+      focusAfterReset={generation > 0}
       onReset={async () => {
         await resetProgress();
         setLoaded({ session: null, error: false });
@@ -136,10 +137,12 @@ function PracticeView({
   initial,
   storageUnavailable,
   onReset,
+  focusAfterReset,
 }: PracticeProps & {
   initial: SavedSession | null;
   storageUnavailable: boolean;
   onReset: () => Promise<void>;
+  focusAfterReset: boolean;
 }) {
   const pinned = initial?.sessionLength != null ? initial : null;
   const [guide, setGuide] = useState(pinned?.guide ?? currentGuide);
@@ -291,11 +294,12 @@ function PracticeView({
   useEffect(() => {
     if (
       sessionLength !== undefined ||
-      previousSessionLength.current !== undefined
+      previousSessionLength.current !== undefined ||
+      focusAfterReset
     )
       card.current?.focus();
     previousSessionLength.current = sessionLength;
-  }, [phase, index, stageIndex, sessionLength]);
+  }, [phase, index, stageIndex, sessionLength, focusAfterReset]);
 
   function clearSwipe() {
     if (!swipeStart.current) return;

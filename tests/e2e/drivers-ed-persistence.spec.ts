@@ -109,7 +109,7 @@ test("learners can reset device-local progress from the summary", async ({
     .click();
   await expect(
     page.getByRole("region", { name: "Choose a session" }),
-  ).toBeVisible();
+  ).toBeFocused();
   await page.reload();
   await expect(
     page.getByRole("region", { name: "Choose a session" }),
@@ -146,6 +146,9 @@ test("a storage failure is visible and practice continues until retry succeeds",
   await expect(
     page.getByText("Progress saved on this device.", { exact: true }),
   ).toHaveCount(0);
+  await page.getByRole("link", { name: "Back to activities" }).click();
+  await page.getByRole("link", { name: "Resume Driver’s Ed" }).click();
+  await expect(page.getByRole("region", { name: "Feedback" })).toBeVisible();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByRole("region", { name: "Question" })).toContainText(
     "cancel a booking",
