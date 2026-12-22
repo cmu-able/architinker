@@ -8,11 +8,13 @@ pnpm --silent content:build
 pnpm content:validate tools/content/tests/fixtures/missing-feedback.yaml
 ```
 
-The first command validates all questions, including drafts. The second prints the deterministic bundle with the versioned taxonomy and the current 100 approved questions. The last command exits with status 1 and reports `questions.0.stages.0.feedback.QA`. Run `node --test tools/content/tests/content.test.mjs` to check output ordering, approval filtering, and validation failures.
+The first command validates all questions, including drafts. The second prints the deterministic bundle with the versioned taxonomy and the current 120 approved questions. The last command exits with status 1 and reports `questions.0.stages.0.feedback.QA`. Run `node --test tools/content/tests/content.test.mjs` to check output ordering, approval filtering, and validation failures.
 
-The owner approved the first M1 set on 2026-12-16. It includes four questions per classification across six domains. The subsequent [corpus reviews](CORPUS.md#starting-bank) brought the approved bank to 100 questions. Lowercase `ar-` identifiers retain the source question numbers. The two `synthetic-` questions support interaction testing in the separate `drivers-ed-preview` mode.
+The owner approved the first M1 set on 2026-12-16. It includes four questions per classification across six domains. The subsequent [corpus reviews](CORPUS.md#starting-bank) brought the approved bank to 120 questions. Lowercase `ar-` identifiers retain the source question numbers. The two `synthetic-` questions support interaction testing in the separate `drivers-ed-preview` mode.
 
 ## Authoring
+
+The [quality mapping inventory](QA-MAPPINGS.md) lists the reviewed scenario tags for all 120 questions and defines how they are used in focused practice.
 
 The [original 32-question seed](architecture-question-bank.json) supplies IDs `ar-001` through `ar-032` in the YAML bank. The [corpus review guide](CORPUS.md) maps the seed and expansion questions to proposed quality coverage and gives the criteria for reviewing questions.
 

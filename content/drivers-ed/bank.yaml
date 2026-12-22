@@ -1,4 +1,4 @@
-bank_version: corpus-100-reviewed
+bank_version: corpus-120-reviewed
 questions:
   - id: synthetic-storage
     revision: 1
@@ -82,10 +82,10 @@ questions:
         takeaway: A time bound on a system action expresses a performance quality attribute.
         related_questions: []
   - id: ar-003
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-16
@@ -95,6 +95,7 @@ questions:
       - function-vs-quality
       - delivery-vs-response-time
     qa_subtypes:
+      - response-time
       - performance
     stages:
       - id: initial
@@ -229,10 +230,10 @@ questions:
         related_questions:
           - ar-023
   - id: ar-014
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-16
@@ -258,7 +259,7 @@ questions:
             rationale: No automated capability is explicitly required.
             misconceptions: []
           QA:
-            rationale: No measurable usability or operational efficiency target is stated.
+            rationale: The statement limits staffing available to operate the service. It specifies no desired quality of the system or its operation.
             misconceptions: []
         takeaway: A limit on the people available to operate a service constrains the business resources available for the solution.
         related_questions:
@@ -300,10 +301,10 @@ questions:
         related_questions:
           - ar-014
   - id: ar-017
-    revision: 1
+    revision: 3
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-16
@@ -315,7 +316,7 @@ questions:
     qa_subtypes: []
     stages:
       - id: initial
-        statement: The learning application must use the university’s existing single sign-on provider.
+        statement: The learning application should use the university’s existing single sign-on provider.
         accepted:
           - TC
         defensible: []
@@ -332,7 +333,7 @@ questions:
             misconceptions:
               - implementation-as-function
           QA:
-            rationale: No authentication usability or security outcome is quantified or otherwise specified.
+            rationale: The requirement fixes an identity provider. A quality requirement could instead describe the desired protection or ease of signing in.
             misconceptions:
               - technology-as-quality
         takeaway: A mandated integration provider is a technical constraint even when organizational policy requires it.
@@ -375,10 +376,10 @@ questions:
         related_questions:
           - ar-020
   - id: ar-020
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-16
@@ -404,7 +405,7 @@ questions:
             rationale: This defines a scheduling capability; the time is part of its functional semantics.
             misconceptions: []
           QA:
-            rationale: No usability or timeliness tolerance is specified.
+            rationale: The scheduled time defines when the publication action should occur. A quality requirement could describe how promptly or reliably the system performs that action.
             misconceptions: []
         takeaway: When scheduling is the capability being requested, the schedule is part of the functional requirement.
         related_questions:
@@ -480,10 +481,10 @@ questions:
         related_questions:
           - ar-023
   - id: ar-023
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-16
@@ -492,6 +493,7 @@ questions:
     concepts:
       - budget-vs-resource-efficiency
     qa_subtypes:
+      - resource-efficiency
       - performance
     stages:
       - id: initial
@@ -590,10 +592,10 @@ questions:
         related_questions:
           - ar-032
   - id: ar-031
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-16
@@ -603,7 +605,8 @@ questions:
       - function-vs-quality
       - tactics-vs-requirements
     qa_subtypes:
-      - availability
+      - recoverability
+      - reliability
     stages:
       - id: initial
         statement: After a playback server fails, ongoing streams must resume within five seconds without user intervention.
@@ -695,21 +698,26 @@ questions:
         takeaway: A required message format constrains the interface even when interoperability motivates it.
         related_questions: []
   - id: ar-015
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
     difficulty: discrimination
     domain: transport
-    concepts: [technology-vs-quality, function-vs-quality]
-    qa_subtypes: [modifiability]
+    concepts:
+      - technology-vs-quality
+      - function-vs-quality
+    qa_subtypes:
+      - integrability
+      - modifiability
     stages:
       - id: initial
         statement: Once a new rail partner provides a documented timetable feed and sample messages, an engineer familiar with the ticketing system must be able to integrate the feed in at most two engineer-days.
-        accepted: [QA]
+        accepted:
+          - QA
         defensible: []
         feedback:
           TC:
@@ -720,12 +728,14 @@ questions:
             misconceptions: []
           FR:
             rationale: Importing timetables is the underlying capability. The requirement bounds the effort to add another source.
-            misconceptions: [topic-as-classification]
+            misconceptions:
+              - topic-as-classification
           QA:
-            rationale: Adding a partner feed is a change to the system. The effort bound expresses modifiability under stated conditions.
+            rationale: Integrating another feed is a system change, so the effort bound supports modifiability. Because the change incorporates a partner’s feed, integrability is the more specific concern.
             misconceptions: []
         takeaway: An effort target for a defined system change describes modifiability.
-        related_questions: [ar-013]
+        related_questions:
+          - ar-013
   - id: ar-024
     revision: 1
     evidence_version: 1
@@ -861,10 +871,10 @@ questions:
         related_questions:
           - ar-003
   - id: ar-007
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -874,6 +884,7 @@ questions:
       - function-vs-quality
     qa_subtypes:
       - availability
+      - reliability
     stages:
       - id: initial
         statement: The patient record service must successfully complete at least 99.95% of the scheduled one-per-minute synthetic read checks in each calendar month.
@@ -896,10 +907,10 @@ questions:
         takeaway: An availability target specifies how consistently an existing service can be used.
         related_questions: []
   - id: ar-008
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -910,7 +921,7 @@ questions:
     qa_subtypes: []
     stages:
       - id: initial
-        statement: Clinicians must be able to amend a patient’s medication list.
+        statement: Clinicians should be able to amend a patient’s medication list.
         accepted:
           - FR
         defensible: []
@@ -1002,10 +1013,10 @@ questions:
         related_questions:
           - ar-032
   - id: ar-011
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -1015,6 +1026,7 @@ questions:
       - technology-vs-quality
       - function-vs-quality
     qa_subtypes:
+      - confidentiality
       - security
     stages:
       - id: initial
@@ -1075,10 +1087,10 @@ questions:
         related_questions:
           - ar-011
   - id: ar-018
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -1089,7 +1101,7 @@ questions:
     qa_subtypes: []
     stages:
       - id: initial
-        statement: The application must be ready for the first day of the fall semester.
+        statement: The application should be ready for the first day of the fall semester.
         accepted:
           - BC
         defensible: []
@@ -1148,10 +1160,10 @@ questions:
         related_questions:
           - ar-027
   - id: ar-027
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -1159,7 +1171,10 @@ questions:
     domain: manufacturing
     concepts:
       - function-vs-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - safety
+      - response-time
+      - performance
     stages:
       - id: initial
         statement: If a protective guard opens during operation, hazardous motion must cease within 100 milliseconds.
@@ -1184,10 +1199,10 @@ questions:
           - ar-025
           - ar-028
   - id: ar-028
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -1198,7 +1213,7 @@ questions:
     qa_subtypes: []
     stages:
       - id: initial
-        statement: An operator must be able to request a controlled stop from the control panel.
+        statement: An operator should be able to request a controlled stop from the control panel.
         accepted:
           - FR
         defensible: []
@@ -1220,10 +1235,10 @@ questions:
         related_questions:
           - ar-027
   - id: ar-033
-    revision: 1
+    revision: 3
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -1231,7 +1246,9 @@ questions:
     domain: commerce
     concepts:
       - function-vs-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - functional-correctness
+      - output-quality
     stages:
       - id: initial
         statement: When replaying the approved checkout cases, the storefront must match the expected tax total to the cent on every case.
@@ -1240,7 +1257,7 @@ questions:
         defensible:
           - FR
         assumption_explanations:
-          QA: If the storefront already calculates tax, use the cases as a benchmark to assess the correctness of the results.
+          QA: The cases serve as a benchmark for assessing the correctness of tax calculations.
           FR: If the cases serve as examples of the tax rules checkout must implement, the expected totals specify the required behavior for those inputs.
         feedback:
           TC:
@@ -1253,15 +1270,15 @@ questions:
             rationale: Expected results can define what checkout must calculate for a given basket and tax situation.
             misconceptions: []
           QA:
-            rationale: When the tax calculation already exists, matching the reference totals measures the functional correctness of its results on the tested cases.
+            rationale: Matching the reference totals measures functional correctness on the tested cases, whether the calculation is newly designed or already implemented.
             misconceptions: []
         takeaway: Ask whether the examples specify the calculation the system must perform or serve as a benchmark for assessing it.
         related_questions: []
   - id: ar-034
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-20
@@ -1280,8 +1297,8 @@ questions:
         defensible:
           - FR
         assumption_explanations:
-          FR: If the importer’s behavior is being specified for the first time, preserving these two fields defines what it must do.
-          QA: If the importer already handles these fields, the acceptance suite measures how faithfully it preserves their meaning across partner feeds.
+          FR: Preserving these fields specifies how the importer must transform or retain the incoming data.
+          QA: The acceptance suite assesses whether the exchange preserves the meaning of the source data.
         feedback:
           TC:
             rationale: The requirement leaves the exchange format and import mechanism open.
@@ -1293,7 +1310,7 @@ questions:
             rationale: Preserving departure instants and cancellation status can be read as a rule for what the importer must do with those fields.
             misconceptions: []
           QA:
-            rationale: If those fields are already part of the import capability, the suite tests whether their meaning survives the exchange with each partner.
+            rationale: The suite assesses semantic fidelity across partner feeds, which is an interoperability outcome.
             misconceptions: []
         takeaway: Ask whether a requirement defines how an importer handles fields or measures how faithfully an existing import preserves their meaning.
         related_questions:
@@ -1334,10 +1351,10 @@ questions:
         takeaway: A bound on the effort to reproduce a failure can describe testability.
         related_questions: [ar-041]
   - id: ar-036
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-20
@@ -1346,7 +1363,8 @@ questions:
     concepts:
       - function-vs-quality
       - technology-vs-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - portability
     stages:
       - id: initial
         statement: When the dispatch simulator moves to either of the two supported operating-system environments, its existing planning scenarios must pass without changes to application source code.
@@ -1369,10 +1387,10 @@ questions:
         takeaway: When a requirement limits source changes, check what triggers the change. Moving to another environment points to portability.
         related_questions: []
   - id: ar-037
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -1380,7 +1398,9 @@ questions:
     domain: public-services
     concepts:
       - function-vs-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - accuracy
+      - output-quality
     stages:
       - id: initial
         statement: On the agreed evaluation set of previously unseen service inquiries, the assistant must route at least 95% to the queue selected by the reference reviewers.
@@ -1404,10 +1424,10 @@ questions:
         related_questions:
           - ar-038
   - id: ar-038
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -1415,7 +1435,9 @@ questions:
     domain: public-services
     concepts:
       - function-vs-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - fairness
+      - error-rate-parity
     stages:
       - id: initial
         statement: On eligible inquiries in the evaluation set, the assistant’s rate of incorrectly sending inquiries to the general queue must differ by at most five percentage points between the two supported language groups.
@@ -1439,10 +1461,10 @@ questions:
         related_questions:
           - ar-037
   - id: ar-039
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -1451,7 +1473,9 @@ questions:
     concepts:
       - function-vs-quality
       - context-and-intent
-    qa_subtypes: []
+    qa_subtypes:
+      - interpretability
+      - usability
     stages:
       - id: initial
         statement: The review screen must show staff why the assistant recommended a queue.
@@ -1497,10 +1521,10 @@ questions:
         assumption_explanations:
           QA: With the display capability in place, success is measured by whether reviewers can identify the relevant policy rule.
   - id: ar-040
-    revision: 1
+    revision: 3
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-20
@@ -1508,7 +1532,11 @@ questions:
     domain: workplace-support
     concepts:
       - function-vs-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - privacy
+      - purpose-limitation
+      - confidentiality
+      - security
     stages:
       - id: initial
         statement: In tests using synthetic chat transcripts, generated support summaries must omit every personal phone number that employees shared solely for a callback.
@@ -1517,7 +1545,7 @@ questions:
         defensible:
           - FR
         assumption_explanations:
-          QA: If support summaries are already generated, the test measures whether callback-only contact details stay confidential in those outputs.
+          QA: The test evaluates whether generated summaries protect callback-only contact details.
           FR: If the requirement is defining how the summarizer must handle callback-only numbers, omission is a rule the system must enforce.
         feedback:
           TC:
@@ -1535,10 +1563,10 @@ questions:
         takeaway: Ask whether the requirement is defining an omission rule or testing how well a generator protects information shared for a limited purpose.
         related_questions: []
   - id: ar-041
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-20
@@ -1546,7 +1574,9 @@ questions:
     domain: public-services
     concepts:
       - function-vs-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - auditability
+      - decision-traceability
     stages:
       - id: initial
         statement: For at least 99% of sampled past routing decisions, an independent reviewer must be able to establish the model version and the staff override, if any, from the review record.
@@ -1569,10 +1599,10 @@ questions:
         takeaway: A traceability target can support accountability by making past decisions independently reviewable.
         related_questions: []
   - id: ar-042
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-20
@@ -1581,7 +1611,9 @@ questions:
     concepts:
       - function-vs-quality
     qa_subtypes:
-      - availability
+      - recoverability
+      - reliability
+      - resilience
     stages:
       - id: initial
         statement: If the route prediction model becomes unavailable during dispatch, dispatchers must regain access to the last confirmed plans within 30 seconds.
@@ -1605,10 +1637,10 @@ questions:
         related_questions:
           - ar-031
   - id: ar-043
-    revision: 1
+    revision: 3
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -1616,7 +1648,8 @@ questions:
     domain: manufacturing
     concepts:
       - function-vs-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - safety
     stages:
       - id: initial
         statement: In simulated shifts where a loading bay is marked closed, the AI planning assistant must issue no recommendation to route a crew through that bay.
@@ -1626,7 +1659,7 @@ questions:
           - QA
         assumption_explanations:
           FR: If the requirement defines route-selection behavior, the closure is an input that makes the route ineligible.
-          QA: If the route-selection rules are already defined, the simulation can measure whether the planner avoids unsafe recommendations when a bay is closed.
+          QA: The simulation evaluates safety by checking whether recommendations avoid the closed bay.
         feedback:
           TC:
             rationale: The requirement leaves the system’s safety controls open.
@@ -1643,10 +1676,10 @@ questions:
         takeaway: A safety concern can lead to a functional rule about which recommendations the system may make.
         related_questions: []
   - id: ar-044
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -1655,6 +1688,7 @@ questions:
     concepts:
       - function-vs-quality
     qa_subtypes:
+      - confidentiality
       - security
     stages:
       - id: initial
@@ -1679,10 +1713,10 @@ questions:
         related_questions:
           - ar-011
   - id: ar-045
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -1690,7 +1724,9 @@ questions:
     domain: logistics
     concepts:
       - function-vs-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - robustness
+      - accuracy
     stages:
       - id: initial
         statement: On the evaluation suite, the route assistant must keep at least 95% of its delay estimates within five minutes of the observed delay when location reports arrive two minutes late.
@@ -1751,10 +1787,10 @@ questions:
         related_questions:
           - ar-037
   - id: ar-047
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -1765,7 +1801,7 @@ questions:
     qa_subtypes: []
     stages:
       - id: initial
-        statement: The agency has allocated at most $40,000 to prepare and label data for the inquiry assistant’s pilot.
+        statement: The agency’s allocation for preparing and labeling data for the inquiry assistant’s pilot should stay within $40,000.
         accepted:
           - BC
         defensible: []
@@ -1786,21 +1822,25 @@ questions:
         related_questions:
           - ar-037
   - id: ar-048
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
     difficulty: interpretation
     domain: workplace-support
-    concepts: [function-vs-quality]
-    qa_subtypes: []
+    concepts:
+      - function-vs-quality
+    qa_subtypes:
+      - grounding
+      - output-quality
     stages:
       - id: initial
-        statement: "On representative employee questions, at least 98% of factual claims in the assistant's answers must be supported by the cited, current policy passages, as judged by policy reviewers."
-        accepted: [QA]
+        statement: On representative employee questions, at least 98% of factual claims in the assistant's answers must be supported by the cited, current policy passages, as judged by policy reviewers.
+        accepted:
+          - QA
         defensible: []
         feedback:
           TC:
@@ -1811,29 +1851,37 @@ questions:
             misconceptions: []
           FR:
             rationale: Answering with citations is the capability. The threshold measures whether the cited material actually supports the answer.
-            misconceptions: [topic-as-classification]
+            misconceptions:
+              - topic-as-classification
           QA:
             rationale: The 98% target measures grounding by checking whether the cited passages support each factual claim. A claim can be accurate and still fail this check if its citation does not support it.
             misconceptions: []
         takeaway: Judge a grounded answer by whether its evidence supports its claims. An appropriate coverage measure can separately check whether the assistant answers enough questions.
-        related_questions: [ar-037, ar-044]
+        related_questions:
+          - ar-037
+          - ar-044
   - id: ar-049
-    revision: 1
-    evidence_version: 1
+    revision: 3
+    evidence_version: 2
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-20
     difficulty: contextual-reasoning
     domain: public-libraries
-    concepts: [delivery-vs-response-time, context-and-intent]
-    qa_subtypes: []
+    concepts:
+      - delivery-vs-response-time
+      - context-and-intent
+    qa_subtypes:
+      - deployability
     stages:
       - id: initial
         statement: The public library’s catalog update must go live within two minutes.
-        accepted: [QA]
-        defensible: [BC]
+        accepted:
+          - QA
+          - BC
+        defensible: []
         assumption_explanations:
           QA: If the clock starts when an operator publishes a prepared update, the time bound measures how promptly the system deploys it.
           BC: If the two minutes name the remaining externally imposed publication window, the time bound limits when the team may deliver.
@@ -1842,20 +1890,22 @@ questions:
             rationale: The statement sets a time bound while leaving the rollout tools and method open.
             misconceptions: []
           BC:
-            rationale: A closing publication window could impose this deadline. Ask what starts the clock.
+            rationale: If the two minutes are an externally imposed publication window, this is a business constraint. Ask what starts the clock before choosing between the readings.
             misconceptions: []
           FR:
             rationale: Publishing a catalog update is the underlying capability. The two-minute bound is the part that needs classification.
-            misconceptions: [topic-as-classification]
+            misconceptions:
+              - topic-as-classification
           QA:
-            rationale: A two-minute bound on releasing an already prepared update would measure deployability. The clock start is still unspecified.
+            rationale: If the two minutes bound the duration of a rollout, this expresses deployability. The missing clock start also leaves a business-deadline reading open.
             misconceptions: []
         takeaway: Ask what starts the clock before classifying a time bound on a release.
         related_questions: []
       - id: routine-rollout
         additional_context: A librarian initiates a routine release after staff have approved the new catalog version. The library wants to bound the delay before branches can access it.
         statement: An approved catalog version must be live at all online branches within two minutes after the librarian initiates its release.
-        accepted: [QA]
+        accepted:
+          - QA
         defensible: []
         assumption_explanations:
           QA: The clock starts with an operational release action and stops when branches can use the new version.
@@ -1868,28 +1918,36 @@ questions:
             misconceptions: []
           FR:
             rationale: The release capability already exists. This statement adds a bound on rollout duration.
-            misconceptions: [topic-as-classification]
+            misconceptions:
+              - topic-as-classification
           QA:
             rationale: This is a deployability requirement because it asks how quickly a routine rollout reaches all online branches. Elapsed time is the performance measure used to assess that rollout.
             misconceptions: []
         takeaway: Deployability describes the rollout outcome. Time to complete the rollout is one way to measure it.
-        related_questions: [ar-003]
+        related_questions:
+          - ar-003
   - id: ar-050
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
     difficulty: contextual-reasoning
     domain: agriculture
-    concepts: [technology-vs-quality, budget-vs-resource-efficiency]
-    qa_subtypes: []
+    concepts:
+      - technology-vs-quality
+      - budget-vs-resource-efficiency
+    qa_subtypes:
+      - energy-efficiency
+      - resource-efficiency
+      - performance
     stages:
       - id: initial
         statement: The orchard monitoring station must use the existing solar controller model approved by the farm’s equipment team.
-        accepted: [TC]
+        accepted:
+          - TC
         defensible: []
         feedback:
           TC:
@@ -1897,19 +1955,23 @@ questions:
             misconceptions: []
           BC:
             rationale: The equipment team sets the rule, and it directly restricts the station’s hardware.
-            misconceptions: [constraint-origin-confusion]
+            misconceptions:
+              - constraint-origin-confusion
           FR:
             rationale: The requirement names an implementation component and gives no monitoring behavior for the station to perform.
-            misconceptions: [implementation-as-function]
+            misconceptions:
+              - implementation-as-function
           QA:
             rationale: The controller choice may be motivated by energy concerns. The statement gives no target for energy consumption.
-            misconceptions: [technology-as-quality]
+            misconceptions:
+              - technology-as-quality
         takeaway: A mandatory power component constrains the design even when energy efficiency motivates the choice.
         related_questions: []
       - id: energy-per-survey
         additional_context: The team is now free to replace the controller. The station still needs to complete a full survey each day while drawing limited energy from storage.
         statement: In a bench test of a full survey day, the station must draw no more than 18 watt-hours from storage while recording and uploading all 96 scheduled readings.
-        accepted: [QA]
+        accepted:
+          - QA
         defensible: []
         assumption_explanations:
           QA: The limit is evaluated as measured energy draw for a completed workload, with the power hardware left open.
@@ -1919,31 +1981,39 @@ questions:
             misconceptions: []
           BC:
             rationale: Watt-hours here measure runtime energy use. They give no cap on what the project may spend.
-            misconceptions: [any-cost-as-business]
+            misconceptions:
+              - any-cost-as-business
           FR:
             rationale: Recording and uploading all readings defines the workload. The new target limits the energy consumed while doing it.
-            misconceptions: [topic-as-classification]
+            misconceptions:
+              - topic-as-classification
           QA:
             rationale: The target relates energy draw to a fixed amount of useful work, making it an energy-efficiency outcome.
             misconceptions: []
         takeaway: An energy limit for a completed workload measures energy efficiency.
-        related_questions: [ar-023]
+        related_questions:
+          - ar-023
   - id: ar-051
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
     difficulty: contextual-reasoning
     domain: utilities
-    concepts: [context-and-intent, technology-vs-quality]
-    qa_subtypes: []
+    concepts:
+      - context-and-intent
+      - technology-vs-quality
+    qa_subtypes:
+      - integrability
+      - modifiability
     stages:
       - id: initial
         statement: The meter platform must accept hourly consumption readings from building gateways and attach them to the corresponding service accounts.
-        accepted: [FR]
+        accepted:
+          - FR
         defensible: []
         feedback:
           TC:
@@ -1957,13 +2027,16 @@ questions:
             misconceptions: []
           QA:
             rationale: Hourly identifies the readings handled by the platform. The requirement sets no bound on processing delay, integration effort, or successful exchanges.
-            misconceptions: [topic-as-classification]
+            misconceptions:
+              - topic-as-classification
         takeaway: The information a platform must process and how it must use it describe functionality.
-        related_questions: [ar-024]
+        related_questions:
+          - ar-024
       - id: onboard-gateway
         additional_context: The platform already handles hourly readings. The utility will buy gateways from several vendors and needs to limit the engineering work needed to bring each new model into the platform.
         statement: Given a documented interface and sample readings for a new gateway model, an engineer must be able to connect one to the staging platform and pass the existing end-to-end metering checks in one working day.
-        accepted: [QA]
+        accepted:
+          - QA
         defensible: []
         assumption_explanations:
           QA: The experiment starts with a separate component and measures the work needed to incorporate and verify it in a functioning system.
@@ -1976,28 +2049,36 @@ questions:
             misconceptions: []
           FR:
             rationale: Receiving readings is already supported. The new requirement measures how easily a new component can be incorporated.
-            misconceptions: [topic-as-classification]
+            misconceptions:
+              - topic-as-classification
           QA:
             rationale: The one-day limit bounds the effort to change the platform, which supports a modifiability reading. Integrability is more specific because the change is adding a separately supplied gateway and verifying that it works with the platform. Correct exchange once the systems are connected is an interoperability outcome.
             misconceptions: []
         takeaway: Integrability concerns the work needed to combine components. Interoperability concerns whether connected systems can exchange and use information correctly.
-        related_questions: [ar-015, ar-034]
+        related_questions:
+          - ar-015
+          - ar-034
   - id: ar-052
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-20
     difficulty: interpretation
     domain: environmental-monitoring
-    concepts: [classification-vs-specification-quality, function-vs-quality]
-    qa_subtypes: [performance]
+    concepts:
+      - classification-vs-specification-quality
+      - function-vs-quality
+    qa_subtypes:
+      - response-time
+      - performance
     stages:
       - id: initial
         statement: When we’re out on a survey and the signal is weak, the app should feel quick when we save a sighting.
-        accepted: [QA]
+        accepted:
+          - QA
         defensible: []
         feedback:
           TC:
@@ -2008,30 +2089,38 @@ questions:
             misconceptions: []
           FR:
             rationale: Saving a sighting is the underlying capability. The stakeholder is asking how quickly the app should respond when they use it.
-            misconceptions: [topic-as-classification]
+            misconceptions:
+              - topic-as-classification
           QA:
             rationale: This expresses a responsiveness concern. If it drives the design, clarify whether users are waiting for confirmation of a local save or confirmation that the sighting has synced.
             misconceptions: []
         takeaway: Everyday language can express a performance requirement before the team has agreed what to time.
         improved_specification: Under representative weak-signal conditions, measure the elapsed time from tapping Save to confirmation that the sighting is stored on the device. Agree with surveyors on an acceptable delay and the share of saves that should meet it.
-        related_questions: [ar-003]
+        related_questions:
+          - ar-003
   - id: ar-053
-    revision: 1
-    evidence_version: 1
+    revision: 3
+    evidence_version: 2
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
     difficulty: interpretation
     domain: legal-services
-    concepts: [classification-vs-specification-quality, function-vs-quality]
-    qa_subtypes: []
+    concepts:
+      - classification-vs-specification-quality
+      - function-vs-quality
+    qa_subtypes:
+      - grounding
+      - output-quality
     stages:
       - id: initial
         statement: For case intake, the AI summaries should stick to what the filings actually say, even when facts are missing.
-        accepted: [QA]
-        defensible: []
+        accepted:
+          - QA
+        defensible:
+          - FR
         feedback:
           TC:
             rationale: The statement leaves the model, retrieval, and generation approach open.
@@ -2040,14 +2129,18 @@ questions:
             rationale: The concern describes the quality of summaries produced during intake.
             misconceptions: []
           FR:
-            rationale: Preparing a summary is the capability. The stakeholder is concerned about whether the facts in that summary are supported by the filings.
-            misconceptions: [topic-as-classification]
+            rationale: The statement can define a report-generation rule to include only claims supported by the filings.
+            misconceptions: []
           QA:
             rationale: This expresses a grounding concern. If it drives the design, agree on what counts as support, how to handle missing facts, and how reviewers will judge a representative set of summaries.
             misconceptions: []
         takeaway: Stakeholders can describe a grounding problem before the team agrees on an evaluation method or threshold.
         improved_specification: On representative synthetic filings, including ones with missing facts, have reviewers check whether each factual claim is supported by the supplied filings. Agree with intake staff on an acceptable rate of unsupported claims and how to treat consequential errors.
-        related_questions: [ar-048]
+        related_questions:
+          - ar-048
+        assumption_explanations:
+          FR: The statement can define a report-generation rule to include only claims supported by the filings.
+          QA: The emphasis is the faithfulness of the summary to its source material.
   - id: ar-054
     revision: 1
     evidence_version: 1
@@ -2084,10 +2177,10 @@ questions:
         related_questions:
           - ar-055
   - id: ar-055
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2099,7 +2192,7 @@ questions:
     qa_subtypes: []
     stages:
       - id: initial
-        statement: The permit system must send incident alerts through the city’s existing paging platform.
+        statement: The permit system should send incident alerts through the city’s existing paging platform.
         accepted:
           - TC
         defensible: []
@@ -2120,10 +2213,10 @@ questions:
         related_questions:
           - ar-054
   - id: ar-056
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2133,7 +2226,8 @@ questions:
       - function-vs-quality
       - classification-vs-specification-quality
     qa_subtypes:
-      - availability
+      - recoverability
+      - reliability
     stages:
       - id: initial
         statement: If the online permit service goes down, clerks should be able to pick up where they left off as soon as it comes back.
@@ -2158,10 +2252,10 @@ questions:
           - ar-057
         improved_specification: Agree which review state should survive, including whether recent unsaved edits count. After a representative outage, measure elapsed time from service restoration until a clerk can resume with that state.
   - id: ar-057
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2172,7 +2266,7 @@ questions:
     qa_subtypes: []
     stages:
       - id: initial
-        statement: The permit system must let clerks save a partially reviewed application and reopen it later.
+        statement: The permit system should let clerks save a partially reviewed application and reopen it later.
         accepted:
           - FR
         defensible: []
@@ -2193,10 +2287,10 @@ questions:
         related_questions:
           - ar-056
   - id: ar-058
-    revision: 1
+    revision: 3
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2205,10 +2299,12 @@ questions:
     concepts:
       - function-vs-quality
       - classification-vs-specification-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - deployability
+      - availability
     stages:
       - id: initial
-        statement: When we publish a new permit form, clerks should be able to keep working through the change.
+        statement: We need clerks to be able to keep working when we publish a new permit form.
         accepted:
           - QA
         defensible: []
@@ -2230,10 +2326,10 @@ questions:
           - ar-049
         improved_specification: Agree which tasks must remain usable during a form rollout and what interruption is acceptable. Exercise those tasks through a representative rollout and measure interruption.
   - id: ar-059
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2241,7 +2337,9 @@ questions:
     domain: public-services
     concepts:
       - function-vs-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - confidence-calibration
+      - output-quality
     stages:
       - id: initial
         statement: When the permit assistant reports that it’s 80% confident about a recommendation, recommendations at that confidence level should turn out to be correct about eight times out of ten.
@@ -2300,10 +2398,10 @@ questions:
         related_questions:
           - ar-061
   - id: ar-061
-    revision: 1
+    revision: 3
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2312,7 +2410,8 @@ questions:
     concepts:
       - function-vs-quality
       - context-and-intent
-    qa_subtypes: []
+    qa_subtypes:
+      - interpretability
     stages:
       - id: initial
         statement: Before a recommended denial goes out, a clerk should be able to tell which policy the assistant relied on and whether that policy is still in force.
@@ -2321,8 +2420,8 @@ questions:
         defensible:
           - QA
         assumption_explanations:
-          FR: The review workflow is being specified and must make the source policy and its status available.
-          QA: The workflow already presents both facts, and the concern is whether clerks can correctly interpret them before a denial is sent.
+          FR: The statement requires the workflow to expose the source policy and its current status.
+          QA: The statement asks how well the information enables clerks to identify and interpret the policy before a denial is sent.
         feedback:
           TC:
             rationale: The requirement leaves the display and policy lookup mechanisms open.
@@ -2334,16 +2433,16 @@ questions:
             rationale: The requirement can specify what the review workflow must expose, namely the policy used and its status.
             misconceptions: []
           QA:
-            rationale: If that information is already available, the wording can call for evidence that clerks can find and correctly interpret it.
+            rationale: The ability to identify the applicable policy and its status can express interpretability of the recommendation.
             misconceptions: []
         takeaway: When a requirement says a reviewer should be able to tell something, ask whether it specifies information to provide or how well reviewers can use that information.
         related_questions:
           - ar-062
   - id: ar-062
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2353,6 +2452,7 @@ questions:
       - function-vs-quality
       - classification-vs-specification-quality
     qa_subtypes:
+      - human-oversight
       - usability
     stages:
       - id: initial
@@ -2378,10 +2478,10 @@ questions:
           - ar-061
         improved_specification: Use representative cases with current and superseded policies. Measure the share of superseded-policy cases clerks correctly flag and how often they incorrectly flag a current-policy case. Agree on targets with permit staff.
   - id: ar-063
-    revision: 1
+    revision: 3
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2390,7 +2490,10 @@ questions:
     concepts:
       - function-vs-quality
       - context-and-intent
-    qa_subtypes: []
+    qa_subtypes:
+      - freshness
+      - data-quality
+      - performance
     stages:
       - id: initial
         statement: When a shelter reports that a bed has become available, the placement system should show it to coordinators before they start calling shelters to check.
@@ -2409,19 +2512,19 @@ questions:
             rationale: Showing newly available beds is the capability the coordinators ask for.
             misconceptions: []
           QA:
-            rationale: The mention of calling also suggests a timeliness concern if the listing already exists.
+            rationale: The phrase about calling can express how promptly reported bed availability must become visible.
             misconceptions: []
-        takeaway: Ask whether the stakeholder needs a capability or faster updates to a capability already in use.
+        takeaway: Ask whether the statement requires displaying available beds or sets an expectation for how promptly that information becomes visible.
         related_questions:
           - ar-064
         assumption_explanations:
           FR: The coordinators need the system to show newly available beds.
-          QA: If the system already shows the beds, the concern can be how soon changes appear after a shelter reports them.
+          QA: The focus is the time from a shelter reporting a bed until a coordinator sees it.
   - id: ar-064
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2430,7 +2533,9 @@ questions:
     concepts:
       - function-vs-quality
       - classification-vs-specification-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - freshness
+      - data-quality
     stages:
       - id: initial
         statement: Coordinators can already see available beds in the placement system, but they need the listing to stay current during shift changes, when several shelters update it at once.
@@ -2552,10 +2657,10 @@ questions:
         assumption_explanations:
           FR: The new statement assigns enforcement to the system, including the result when the approver is ineligible.
   - id: ar-067
-    revision: 1
-    evidence_version: 1
+    revision: 3
+    evidence_version: 2
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2563,13 +2668,16 @@ questions:
     domain: emergency-housing
     concepts:
       - function-vs-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - auditability
+      - decision-traceability
     stages:
       - id: initial
         statement: At the morning handover, the incoming coordinator should be able to tell from the placement record who approved each overnight exception and what information they had at the time.
         accepted:
           - QA
-        defensible: []
+        defensible:
+          - FR
         feedback:
           TC:
             rationale: The statement leaves record formats and storage open.
@@ -2578,7 +2686,7 @@ questions:
             rationale: Morning handover describes when the record needs to support review.
             misconceptions: []
           FR:
-            rationale: Showing records is a capability. The requirement describes what readers need to reconstruct from them.
+            rationale: The statement can require the placement record to expose the approver and the information available when the exception was approved.
             misconceptions: []
           QA:
             rationale: Identifying the approver and information available at decision time is an auditability outcome.
@@ -2587,11 +2695,14 @@ questions:
         related_questions:
           - ar-041
         improved_specification: Give incoming coordinators representative overnight exception records and check whether they can identify each approver and the information available at the time. Agree on a success target with coordinators.
+        assumption_explanations:
+          FR: The statement can require the placement record to expose the approver and the information available when the exception was approved.
+          QA: The emphasis is whether the record enables the incoming coordinator to reconstruct the decision.
   - id: ar-068
-    revision: 1
-    evidence_version: 1
+    revision: 3
+    evidence_version: 2
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2600,13 +2711,16 @@ questions:
     concepts:
       - function-vs-quality
       - classification-vs-specification-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - grounding
+      - output-quality
     stages:
       - id: initial
         statement: When a household’s intake notes leave a detail unanswered, the AI handover summary should leave it unresolved rather than fill in what probably happened.
         accepted:
           - QA
-        defensible: []
+        defensible:
+          - FR
         feedback:
           TC:
             rationale: The statement leaves the generation and checking mechanisms open.
@@ -2615,7 +2729,7 @@ questions:
             rationale: The concern describes the quality of the summary used during handover.
             misconceptions: []
           FR:
-            rationale: Generating a summary is the capability. The statement asks whether the summary respects gaps in its source.
+            rationale: The statement can require the generator to leave source gaps unresolved in its output.
             misconceptions: []
           QA:
             rationale: Grounding requires that factual claims be supported by the intake notes, including when the notes leave details unresolved.
@@ -2624,6 +2738,9 @@ questions:
         related_questions:
           - ar-053
         improved_specification: Use synthetic intake notes that omit known details. Have reviewers identify summary claims that resolve an unanswered detail without evidence, then agree on an acceptable rate and how consequential errors should be treated.
+        assumption_explanations:
+          FR: The statement can require the generator to leave source gaps unresolved in its output.
+          QA: The emphasis is whether summary claims stay within the evidence in the intake notes.
   - id: ar-069
     revision: 1
     evidence_version: 1
@@ -2660,10 +2777,10 @@ questions:
         related_questions:
           - ar-063
   - id: ar-070
-    revision: 1
+    revision: 3
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2672,7 +2789,11 @@ questions:
     concepts:
       - function-vs-quality
       - context-and-intent
-    qa_subtypes: []
+    qa_subtypes:
+      - privacy
+      - purpose-limitation
+      - confidentiality
+      - security
     stages:
       - id: initial
         statement: When a household provides a phone number only so a coordinator can call them back, the number should stay out of the handover report shared with shelter staff.
@@ -2697,7 +2818,7 @@ questions:
         related_questions:
           - ar-040
         assumption_explanations:
-          QA: The report already exists, and the concern is whether it protects callback-only numbers from shelter staff.
+          QA: The concern is protection of callback-only numbers from the report’s shelter-staff audience.
           FR: The report is being specified, and the statement defines what its generated output must omit.
   - id: ar-071
     revision: 1
@@ -2736,10 +2857,10 @@ questions:
           - ar-022
           - ar-023
   - id: ar-072
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2748,7 +2869,8 @@ questions:
     concepts:
       - function-vs-quality
       - classification-vs-specification-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - reproducibility
     stages:
       - id: initial
         statement: Months after a water-quality map is published, a researcher should be able to regenerate it from the archived readings and get the same result.
@@ -2766,7 +2888,7 @@ questions:
             rationale: Regeneration is the capability. The additional expectation is that it yields the same result.
             misconceptions: []
           QA:
-            rationale: The target is reproducibility. The researcher compares a fresh run with the published result. Auditability would ask whether records show how the original map was made.
+            rationale: The target is computational reproducibility of a published map. Agree which inputs, settings, software, and run conditions are retained and what counts as an equivalent result.
             misconceptions: []
         takeaway: Reproducibility asks whether rerunning the work yields the same result.
         related_questions:
@@ -2774,10 +2896,10 @@ questions:
           - ar-035
         improved_specification: Select representative published maps and rerun them from their archived inputs and processing settings. Agree whether each output must match byte for byte or whether mapped values and geographic placement must match within stated tolerances.
   - id: ar-073
-    revision: 1
-    evidence_version: 1
+    revision: 3
+    evidence_version: 2
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2785,13 +2907,16 @@ questions:
     domain: environmental-research
     concepts:
       - function-vs-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - auditability
+      - provenance
     stages:
       - id: initial
         statement: Months after a water-quality map is published, a reviewer should be able to tell which readings, exclusions, and processing settings were used by inspecting the publication record.
         accepted:
           - QA
-        defensible: []
+        defensible:
+          - FR
         feedback:
           TC:
             rationale: The statement leaves the record format, storage, and tools open.
@@ -2800,7 +2925,7 @@ questions:
             rationale: The time since publication describes when traceability is needed.
             misconceptions: []
           FR:
-            rationale: Recording and displaying provenance are capabilities. The statement asks what a reviewer can establish from the record.
+            rationale: The statement can require the publication record to expose readings, exclusions, and settings used for each map.
             misconceptions: []
           QA:
             rationale: The reviewer reconstructs what went into the original publication. That outcome is auditability.
@@ -2809,6 +2934,9 @@ questions:
         related_questions:
           - ar-072
           - ar-080
+        assumption_explanations:
+          FR: The statement can require the publication record to expose readings, exclusions, and settings used for each map.
+          QA: The emphasis is whether the record enables a reviewer to reconstruct how the published map was produced.
   - id: ar-074
     revision: 1
     evidence_version: 1
@@ -2905,10 +3033,10 @@ questions:
         assumption_explanations:
           FR: The platform is explicitly responsible for depositing the final map and displaying the receipt.
   - id: ar-076
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2917,7 +3045,10 @@ questions:
     concepts:
       - function-vs-quality
       - context-and-intent
-    qa_subtypes: []
+    qa_subtypes:
+      - backward-compatibility
+      - modifiability
+      - functional-correctness
     stages:
       - id: initial
         statement: After the team adds a new type of field sensor, the research platform should still be able to regenerate maps published before the change.
@@ -2935,17 +3066,17 @@ questions:
             rationale: Regenerating maps is a capability. This statement asks for that capability to continue working for existing maps after a change.
             misconceptions: []
           QA:
-            rationale: The outcome is backward compatibility with the older map inputs. A modifiability measure could also bound the effort required to add a sensor while keeping that behavior.
+            rationale: The sensor-related change must preserve the required behavior for earlier map inputs. Backward compatibility names that concern; modifiability concerns the change's impact, and functional correctness concerns the regenerated results. The prompt gives no requirement for old and new systems to exchange information or share resources.
             misconceptions: []
         takeaway: Backward compatibility concerns continued support for existing inputs after a change.
         related_questions:
           - ar-072
         improved_specification: After adding the sensor type, replay representative maps published with the previous sensor types. Agree which older datasets must remain usable and compare regenerated results with the corresponding published maps.
   - id: ar-077
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2954,7 +3085,9 @@ questions:
     concepts:
       - function-vs-quality
       - classification-vs-specification-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - robustness
+      - accuracy
     stages:
       - id: initial
         statement: When a week of satellite observations is missing, the AI assistant’s algae-bloom estimates should still be close enough to field measurements for researchers to plan sampling trips.
@@ -2980,10 +3113,10 @@ questions:
           - ar-078
         improved_specification: On historical cases with independent field measurements, withhold a representative week of satellite observations and compare estimated and observed bloom locations. Agree how much location error still permits useful trip planning.
   - id: ar-078
-    revision: 1
+    revision: 3
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -2992,7 +3125,9 @@ questions:
     concepts:
       - function-vs-quality
       - context-and-intent
-    qa_subtypes: []
+    qa_subtypes:
+      - grounding
+      - output-quality
     stages:
       - id: initial
         statement: In the AI-generated field report, each claim about an algae bloom should be supported by the observations cited alongside it.
@@ -3018,13 +3153,13 @@ questions:
           - ar-048
           - ar-077
         assumption_explanations:
-          QA: The report already contains claims and citations, and the concern is whether the citations actually substantiate those claims.
+          QA: The concern is whether cited observations substantiate the report’s claims.
           FR: The team is specifying a rule that the generator may include a claim only when a cited observation supports it.
   - id: ar-079
-    revision: 1
+    revision: 3
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -3033,10 +3168,14 @@ questions:
     concepts:
       - budget-vs-resource-efficiency
       - classification-vs-specification-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - battery-endurance
+      - energy-efficiency
+      - resource-efficiency
+      - performance
     stages:
       - id: initial
-        statement: When the field station uploads a day’s readings, it should leave enough charge in the battery to keep sampling overnight.
+        statement: When the field station uploads a day’s readings, it must leave enough charge in the battery to keep sampling overnight.
         accepted:
           - QA
         defensible: []
@@ -3051,7 +3190,7 @@ questions:
             rationale: Uploading and sampling are capabilities. The statement concerns the remaining charge after the upload.
             misconceptions: []
           QA:
-            rationale: The desired outcome is battery endurance. Energy efficiency is relevant because the upload consumes some of the charge the station needs for overnight work.
+            rationale: The requirement bounds energy use during an upload by the charge needed for overnight sampling. Battery endurance is the stakeholder outcome. Energy efficiency and resource use are relevant once starting charge and workloads are specified.
             misconceptions: []
         takeaway: Define the starting charge and workloads when turning a battery-endurance concern into a test.
         related_questions:
@@ -3093,10 +3232,10 @@ questions:
         related_questions:
           - ar-073
   - id: ar-081
-    revision: 1
+    revision: 3
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -3106,10 +3245,11 @@ questions:
       - function-vs-quality
       - classification-vs-specification-quality
     qa_subtypes:
+      - response-time
       - performance
     stages:
       - id: initial
-        statement: During a live theater performance, the captions should keep up with the dialogue even when performers improvise.
+        statement: During a live theater performance, we need the captions to keep up with the dialogue even when performers improvise.
         accepted:
           - QA
         defensible: []
@@ -3201,10 +3341,10 @@ questions:
         related_questions:
           - ar-074
   - id: ar-084
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -3215,7 +3355,7 @@ questions:
     qa_subtypes: []
     stages:
       - id: initial
-        statement: The venue’s staffing agreement requires a human caption operator to be on duty for every public performance.
+        statement: Under the venue’s staffing agreement, a human caption operator should be on duty for every public performance.
         accepted:
           - BC
         defensible: []
@@ -3236,10 +3376,10 @@ questions:
         related_questions:
           - ar-054
   - id: ar-085
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -3249,6 +3389,7 @@ questions:
       - function-vs-quality
       - classification-vs-specification-quality
     qa_subtypes:
+      - accessibility
       - usability
     stages:
       - id: initial
@@ -3274,10 +3415,10 @@ questions:
           - ar-082
         improved_specification: Ask audience members using representative screen readers to find and turn on captions without staff help. Agree on a task completion target and document which devices and settings the trial covers.
   - id: ar-086
-    revision: 1
+    revision: 3
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -3287,7 +3428,8 @@ questions:
       - function-vs-quality
       - context-and-intent
     qa_subtypes:
-      - availability
+      - fault-tolerance
+      - reliability
     stages:
       - id: initial
         statement: During a network outage, the building’s room-booking panels should keep showing the last confirmed reservations until they can reconnect.
@@ -3306,13 +3448,13 @@ questions:
             rationale: The wording can specify a fallback rule to show only the last confirmed reservation data when offline.
             misconceptions: []
           QA:
-            rationale: The result is continued useful service during a network fault, which is fault tolerance.
+            rationale: Keeping useful reservations visible while the network is unavailable expresses fault tolerance under reliability. The offline-display rule describes a behavior that can achieve that outcome.
             misconceptions: []
         takeaway: Identify what service must remain usable during a fault and which behavior provides it.
         related_questions:
           - ar-042
         assumption_explanations:
-          QA: The panels already display reservations, and the concern is retaining that service during an outage.
+          QA: The concern is continued useful reservation information during a network fault.
           FR: The team is specifying the panel’s offline display rule, including which data to show.
   - id: ar-087
     revision: 1
@@ -3352,10 +3494,10 @@ questions:
           - ar-036
           - ar-086
   - id: ar-088
-    revision: 1
+    revision: 3
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -3364,7 +3506,9 @@ questions:
     concepts:
       - function-vs-quality
       - context-and-intent
-    qa_subtypes: []
+    qa_subtypes:
+      - data-consistency
+      - data-quality
     stages:
       - id: initial
         statement: After a room reservation is moved to a different floor in the central calendar, the panels on both floors should agree on where it is.
@@ -3383,13 +3527,13 @@ questions:
             rationale: The statement can define which panels must reflect the new room when a reservation moves.
             misconceptions: []
           QA:
-            rationale: If both panels already handle moves, the concern is data consistency between their displays.
+            rationale: Agreement between panels is a data-quality concern about consistency. Clarify whether temporary disagreement is acceptable while the changed reservation propagates.
             misconceptions: []
         takeaway: When multiple views represent the same state, clarify whether temporary disagreement is acceptable.
         related_questions:
           - ar-092
         assumption_explanations:
-          QA: Both panels already show moved reservations, and the concern is whether their views agree.
+          QA: The concern is agreement between panels representing the same reservation.
           FR: The specification is defining the update behavior of each panel when a reservation moves.
   - id: ar-089
     revision: 1
@@ -3429,10 +3573,10 @@ questions:
           - ar-026
           - ar-090
   - id: ar-090
-    revision: 1
+    revision: 3
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -3442,6 +3586,8 @@ questions:
       - function-vs-quality
       - context-and-intent
     qa_subtypes:
+      - privacy
+      - confidentiality
       - security
     stages:
       - id: initial
@@ -3468,7 +3614,7 @@ questions:
           - ar-040
           - ar-089
         assumption_explanations:
-          QA: Occupancy display already exists, and the concern is whether the public presentation protects meeting details.
+          QA: The concern is protecting meeting details while occupancy is displayed in a public space.
           FR: The team is defining which fields the public display may present.
   - id: ar-091
     revision: 1
@@ -3506,10 +3652,10 @@ questions:
         related_questions:
           - ar-043
   - id: ar-092
-    revision: 1
-    evidence_version: 1
+    revision: 3
+    evidence_version: 2
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -3518,13 +3664,16 @@ questions:
     concepts:
       - function-vs-quality
       - classification-vs-specification-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - accuracy
+      - data-quality
     stages:
       - id: initial
         statement: Even when several volunteers scan the same delivery, the inventory count should match the number of boxes that actually arrived.
         accepted:
           - QA
-        defensible: []
+        defensible:
+          - FR
         feedback:
           TC:
             rationale: The requirement leaves scanner, identifier, and deduplication design open.
@@ -3533,7 +3682,7 @@ questions:
             rationale: The presence of multiple volunteers describes the operating condition.
             misconceptions: []
           FR:
-            rationale: Recording deliveries is the capability. The statement asks whether the resulting quantity matches the actual delivery.
+            rationale: The statement can specify a counting rule that multiple scans of the same delivery must not increase its box count.
             misconceptions: []
           QA:
             rationale: This measures inventory accuracy against the physical count. Repeated scans are the condition under which that accuracy must hold.
@@ -3541,11 +3690,14 @@ questions:
         takeaway: Check what is being compared. Accuracy here uses a physical count, while consistency would compare representations of the same state.
         related_questions:
           - ar-088
+        assumption_explanations:
+          FR: The statement can specify a counting rule that multiple scans of the same delivery must not increase its box count.
+          QA: The emphasis is whether inventory matches the physical count under repeated scans.
   - id: ar-093
-    revision: 1
-    evidence_version: 1
+    revision: 2
+    evidence_version: 2
     status: approved
-    change_kind: initial
+    change_kind: substantive
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -3559,28 +3711,28 @@ questions:
       - id: initial
         statement: The food bank’s inventory system must accept the lot identifiers already printed on the regional suppliers’ labels.
         accepted:
-          - TC
-        defensible:
           - FR
+        defensible:
+          - TC
         feedback:
           TC:
-            rationale: The existing identifier scheme can constrain what the system must recognize and accept at its input boundary.
+            rationale: A technical-constraint reading is defensible if the labels impose an identifier scheme or encoding. Ask for that representation before treating it as mandated.
             misconceptions: []
           BC:
             rationale: The suppliers provide the labels. The direct restriction is on the accepted identifier representation.
             misconceptions: []
           FR:
-            rationale: If the text only requires staff to enter the printed values, accepting lot identifiers can describe an input capability.
+            rationale: Accepting the suppliers’ printed identifiers directly specifies an input capability. The statement leaves their encoding open.
             misconceptions: []
           QA:
             rationale: The requirement leaves outcomes such as scanning speed and recognition accuracy unspecified.
             misconceptions: []
-        takeaway: Clarify whether existing labels impose a representation or identify the data staff must be able to provide.
+        takeaway: Accepting an identifier is a capability. A mandated representation adds a technical constraint.
         related_questions:
           - ar-065
         assumption_explanations:
-          TC: The printed labels impose an identifier scheme or encoding that the input must support.
-          FR: The text requires a new capability to enter the values printed on the labels and leaves their encoding open.
+          TC: Additional context establishes that the existing labels impose a representation the system must support.
+          FR: The statement specifies accepting the printed identifier values as input.
   - id: ar-094
     revision: 1
     evidence_version: 1
@@ -3642,10 +3794,10 @@ questions:
         assumption_explanations:
           FR: The revised requirement names the system action to take under the stated condition.
   - id: ar-095
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -3655,6 +3807,7 @@ questions:
       - function-vs-quality
       - context-and-intent
     qa_subtypes:
+      - authorization
       - security
     stages:
       - id: initial
@@ -3679,10 +3832,10 @@ questions:
         related_questions:
           - ar-094
   - id: ar-096
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -3692,6 +3845,7 @@ questions:
       - function-vs-quality
       - technology-vs-quality
     qa_subtypes:
+      - integrability
       - modifiability
     stages:
       - id: initial
@@ -3717,10 +3871,10 @@ questions:
           - ar-051
           - ar-097
   - id: ar-097
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -3731,7 +3885,7 @@ questions:
     qa_subtypes: []
     stages:
       - id: initial
-        statement: The monitoring console must collect alarms through the equipment vendors’ existing SNMP interfaces.
+        statement: The monitoring console should collect alarms through the equipment vendors’ existing SNMP interfaces.
         accepted:
           - TC
         defensible: []
@@ -3752,10 +3906,10 @@ questions:
         related_questions:
           - ar-096
   - id: ar-098
-    revision: 1
-    evidence_version: 1
+    revision: 3
+    evidence_version: 2
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -3764,13 +3918,15 @@ questions:
     concepts:
       - function-vs-quality
       - classification-vs-specification-quality
-    qa_subtypes: []
+    qa_subtypes:
+      - observability
     stages:
       - id: initial
         statement: When alarms stop arriving from one vendor, the on-call engineer should be able to tell from the console whether the equipment is quiet or the monitoring connection has failed.
         accepted:
           - QA
-        defensible: []
+        defensible:
+          - FR
         feedback:
           TC:
             rationale: The requirement leaves open what signals the console uses to distinguish these conditions.
@@ -3779,7 +3935,7 @@ questions:
             rationale: The on-call engineer is the audience for the operational information.
             misconceptions: []
           FR:
-            rationale: A connection-status indicator could be a supporting function. The requirement asks what the engineer can infer.
+            rationale: The statement can require the console to provide an equipment-quiet or connection-failed status.
             misconceptions: []
           QA:
             rationale: Distinguishing normal silence from a failed connection using system outputs is an observability outcome.
@@ -3788,11 +3944,14 @@ questions:
         related_questions:
           - ar-041
         improved_specification: Present engineers with representative periods of normal silence and connection failure. Check whether they identify the correct condition using the console and agree on an acceptable time to make the distinction.
+        assumption_explanations:
+          FR: The statement can require the console to provide an equipment-quiet or connection-failed status.
+          QA: The emphasis is whether the console enables the engineer to diagnose the cause of missing alarms.
   - id: ar-099
-    revision: 1
+    revision: 2
     evidence_version: 1
     status: approved
-    change_kind: initial
+    change_kind: editorial
     review:
       reviewer: ArchiTinker owner
       date: 2026-12-21
@@ -3801,7 +3960,8 @@ questions:
     concepts:
       - context-and-intent
       - delivery-vs-response-time
-    qa_subtypes: []
+    qa_subtypes:
+      - deployability
     stages:
       - id: initial
         statement: The network operations center can take only one site out of service at a time for a planned monitoring upgrade.
@@ -3864,3 +4024,798 @@ questions:
         takeaway: A maintenance action the operator can invoke describes functionality.
         related_questions:
           - ar-099
+  - id: ar-101
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: insurance
+    concepts:
+      - function-vs-quality
+      - classification-vs-specification-quality
+    qa_subtypes:
+      - throughput
+      - performance
+    stages:
+      - id: initial
+        statement: During the overnight run, the insurance claims platform needs to process the day’s claim files fast enough that doubling the number of files still leaves them ready before adjusters start work.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the processing design and infrastructure open.
+            misconceptions: []
+          BC:
+            rationale: The overnight window is the operating condition for daily processing.
+            misconceptions: []
+          FR:
+            rationale: Processing files is the capability. The requirement asks how much work it can complete within the available time.
+            misconceptions: []
+          QA:
+            rationale: This is a throughput outcome under increased workload. Agree on file size and count, the start of processing, and the time results are needed.
+            misconceptions: []
+        takeaway: Throughput relates completed work to the time available under a stated workload.
+        related_questions:
+          - ar-117
+        improved_specification: Define representative claim files, the current and doubled daily counts, and the overnight window. Measure how many files finish within that window and agree how partial or failed files affect the result.
+  - id: ar-102
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: insurance
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - integrity
+      - security
+    stages:
+      - id: initial
+        statement: After a claim has been approved, changing its payment account should require a second authorized person’s approval, even if the original adjuster’s account has been compromised.
+        accepted:
+          - FR
+        defensible:
+          - QA
+        feedback:
+          TC:
+            rationale: The statement leaves authentication and approval technology open.
+            misconceptions: []
+          BC:
+            rationale: The approval policy motivates a workflow the software must enforce.
+            misconceptions: []
+          FR:
+            rationale: Requiring a second authorized approver defines a rule for changing the payment destination.
+            misconceptions: []
+          QA:
+            rationale: The compromised-account condition also supports an integrity reading about protection of the authorized destination.
+            misconceptions: []
+        takeaway: A two-person approval rule can implement a security integrity outcome.
+        related_questions:
+          - ar-104
+        assumption_explanations:
+          FR: The requirement specifies the second approval that must occur before the account change is applied.
+          QA: The emphasis is preventing an attacker with the original adjuster’s account from changing an authorized payment destination.
+  - id: ar-103
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: insurance
+    concepts:
+      - function-vs-quality
+      - classification-vs-specification-quality
+    qa_subtypes:
+      - rollback
+      - deployability
+      - availability
+    stages:
+      - id: initial
+        statement: If a new fraud-detection model causes a surge in incorrect claim holds, operators need to restore the previous model while keeping every pending claim available for review.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the model release and restoration mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The surge in incorrect holds describes the operational trigger.
+            misconceptions: []
+          FR:
+            rationale: Restoring a model can be a supporting function. The concern is how the rollback affects service and pending work.
+            misconceptions: []
+          QA:
+            rationale: The rollback is a deployability concern. Continued access to pending claims adds an availability outcome.
+            misconceptions: []
+        takeaway: A rollback requirement can specify both restoration of an earlier release and continuity of pending work.
+        related_questions:
+          - ar-049
+          - ar-108
+        improved_specification: Agree how incorrect holds are identified and what error-rate increase triggers action. During a representative rollback, measure restoration time and verify that reviewers can access all pending claims.
+        architectural_significance: Model version activation and pending-claim state may need independent lifecycles so that restoring a model preserves review work.
+  - id: ar-104
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: insurance
+    concepts:
+      - function-vs-quality
+      - classification-vs-specification-quality
+    qa_subtypes:
+      - integrity
+      - security
+    stages:
+      - id: initial
+        statement: A claim’s approved payment amount must reach the bank exactly as authorized, even if someone alters a message between the claims platform and the bank.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves protection and delivery mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The authorized amount is the reference for the system’s protection outcome.
+            misconceptions: []
+          FR:
+            rationale: Sending a payment is the capability. This statement asks for preservation of its authorized contents under tampering.
+            misconceptions: []
+          QA:
+            rationale: This is security integrity because an unauthorized alteration must not change the bank’s accepted payment amount.
+            misconceptions: []
+        takeaway: Integrity concerns preserving authorized content against unauthorized changes.
+        related_questions:
+          - ar-102
+          - ar-105
+        improved_specification: Agree whether detecting and rejecting an altered instruction satisfies the protection goal or whether successful delivery of the original is also required. Test accepted amounts under representative message alterations.
+  - id: ar-105
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: discrimination
+    domain: insurance
+    concepts:
+      - technology-vs-quality
+      - business-vs-technical-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Our agreement with the bank requires payment instructions to use its existing batch-file layout.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The batch-file layout fixes the representation of payment instructions.
+            misconceptions: []
+          BC:
+            rationale: The agreement is the source of a direct technical restriction on format.
+            misconceptions: []
+          FR:
+            rationale: Producing payment instructions is the underlying capability. The layout clause prescribes their representation.
+            misconceptions: []
+          QA:
+            rationale: The clause specifies a format and leaves successful exchange and processing time outcomes open.
+            misconceptions: []
+        takeaway: Classify a contractual requirement by what it restricts.
+        related_questions:
+          - ar-106
+          - ar-104
+  - id: ar-106
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: discrimination
+    domain: insurance
+    concepts:
+      - business-rules-vs-business-constraints
+      - business-vs-technical-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The insurer’s treasury policy permits claim payments only through banks on its approved supplier list.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The list restricts business suppliers and gives no required protocol or platform.
+            misconceptions: []
+          BC:
+            rationale: Treasury policy limits the banks the insurer may use.
+            misconceptions: []
+          FR:
+            rationale: This statement establishes a policy for the organization. A software rejection rule would assign enforcement to the system.
+            misconceptions: []
+          QA:
+            rationale: The statement restricts suppliers and gives no protection or processing-quality outcome.
+            misconceptions: []
+        takeaway: An organizational limit on eligible suppliers is a business constraint.
+        related_questions:
+          - ar-105
+          - ar-107
+  - id: ar-107
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: discrimination
+    domain: insurance
+    concepts:
+      - business-rules-vs-business-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: When a claims processor selects a bank outside the approved supplier list, the payment platform should block submission and identify the policy that prevents it.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves how the supplier rule is implemented open.
+            misconceptions: []
+          BC:
+            rationale: Treasury policy motivates the rule, and the platform must enforce it.
+            misconceptions: []
+          FR:
+            rationale: The platform must block submission under the stated condition and show the applicable policy.
+            misconceptions: []
+          QA:
+            rationale: The statement defines the required decision and explanation. It sets no quality criterion for their effectiveness.
+            misconceptions: []
+        takeaway: A system action triggered by an ineligible selection is functional.
+        related_questions:
+          - ar-106
+  - id: ar-108
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: insurance
+    concepts:
+      - function-vs-quality
+      - classification-vs-specification-quality
+    qa_subtypes:
+      - model-drift
+      - robustness
+      - accuracy
+    stages:
+      - id: initial
+        statement: As claim patterns change after deployment, the fraud model should keep unnecessary investigations within the claims team’s capacity while continuing to detect the fraud types it was approved to identify.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves model selection, monitoring, and update methods open.
+            misconceptions: []
+          BC:
+            rationale: Team capacity helps define acceptable system behavior. The requirement evaluates the model’s results over changing inputs.
+            misconceptions: []
+          FR:
+            rationale: Flagging claims is the capability. The statement asks how its effectiveness holds up as claim patterns change.
+            misconceptions: []
+          QA:
+            rationale: The scenario concerns model drift and robustness over time. Both unnecessary investigation load and detection effectiveness need agreed measures.
+            misconceptions: []
+        takeaway: Changing claim patterns supplies the drift condition. Elapsed time alone does not establish drift.
+        related_questions:
+          - ar-037
+          - ar-103
+        improved_specification: Evaluate successive representative claim populations with reviewed outcomes. Agree on unnecessary investigations the team can handle and detection targets for the specified fraud types, then measure both as patterns change.
+  - id: ar-109
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: utilities
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - availability
+      - reliability
+    stages:
+      - id: initial
+        statement: The mobile meter-reading app needs to keep accepting readings throughout a field worker’s shift, including in neighborhoods with no signal.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        feedback:
+          TC:
+            rationale: The condition leaves offline storage and synchronization mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The shift and connectivity gaps define the operating conditions.
+            misconceptions: []
+          FR:
+            rationale: The requirement can define the app’s ability to accept readings while offline.
+            misconceptions: []
+          QA:
+            rationale: Continued reading entry under loss of signal is an availability outcome for the worker.
+            misconceptions: []
+        takeaway: Separate useful service availability from the network connection that may normally support it.
+        related_questions:
+          - ar-110
+        assumption_explanations:
+          QA: The concern is continuity of reading entry throughout the shift, including periods without connectivity.
+          FR: The statement specifies an offline reading-entry capability.
+  - id: ar-110
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: utilities
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - data-consistency
+      - functional-correctness
+      - reliability
+    stages:
+      - id: initial
+        statement: After reconnection, each saved reading should appear once in the central record, even if an interrupted upload is retried.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        feedback:
+          TC:
+            rationale: The statement leaves retry, storage, and duplicate-handling mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: Reconnection and interruption define an operating condition.
+            misconceptions: []
+          FR:
+            rationale: The requirement can define a rule that repeated submissions of one saved reading create one central entry.
+            misconceptions: []
+          QA:
+            rationale: The requirement concerns a correct, consistent central record under interrupted and repeated transmission. It does not require sending a message only once.
+            misconceptions: []
+        takeaway: Distinguish the number of transmissions from the number of resulting records.
+        related_questions:
+          - ar-092
+          - ar-111
+        assumption_explanations:
+          QA: The concern is correctness of the central state despite interrupted and repeated uploads.
+          FR: The statement specifies the rule the system must enforce when the same saved reading is submitted again.
+  - id: ar-111
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: recognition
+    domain: utilities
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Before a saved reading is uploaded, the app should let the field worker correct the meter identifier.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the local storage and editing design open.
+            misconceptions: []
+          BC:
+            rationale: The before-upload condition applies to the worker’s action in the app.
+            misconceptions: []
+          FR:
+            rationale: Editing an identifier on a saved reading is a capability the app must provide.
+            misconceptions: []
+          QA:
+            rationale: The statement gives no ease-of-editing or correction-success target.
+            misconceptions: []
+        takeaway: A condition on when a user may edit data is part of the function’s semantics.
+        related_questions:
+          - ar-110
+  - id: ar-112
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: utilities
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - replaceability
+      - modifiability
+      - interoperability
+      - backward-compatibility
+    stages:
+      - id: initial
+        statement: When the utility replaces its central meter-data service, the field app should continue submitting readings through the replacement without requiring workers to reinstall it.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement leaves the replacement implementation and transition mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The service replacement is the change under which the required behavior must hold.
+            misconceptions: []
+          FR:
+            rationale: Submitting readings is the capability. The target is preserving it with limited impact on the field app.
+            misconceptions: []
+          QA:
+            rationale: Maintainability and replaceability describe the impact of replacing the service. Continued exchange with the field app is interoperability and backward compatibility for that existing client.
+            misconceptions: []
+        takeaway: A replacement can be assessed by preserved behavior and the scope of client changes it requires.
+        related_questions:
+          - ar-076
+          - ar-113
+        improved_specification: Agree which supported app versions and submission behaviors must continue to work and whether a configuration update is acceptable. Exercise those clients through the service replacement.
+  - id: ar-113
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: discrimination
+    domain: utilities
+    concepts:
+      - technology-vs-quality
+      - business-vs-technical-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The field app must authenticate through the utility’s existing device-certificate service.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The specific authentication integration is required.
+            misconceptions: []
+          BC:
+            rationale: The utility sets the mandate, and it directly fixes a technical service.
+            misconceptions: []
+          FR:
+            rationale: Authenticating is a capability. The clause fixes the service used to perform it.
+            misconceptions: []
+          QA:
+            rationale: The mandate leaves desired protection and ease-of-authentication outcomes open.
+            misconceptions: []
+        takeaway: A required authentication service is a technical constraint.
+        related_questions:
+          - ar-017
+  - id: ar-114
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: discrimination
+    domain: utilities
+    concepts:
+      - business-vs-technical-constraints
+      - delivery-vs-response-time
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The utility can schedule field-worker training for the new app only during its annual safety refresher week.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The restriction leaves training tools and application technology open.
+            misconceptions: []
+          BC:
+            rationale: The available training window constrains the organization’s preparation and rollout schedule.
+            misconceptions: []
+          FR:
+            rationale: The statement applies to scheduling people and gives no required application behavior.
+            misconceptions: []
+          QA:
+            rationale: The safety-refresher week names a training window. It specifies no safe-operation outcome for the app.
+            misconceptions: []
+        takeaway: A limit on when staff can be trained is a business constraint.
+        related_questions:
+          - ar-089
+  - id: ar-115
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: manufacturing
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - fault-tolerance
+      - reliability
+      - safety
+    stages:
+      - id: initial
+        statement: During an emergency shutdown, the plant’s warning display should tell operators which equipment is still moving, even if the main control screen has failed.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        feedback:
+          TC:
+            rationale: The requirement leaves display hardware and failure-handling mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The shutdown and failed screen describe operational conditions.
+            misconceptions: []
+          FR:
+            rationale: The statement can specify the rule for which equipment information the warning display must present.
+            misconceptions: []
+          QA:
+            rationale: The warning must remain useful during another screen’s failure, which is fault tolerance. The information also supports safe action during shutdown.
+            misconceptions: []
+        takeaway: A safety outcome may depend on a warning remaining useful under another component’s failure.
+        related_questions:
+          - ar-027
+          - ar-116
+        assumption_explanations:
+          QA: The focus is continued useful warning information when the main control screen fails.
+          FR: The statement specifies a warning-display function showing equipment that remains in motion.
+        architectural_significance: The warning path may need to preserve the information operators require when the main control screen is unavailable.
+  - id: ar-116
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: manufacturing
+    concepts:
+      - function-vs-quality
+      - classification-vs-specification-quality
+    qa_subtypes:
+      - usability
+      - accessibility
+      - safety
+    stages:
+      - id: initial
+        statement: Across control-room screens, portable panels, and audible alerts, operators need to distinguish shutdown warnings from maintenance notices, including when they cannot see the display.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The outcome leaves alert formats and delivery technology open.
+            misconceptions: []
+          BC:
+            rationale: The condition describes how operators must understand alerts during use.
+            misconceptions: []
+          FR:
+            rationale: Presenting notices is the capability. The requirement asks whether their meaning remains distinguishable across channels.
+            misconceptions: []
+          QA:
+            rationale: The outcome concerns usability and accessibility of safety-relevant alerts across delivery channels.
+            misconceptions: []
+        takeaway: A quality concern may drive architecture when it applies to coordinated behavior across several parts of the system.
+        related_questions:
+          - ar-115
+        improved_specification: Agree which operating situations and alert channels are supported. Check whether operators identify shutdown warnings and maintenance notices correctly across those channels, including situations where displays cannot be seen.
+        architectural_significance: Consistent alert meaning across screens, portable panels, and audio can influence system-wide alert semantics and delivery interfaces. Local presentation choices then express that meaning for each channel.
+  - id: ar-117
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: manufacturing
+    concepts:
+      - function-vs-quality
+      - classification-vs-specification-quality
+    qa_subtypes:
+      - scalability
+      - performance
+    stages:
+      - id: initial
+        statement: As the plant adds production lines, the monitoring service should handle the additional sensor traffic without delaying shutdown warnings to operators.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves scaling and processing design open.
+            misconceptions: []
+          BC:
+            rationale: Adding lines changes the operational workload being evaluated.
+            misconceptions: []
+          FR:
+            rationale: Handling sensor traffic is a capability. The requirement asks how warning timeliness behaves as that traffic increases.
+            misconceptions: []
+          QA:
+            rationale: Performance is the measured concern, and scalability concerns retaining it as the workload grows.
+            misconceptions: []
+        takeaway: Specify workload growth and the service level that must hold under it.
+        related_questions:
+          - ar-101
+          - ar-118
+        improved_specification: Agree the number of additional lines, their sensor traffic and bursts, and the maximum acceptable warning delay. Measure warning delivery under the combined workload.
+  - id: ar-118
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: manufacturing
+    concepts:
+      - function-vs-quality
+      - classification-vs-specification-quality
+    qa_subtypes:
+      - coexistence
+      - performance
+    stages:
+      - id: initial
+        statement: When overnight analytics runs on the plant’s shared computing platform, alarm forwarding should retain the response times it achieves without that job running.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The shared platform defines the environment and leaves resource management mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: Overnight execution describes the condition in which the service must meet its outcome.
+            misconceptions: []
+          FR:
+            rationale: Alarm forwarding is the capability. The concern is its response time while sharing resources.
+            misconceptions: []
+          QA:
+            rationale: Performance is measured under competing workload. Co-existence concerns the jobs running together without harmful interference.
+            misconceptions: []
+        takeaway: Co-existence becomes relevant when workloads share an environment and one must preserve its service level.
+        related_questions:
+          - ar-117
+        improved_specification: Measure alarm response times with and without a representative analytics workload and agree an acceptable response-time bound or change from the baseline.
+  - id: ar-119
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: manufacturing
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - analysability
+      - observability
+    stages:
+      - id: initial
+        statement: Engineers should be able to investigate a failed overnight analytics run using a copy of its inputs, without pausing the next scheduled run or changing live plant data.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves investigation and snapshot mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The scheduled work is an operating condition the investigation must respect.
+            misconceptions: []
+          FR:
+            rationale: Accessing diagnostic inputs can be a supporting capability. The concern is diagnosing failure while protecting normal operations.
+            misconceptions: []
+          QA:
+            rationale: Analysability concerns investigating the failure. Observability is relevant to the evidence available, and isolation of the investigation protects scheduled work and live data.
+            misconceptions: []
+        takeaway: State what an investigation must achieve and what operating work it must preserve.
+        related_questions:
+          - ar-098
+          - ar-120
+        improved_specification: Agree representative failures and the evidence available for diagnosis. During an investigation, check whether engineers identify the cause while the next scheduled run proceeds and live data retains its authorized state.
+  - id: ar-120
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: manufacturing
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - usability
+      - analysability
+    stages:
+      - id: initial
+        statement: When an overnight analytics run fails, the platform should let an engineer open its input snapshot, processing settings, and failure log together.
+        accepted:
+          - FR
+        defensible:
+          - QA
+        feedback:
+          TC:
+            rationale: The requirement leaves storage and evidence-display mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The failed run triggers a function used by engineers.
+            misconceptions: []
+          FR:
+            rationale: Opening the three evidence sources together is a capability the platform must provide.
+            misconceptions: []
+          QA:
+            rationale: If together describes how readily an engineer can relate the evidence, the requirement also supports a usability reading.
+            misconceptions: []
+        takeaway: A diagnostic feature supplies evidence. Its usability concerns how readily people can use that evidence.
+        related_questions:
+          - ar-119
+        assumption_explanations:
+          FR: The statement specifies access to the input snapshot, settings, and failure log in a combined view.
+          QA: The emphasis is the ease of correlating the three kinds of evidence during investigation.

@@ -3,7 +3,7 @@ import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
 test.use({ baseURL: "http://127.0.0.1:4175" });
 
-const approvedQuestionCount = 100;
+const approvedQuestionCount = 120;
 
 async function answerQualityQuestion(page: Page) {
   const quality = page.getByRole("button", { name: "Quality attribute" });
@@ -28,17 +28,17 @@ test("learners can change modes after exhausting a focused session", async ({
   await mode.selectOption({ label: "Focused practice" });
   await page
     .getByLabel("Focused practice")
-    .selectOption({ label: "Availability" });
+    .selectOption({ label: "Recoverability" });
   await page
-    .getByRole("button", { name: "Start 5 questions", exact: true })
+    .getByRole("button", { name: "Start 3 questions", exact: true })
     .click();
-  for (const action of ["Next", "Next", "Next", "Next", "Finish"]) {
+  for (const action of ["Next", "Next", "Finish"]) {
     await answerQualityQuestion(page);
     await page.getByRole("button", { name: action, exact: true }).click();
   }
 
   const summary = page.getByRole("region", { name: "Practice complete" });
-  await expect(summary).toContainText("You classified 5 practice questions.");
+  await expect(summary).toContainText("You classified 3 practice questions.");
   await summary
     .getByRole("button", { name: "Choose another session" })
     .click({ timeout: 2000 });
@@ -168,7 +168,7 @@ test("Focused practice can select a quality attribute subtype", async ({
     .selectOption({ label: "Focused practice" });
   await page
     .getByLabel("Focused practice")
-    .selectOption({ label: "Performance" }, { timeout: 2000 });
+    .selectOption({ label: "Response time" }, { timeout: 2000 });
   await page.getByRole("button", { name: "Start 4 questions" }).click();
   const question = page.getByRole("region", { name: "Question" });
   const quality = page.getByRole("button", { name: "Quality attribute" });
@@ -178,14 +178,14 @@ test("Focused practice can select a quality attribute subtype", async ({
   await quality.click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(question).toContainText(
-    "compute consumption must remain below 50 vCPU-hours per day",
+    "hazardous motion must cease within 100 milliseconds",
   );
   await quality.click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(question).toContainText("the app should feel quick");
   await quality.click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(question).toContainText("the captions should keep up");
+  await expect(question).toContainText("we need the captions to keep up");
   await quality.click();
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(
@@ -227,7 +227,7 @@ test("Focused practice limits a session to the selected classification", async (
   await page
     .getByLabel("Focused practice")
     .selectOption({ label: "Quality attribute" }, { timeout: 2000 });
-  const qualityQuestionCount = 47;
+  const qualityQuestionCount = 59;
   await startContinuousPractice(page);
   const feedback = page.getByRole("region", { name: "Feedback" });
   for (let number = 1; number <= qualityQuestionCount; number++) {
@@ -492,3 +492,53 @@ test("each practice run keeps one shuffled order with no repeated questions", as
   expect(differentStart).not.toEqual(first);
   expect([...differentStart].sort()).toEqual([...first].sort());
 });
+
+for (const [subtype, statement, count] of [
+  ["Freshness", "the listing to stay current during shift changes", 1],
+  ["Data consistency", "the panels on both floors should agree", 2],
+  ["Reproducibility", "regenerate it from the archived readings", 1],
+  ["Backward compatibility", "regenerate maps published before the change", 2],
+  ["Battery endurance", "leave enough charge in the battery", 1],
+  ["Throughput", "doubling the number of files", 1],
+  ["Integrity", "payment amount must reach the bank exactly as authorized", 1],
+  ["Rollback", "restore the previous model", 1],
+  ["Coexistence", "alarm forwarding should retain the response times", 1],
+] as const) {
+  test(`Focused practice exposes ${subtype} from the reviewed quality mappings`, async ({
+    page,
+  }) => {
+    await keepBankOrder(page);
+    await page.goto("/#/activities/drivers-ed");
+    await page
+      .getByLabel("Practice mode")
+      .selectOption({ label: "Focused practice" });
+    await page.getByLabel("Focused practice").selectOption({ label: subtype });
+    await page
+      .getByRole("button", {
+        name: `Start ${count} ${count === 1 ? "question" : "questions"}`,
+        exact: true,
+      })
+      .click();
+    await expect(page.getByRole("region", { name: "Question" })).toContainText(
+      statement,
+    );
+    const feedback = page.getByRole("region", { name: "Feedback" });
+    for (let index = 1; index <= count; index++) {
+      await page.getByRole("button", { name: "Quality attribute" }).click();
+      await expect(
+        feedback.getByText("Correct", { exact: true }),
+      ).toBeVisible();
+      await feedback
+        .getByRole("button", {
+          name: index === count ? "Finish" : "Next",
+          exact: true,
+        })
+        .click();
+    }
+    await expect(
+      page.getByRole("region", { name: "Practice complete" }),
+    ).toContainText(
+      `You classified ${count} practice ${count === 1 ? "question" : "questions"}.`,
+    );
+  });
+}

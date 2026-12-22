@@ -1,17 +1,61 @@
-version: 1
+version: 3
 categories:
   TC: Technical constraint that restricts the technical solution space.
   BC: Business constraint that restricts the solution or development through business conditions.
   FR: Functional requirement that states a capability, behavior, or domain rule the system must provide.
   QA: Quality attribute that specifies a quality of the system or how it is developed, operated, or evolved.
 qa_subtypes:
-  performance: Timing, throughput, or resource efficiency.
-  availability: Readiness to provide service when required.
+  performance: Timing, throughput, or resource use for a specified operation or workload.
+  availability: Readiness to provide the required service when needed.
+  reliability: Continued required behavior over time and under specified operating or failure conditions.
   security: Protection against unauthorized access, modification, or disruption.
+  confidentiality: Information remains accessible only to its intended authorized audience.
+  authorization: Access to actions or resources follows the currently applicable permissions.
   usability: Effectiveness and ease of use for intended users.
-  modifiability: Effort or risk involved in making a change.
-  interoperability: Ability to exchange and use information with other systems.
+  accessibility: Intended users, including people using assistive technology, can use the system to achieve their goals.
+  modifiability: Effort, scope, or risk involved in making a system change.
+  interoperability: Connected systems can exchange and correctly use each other’s information.
+  integrability: Effort and impact of incorporating a component and verifying the assembled system.
   testability: Ease of controlling and observing behavior to verify it.
+  response-time: Elapsed time from a defined stimulus until the corresponding system response.
+  resource-efficiency: Resources consumed in delivering a specified amount of useful work.
+  energy-efficiency: Energy consumed in delivering a specified amount of useful work.
+  battery-endurance: Duration or useful workload a device sustains with its available battery charge.
+  recoverability: Restoration of required service or work state after an interruption.
+  fault-tolerance: Continued required behavior while a fault is present.
+  resilience: Ability to withstand disruption and restore acceptable service.
+  safety: Avoidance or limitation of harm under specified operating conditions.
+  portability: Preservation of required behavior when software moves between execution environments.
+  output-quality: Fitness of generated or computed outputs against an agreed outcome criterion.
+  functional-correctness: Results agree with the specified domain rules or reference results.
+  accuracy: Results agree with an independent reference or observed condition.
+  grounding: Claims are supported by the source material specified for the task.
+  confidence-calibration: Stated confidence corresponds to observed correctness on the relevant evaluation population.
+  robustness: Required output quality or behavior stays acceptable as inputs or operating conditions degrade.
+  fairness: A defined criterion for equitable outcomes or errors holds for the affected populations.
+  error-rate-parity: Differences in a specified error rate between defined groups stay within an agreed bound.
+  interpretability: The intended audience can understand the meaning or basis of a result in its working context.
+  human-oversight: People can identify consequential system errors and exercise the intended review responsibility.
+  auditability: Records enable a reviewer to reconstruct actions, decisions, and the information used.
+  decision-traceability: A reviewer can establish who or what made a decision and the basis available at that time.
+  provenance: A reviewer can trace the inputs, versions, settings, or transformations behind an artifact.
+  privacy: Personal information is handled within agreed purposes, audiences, and use boundaries.
+  purpose-limitation: Information provided for a stated purpose stays within the agreed uses.
+  deployability: Effort, duration, or service impact of releasing a system or content update.
+  data-quality: Information has the accuracy, currentness, or agreement needed for its intended use.
+  freshness: Information reflects relevant source changes within a delay suitable for its intended use.
+  data-consistency: Representations of the same facts agree under the specified consistency and propagation conditions.
+  reproducibility: A computation can yield equivalent results again under specified inputs, methods, code, and conditions.
+  backward-compatibility: Required behavior for earlier data, interfaces, clients, or workflows is preserved through a system change.
+  observability: System outputs let operators distinguish and diagnose the operating conditions relevant to their task.
+  throughput: Amount of useful work completed within a specified time under a stated workload.
+  integrity: Authorized information or state is protected against unauthorized changes.
+  rollback: An earlier system, model, or content release can be restored with acceptable effort and service impact.
+  model-drift: Model effectiveness stays acceptable as the relevant real-world input and outcome patterns change over time.
+  replaceability: A component can be replaced while preserving required behavior and limiting impact on its consumers.
+  scalability: Required service levels hold as workload or system size grows.
+  coexistence: Workloads or components share an environment without detrimental interference.
+  analysability: Available evidence enables people to investigate behavior and determine the cause or impact of a problem.
 misconceptions:
   implementation-as-function: Treating a prescribed implementation as a capability the system provides.
   technology-as-quality: Treating a technical mechanism as a quality target because of its motivation.
