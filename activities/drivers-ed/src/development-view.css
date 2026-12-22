@@ -418,3 +418,10 @@
 .drivers-ed-local-settings button {
   margin-block: 0.5rem;
 }
+
+@media (max-width: 42rem) and (max-height: 44rem) {
+  .drivers-ed-session {
+    gap: 0.375rem;
+    padding: 0.625rem;
+  }
+}
