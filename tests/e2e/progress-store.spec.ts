@@ -385,3 +385,42 @@ test("an initial read failure preserves memory progress without overwriting unre
   expect(result.enabledAfterReset).toBe(true);
   expect(result.savedAfterReset?.sessionId).toBe("new-memory-session");
 });
+
+test("another guided session uses an available distinction after a guide revision", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(
+    async ({ moduleUrl, snapshot }) => {
+      const store: typeof import("../../activities/drivers-ed/src/persistence/progress-store.ts") =
+        await import(moduleUrl);
+      await store.saveSession({
+        ...snapshot,
+        mode: "guided",
+        guide: [
+          ...Array.from({ length: 99 }, (_, index) => ({
+            id: `synthetic-old-${index}`,
+            definition: "Synthetic retired distinction.",
+          })),
+          {
+            id: "technology-vs-quality",
+            definition: "Synthetic original distinction.",
+          },
+        ],
+        guidedIndex: 99,
+        practice: { phase: "complete", index: 1, stageIndex: 0 },
+      });
+    },
+    { moduleUrl, snapshot },
+  );
+  await page.goto("/#/activities/drivers-ed");
+  await page.getByRole("button", { name: "Choose another session" }).click();
+  const distinction = page.getByLabel("Distinction", { exact: true });
+  await expect(distinction).toBeVisible({ timeout: 2000 });
+  await expect(distinction.locator("option:checked")).toHaveCount(1);
+  await page.getByRole("button", { name: /^Start / }).click();
+  await expect(page.getByRole("region", { name: "Question" })).toBeVisible();
+  await expect(
+    page.getByText("Progress saved on this device.", { exact: true }),
+  ).toBeVisible();
+});

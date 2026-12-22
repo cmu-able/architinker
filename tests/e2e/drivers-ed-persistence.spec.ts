@@ -243,3 +243,61 @@ test("a blocked reset explains how to finish and cannot be canceled", async ({
     page.getByRole("region", { name: "Choose a session" }),
   ).toBeFocused();
 });
+
+test("reload during a drag restores the unanswered question", async ({
+  page,
+}) => {
+  await keepBankOrder(page);
+  await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
+  await expect(
+    page.getByText("Progress saved on this device.", { exact: true }),
+  ).toHaveCount(1);
+  const question = page.getByRole("region", { name: "Question" });
+  const box = await question.boundingBox();
+  if (!box) throw new Error("The question must have a visible card.");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 72, box.y + box.height / 2);
+  await expect(question.getByRole("status")).toHaveText(
+    "Release to select Quality attribute.",
+  );
+  await page.reload();
+  await page.mouse.up();
+  await expect(question).toContainText(
+    "The reservation system must store bookings in PostgreSQL.",
+  );
+  await expect(page.getByRole("region", { name: "Feedback" })).toBeHidden();
+  await expect(question.getByRole("status")).toContainText("Swipe the card");
+});
+
+test("focused choices and session length survive reload", async ({ page }) => {
+  await page.goto("http://127.0.0.1:4174/#/activities/drivers-ed");
+  await page.getByLabel("Practice mode").selectOption("focused");
+  await page.getByRole("radio", { name: "Continuous" }).check();
+  await page
+    .getByLabel("Focused practice", { exact: true })
+    .selectOption("classification:QA");
+  await expect(
+    page.getByText("Progress saved on this device.", { exact: true }),
+  ).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByLabel("Practice mode")).toHaveValue("focused");
+  await expect(
+    page.getByLabel("Focused practice", { exact: true }),
+  ).toHaveValue("classification:QA");
+  await page.getByLabel("Focused practice", { exact: true }).selectOption("");
+  await expect(page.getByRole("radio", { name: "Continuous" })).toBeChecked();
+  await page
+    .getByLabel("Focused practice", { exact: true })
+    .selectOption("classification:QA");
+  await startContinuousPractice(page);
+  await page.getByRole("button", { name: "Quality attribute" }).click();
+  await expect(
+    page.getByText("Progress saved on this device.", { exact: true }),
+  ).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Feedback" })).toContainText(
+    "Correct",
+  );
+});
