@@ -281,6 +281,10 @@ test("arrow keys commit the classification in the matching direction", async ({
   ] as const) {
     await page.goto("/");
     await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
+    // IndexedDB resume loads after route focus; tab only once the controls exist.
+    await expect(
+      page.getByRole("region", { name: "Choose a session" }),
+    ).toBeVisible();
     await expect(page.getByRole("main")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByLabel("Practice mode")).toBeFocused();
