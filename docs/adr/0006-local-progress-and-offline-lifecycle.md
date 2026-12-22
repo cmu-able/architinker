@@ -28,3 +28,18 @@ without blocking practice. Storage failures must never be reported as successful
 restores a dragged but uncommitted card as an unanswered question.
 
 Offline caching and update lifecycle are implemented in the upper M3 stack layer.
+
+The storage-recovery layer migrates database v1 to v2 by adding explicit attempt
+record format versions; it preserves all original evidence and timestamps. A
+malformed legacy record aborts the upgrade. Invalid snapshots are rejected before
+writes, including out-of-range positions and inconsistent bank content. A failed
+initial read disables writes until an explicit reset, preserving existing records.
+
+Failed answer writes remain in memory for retry alongside subsequent session
+writes. They are not durable until IndexedDB reports transaction completion.
+Reset waits for queued writes, then deletes this activity's database following an
+explicit learner confirmation. It also clears pending in-memory answers. No
+export/import, analytics queue, or cross-device synchronization is introduced.
+
+The shell queries a public boolean resume-status function; it does not read the
+database or interpret activity records.

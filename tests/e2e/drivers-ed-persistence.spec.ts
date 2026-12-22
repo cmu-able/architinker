@@ -91,3 +91,104 @@ test("reload preserves contextual stages, stop, extension, and summary", async (
     page.getByRole("region", { name: "Choose a session" }),
   ).toBeVisible();
 });
+
+test("learners can reset device-local progress from the summary", async ({
+  page,
+}) => {
+  await keepBankOrder(page);
+  await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
+  await page.getByRole("button", { name: "Technical constraint" }).click();
+  await page.getByRole("button", { name: "Stop session" }).click();
+  await page.getByText("Local progress", { exact: true }).click();
+  await page
+    .getByRole("button", { name: "Reset local progress", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Delete local progress", exact: true })
+    .click();
+  await expect(
+    page.getByRole("region", { name: "Choose a session" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("region", { name: "Choose a session" }),
+  ).toBeVisible();
+});
+
+test("a storage failure is visible and practice continues until retry succeeds", async ({
+  page,
+}) => {
+  await keepBankOrder(page);
+  await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
+  await expect(
+    page.getByText("Progress saved on this device.", { exact: true }),
+  ).toHaveCount(1);
+  await page.evaluate(() => {
+    sessionStorage.setItem("synthetic-storage-failure", "true");
+    const original = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (...args) {
+      if (
+        args[1] === "readwrite" &&
+        sessionStorage.getItem("synthetic-storage-failure")
+      ) {
+        throw new DOMException(
+          "Synthetic storage quota failure",
+          "QuotaExceededError",
+        );
+      }
+      return original.apply(this, args);
+    };
+  });
+  await page.getByRole("button", { name: "Technical constraint" }).click();
+  await expect(page.getByText(/Progress could not be saved/)).toBeVisible();
+  await expect(
+    page.getByText("Progress saved on this device.", { exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Question" })).toContainText(
+    "cancel a booking",
+  );
+  await expect(page.getByRole("button", { name: "Retry save" })).toBeVisible();
+  await page.evaluate(() =>
+    sessionStorage.removeItem("synthetic-storage-failure"),
+  );
+  await page.getByRole("button", { name: "Retry save" }).click();
+  await expect(
+    page.getByText("Progress saved on this device.", { exact: true }),
+  ).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Question" })).toContainText(
+    "cancel a booking",
+  );
+});
+
+test("unavailable browser storage leaves classification playable with a warning", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    indexedDB.open = () => {
+      throw new DOMException("Synthetic blocked storage", "SecurityError");
+    };
+  });
+  await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
+  await expect(page.getByText(/Progress could not be saved/)).toBeVisible();
+  await page.getByRole("button", { name: "Quality attribute" }).click();
+  await expect(page.getByRole("region", { name: "Feedback" })).toBeVisible();
+});
+
+test("home offers to resume a saved Driver’s Ed session", async ({ page }) => {
+  await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
+  await page.getByRole("button", { name: "Quality attribute" }).click();
+  await expect(
+    page.getByText("Progress saved on this device.", { exact: true }),
+  ).toHaveCount(1);
+  await page.getByRole("link", { name: "Back to activities" }).click();
+  await page
+    .getByRole("link", { name: "Resume Driver’s Ed" })
+    .click({ timeout: 2000 });
+  await expect(page.getByRole("region", { name: "Feedback" })).toBeVisible();
+});

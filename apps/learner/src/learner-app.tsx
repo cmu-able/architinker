@@ -1,7 +1,12 @@
-import { activityId, DriversEdDevelopmentView } from "@architinker/drivers-ed";
+import {
+  activityId,
+  DriversEdDevelopmentView,
+  hasResumableSession,
+} from "@architinker/drivers-ed";
 import {
   useEffect,
   useRef,
+  useState,
   useSyncExternalStore,
   type ComponentProps,
 } from "react";
@@ -49,6 +54,7 @@ function PracticeNavigation({ position }: { position: "top" | "bottom" }) {
 }
 
 export function LearnerApp() {
+  const [canResume, setCanResume] = useState(false);
   const route = useSyncExternalStore(subscribeToRoute, readRoute);
   const isPractice = route === driversEdRoute;
   const main = useRef<HTMLElement>(null);
@@ -61,6 +67,22 @@ export function LearnerApp() {
       main.current?.focus();
       previousRoute.current = route;
     }
+  }, [route]);
+
+  useEffect(() => {
+    if (route !== homeRoute) return;
+    let active = true;
+    hasResumableSession().then(
+      (value) => {
+        if (active) setCanResume(value);
+      },
+      () => {
+        if (active) setCanResume(false);
+      },
+    );
+    return () => {
+      active = false;
+    };
   }, [route]);
 
   return (
@@ -98,7 +120,7 @@ export function LearnerApp() {
                 requirements.
               </p>
               <a className="entry-link" href={driversEdRoute}>
-                Open Driver’s Ed
+                {canResume ? "Resume Driver’s Ed" : "Open Driver’s Ed"}
               </a>
             </section>
           </>
