@@ -386,3 +386,19 @@
     --swipe-inline-limit: 1rem;
   }
 }
+
+.drivers-ed-save-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.drivers-ed-save-status[data-failed="true"] {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}

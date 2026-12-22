@@ -13,6 +13,8 @@ declare const __DRIVERS_ED_GUIDE__: NonNullable<
   ComponentProps<typeof DriversEdDevelopmentView>["guide"]
 >;
 
+declare const __DRIVERS_ED_BANK_VERSION__: string;
+
 const homeRoute = "#/";
 const driversEdRoute = `#/activities/${activityId}`;
 
@@ -84,6 +86,7 @@ export function LearnerApp() {
           <DriversEdDevelopmentView
             questions={__DRIVERS_ED_QUESTIONS__}
             guide={__DRIVERS_ED_GUIDE__}
+            bankVersion={__DRIVERS_ED_BANK_VERSION__}
           />
         ) : route === homeRoute ? (
           <>

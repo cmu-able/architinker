@@ -81,8 +81,11 @@ test("opens the Driver’s Ed preview and returns to the activities", async ({
   else expect(navPosition).toBeLessThan(questionPosition);
   await expect(description).toBeHidden();
 
+  await expect(
+    page.getByText("Progress saved on this device.", { exact: true }),
+  ).toHaveCount(1);
   await page.reload();
-  await expect(session).toBeVisible();
+  await expect(question).toBeVisible();
 
   await navigation.getByRole("link", { name: "Back to activities" }).click();
   await expect(
@@ -90,5 +93,5 @@ test("opens the Driver’s Ed preview and returns to the activities", async ({
   ).toBeVisible();
 
   await page.goBack();
-  await expect(session).toBeVisible();
+  await expect(question).toBeVisible();
 });

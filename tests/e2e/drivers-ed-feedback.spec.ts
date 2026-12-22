@@ -298,6 +298,11 @@ test("arrow keys commit the classification in the matching direction", async ({
 
     await page.keyboard.press(key === "ArrowUp" ? "ArrowDown" : "ArrowUp");
     await expect(explanation).toBeVisible();
+    await feedback.getByRole("button", { name: "Stop session" }).click();
+    await page.getByRole("button", { name: "Choose another session" }).click();
+    await expect(
+      page.getByText("Progress saved on this device.", { exact: true }),
+    ).toHaveCount(1);
   }
 });
 

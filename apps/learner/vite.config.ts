@@ -56,6 +56,7 @@ export default defineConfig(({ mode, isPreview }) => {
   let guide: NonNullable<
     ComponentProps<typeof DriversEdDevelopmentView>["guide"]
   > = [];
+  let bankVersion = "unavailable";
   if (!isPreview) {
     const bankPath = fileURLToPath(
       new URL("../../content/drivers-ed/bank.yaml", import.meta.url),
@@ -66,10 +67,20 @@ export default defineConfig(({ mode, isPreview }) => {
     const bundle = usesPreviewBuild
       ? loadPreviewBank(bankPath, taxonomyPath)
       : buildBank(bankPath, taxonomyPath);
+    bankVersion = bundle.bank_version;
     const reportLink = instructorReportLink(process.env.DRIVERS_ED_REPORT_FORM);
     questions = bundle.questions.map((question) => {
-      const { id, revision, stages, concepts, qa_subtypes } = question;
-      if (!reportLink) return { stages, concepts, qa_subtypes };
+      const { id, revision, evidence_version, stages, concepts, qa_subtypes } =
+        question;
+      if (!reportLink)
+        return {
+          id,
+          revision,
+          evidence_version,
+          stages,
+          concepts,
+          qa_subtypes,
+        };
 
       const withReport = (stage: (typeof stages)[number]) => {
         const reference = `${id} · rev ${revision} · stage ${stage.id} · bank ${bundle.bank_version} · accepted ${stage.accepted.join(", ")}`;
@@ -81,6 +92,9 @@ export default defineConfig(({ mode, isPreview }) => {
 
       const [opening, ...later] = stages;
       return {
+        id,
+        revision,
+        evidence_version,
         stages: [withReport(opening), ...later.map(withReport)],
         concepts,
         qa_subtypes,
@@ -107,6 +121,7 @@ export default defineConfig(({ mode, isPreview }) => {
     define: {
       __DRIVERS_ED_QUESTIONS__: JSON.stringify(questions),
       __DRIVERS_ED_GUIDE__: JSON.stringify(guide),
+      __DRIVERS_ED_BANK_VERSION__: JSON.stringify(bankVersion),
     },
   };
 });
