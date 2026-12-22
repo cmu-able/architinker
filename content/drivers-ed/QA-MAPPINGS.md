@@ -1,6 +1,6 @@
-# Quality mappings for the 120-question corpus
+# Quality mappings for the 140-question corpus
 
-Bank version `corpus-120-reviewed` uses taxonomy version 3. All 120 approved questions were reviewed. The 67 questions with an accepted or defensible QA reading have tags, and the other 53 have an empty quality-tag list. A technology mandate motivated by security or a feature supporting auditability remains classified and tagged according to what its requirement expresses.
+Bank version `corpus-140-reviewed` uses taxonomy version 4. All 140 approved questions were reviewed. The 77 questions with an accepted or defensible QA reading have tags, and the other 63 have an empty quality-tag list. A technology mandate motivated by security or a feature supporting auditability remains classified and tagged according to what its requirement expresses.
 
 ## Mapping rules
 
@@ -138,64 +138,89 @@ Questions `ar-039`, `ar-050`, and `ar-051` have a QA reading only in a later sta
 | `ar-118` | initial (accepted)                             | `coexistence`, `performance`                                                    |
 | `ar-119` | initial (accepted)                             | `analysability`, `observability`                                                |
 | `ar-120` | initial (defensible)                           | `usability`, `analysability`                                                    |
+| `ar-121` | initial (accepted)                             | `data-minimization`, `privacy`                                                  |
+| `ar-122` | —                                              | —                                                                               |
+| `ar-123` | initial (accepted)                             | `deletion-effectiveness`, `privacy`                                             |
+| `ar-124` | initial (accepted)                             | `explanation-faithfulness`, `explainability`                                    |
+| `ar-125` | —                                              | —                                                                               |
+| `ar-126` | —                                              | —                                                                               |
+| `ar-127` | initial (accepted)                             | `human-oversight`                                                               |
+| `ar-128` | —                                              | —                                                                               |
+| `ar-129` | —                                              | —                                                                               |
+| `ar-130` | initial (accepted)                             | `reproducibility`, `portability`                                                |
+| `ar-131` | initial (accepted)                             | `resource-efficiency`, `performance`                                            |
+| `ar-132` | initial (accepted)                             | `integrity`, `security`                                                         |
+| `ar-133` | —                                              | —                                                                               |
+| `ar-134` | —                                              | —                                                                               |
+| `ar-135` | —                                              | —                                                                               |
+| `ar-136` | initial (accepted)                             | `modifiability`, `interoperability`, `replaceability`                           |
+| `ar-137` | initial (accepted)                             | `authenticity`, `security`                                                      |
+| `ar-138` | —                                              | —                                                                               |
+| `ar-139` | —                                              | —                                                                               |
+| `ar-140` | initial (accepted)                             | `functional-correctness`, `data-quality`                                        |
 
 ## Vocabulary and focused-practice coverage
 
 The counts below are questions selectable by each tag under the current opening-stage rule. A zero count can mean the tag appears only in later or defensible QA readings. Questions can occur in multiple pools.
 
-| Tag                      | Definition                                                                                                   | Selectable questions |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------ | -------------------: |
-| `performance`            | Timing, throughput, or resource use for a specified operation or workload.                                   |                    9 |
-| `availability`           | Readiness to provide the required service when needed.                                                       |                    4 |
-| `reliability`            | Continued required behavior over time and under specified operating or failure conditions.                   |                    8 |
-| `security`               | Protection against unauthorized access, modification, or disruption.                                         |                    7 |
-| `confidentiality`        | Information remains accessible only to its intended authorized audience.                                     |                    5 |
-| `authorization`          | Access to actions or resources follows the currently applicable permissions.                                 |                    1 |
-| `usability`              | Effectiveness and ease of use for intended users.                                                            |                    4 |
-| `accessibility`          | Intended users, including people using assistive technology, can use the system to achieve their goals.      |                    2 |
-| `modifiability`          | Effort, scope, or risk involved in making a system change.                                                   |                    4 |
-| `interoperability`       | Connected systems can exchange and correctly use each other’s information.                                   |                    2 |
-| `integrability`          | Effort and impact of incorporating a component and verifying the assembled system.                           |                    2 |
-| `testability`            | Ease of controlling and observing behavior to verify it.                                                     |                    1 |
-| `response-time`          | Elapsed time from a defined stimulus until the corresponding system response.                                |                    4 |
-| `resource-efficiency`    | Resources consumed in delivering a specified amount of useful work.                                          |                    2 |
-| `energy-efficiency`      | Energy consumed in delivering a specified amount of useful work.                                             |                    1 |
-| `battery-endurance`      | Duration or useful workload a device sustains with its available battery charge.                             |                    1 |
-| `recoverability`         | Restoration of required service or work state after an interruption.                                         |                    3 |
-| `fault-tolerance`        | Continued required behavior while a fault is present.                                                        |                    2 |
-| `resilience`             | Ability to withstand disruption and restore acceptable service.                                              |                    1 |
-| `safety`                 | Avoidance or limitation of harm under specified operating conditions.                                        |                    3 |
-| `portability`            | Preservation of required behavior when software moves between execution environments.                        |                    1 |
-| `output-quality`         | Fitness of generated or computed outputs against an agreed outcome criterion.                                |                    7 |
-| `functional-correctness` | Results agree with the specified domain rules or reference results.                                          |                    3 |
-| `accuracy`               | Results agree with an independent reference or observed condition.                                           |                    5 |
-| `grounding`              | Claims are supported by the source material specified for the task.                                          |                    4 |
-| `confidence-calibration` | Stated confidence corresponds to observed correctness on the relevant evaluation population.                 |                    1 |
-| `robustness`             | Required output quality or behavior stays acceptable as inputs or operating conditions degrade.              |                    3 |
-| `fairness`               | A defined criterion for equitable outcomes or errors holds for the affected populations.                     |                    1 |
-| `error-rate-parity`      | Differences in a specified error rate between defined groups stay within an agreed bound.                    |                    1 |
-| `interpretability`       | The intended audience can understand the meaning or basis of a result in its working context.                |                    0 |
-| `human-oversight`        | People can identify consequential system errors and exercise the intended review responsibility.             |                    1 |
-| `auditability`           | Records enable a reviewer to reconstruct actions, decisions, and the information used.                       |                    3 |
-| `decision-traceability`  | A reviewer can establish who or what made a decision and the basis available at that time.                   |                    2 |
-| `provenance`             | A reviewer can trace the inputs, versions, settings, or transformations behind an artifact.                  |                    1 |
-| `privacy`                | Personal information is handled within agreed purposes, audiences, and use boundaries.                       |                    3 |
-| `purpose-limitation`     | Information provided for a stated purpose stays within the agreed uses.                                      |                    2 |
-| `deployability`          | Effort, duration, or service impact of releasing a system or content update.                                 |                    4 |
-| `data-quality`           | Information has the accuracy, currentness, or agreement needed for its intended use.                         |                    3 |
-| `freshness`              | Information reflects relevant source changes within a delay suitable for its intended use.                   |                    1 |
-| `data-consistency`       | Representations of the same facts agree under the specified consistency and propagation conditions.          |                    2 |
-| `reproducibility`        | A computation can yield equivalent results again under specified inputs, methods, code, and conditions.      |                    1 |
-| `backward-compatibility` | Required behavior for earlier data, interfaces, clients, or workflows is preserved through a system change.  |                    2 |
-| `observability`          | System outputs let operators distinguish and diagnose the operating conditions relevant to their task.       |                    2 |
-| `throughput`             | Amount of useful work completed within a specified time under a stated workload.                             |                    1 |
-| `integrity`              | Authorized information or state is protected against unauthorized changes.                                   |                    1 |
-| `rollback`               | An earlier system, model, or content release can be restored with acceptable effort and service impact.      |                    1 |
-| `model-drift`            | Model effectiveness stays acceptable as the relevant real-world input and outcome patterns change over time. |                    1 |
-| `replaceability`         | A component can be replaced while preserving required behavior and limiting impact on its consumers.         |                    1 |
-| `scalability`            | Required service levels hold as workload or system size grows.                                               |                    1 |
-| `coexistence`            | Workloads or components share an environment without detrimental interference.                               |                    1 |
-| `analysability`          | Available evidence enables people to investigate behavior and determine the cause or impact of a problem.    |                    1 |
+| Tag                        | Definition                                                                                                          | Selectable questions |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------: |
+| `performance`              | Timing, throughput, or resource use for a specified operation or workload.                                          |                   10 |
+| `availability`             | Readiness to provide the required service when needed.                                                              |                    4 |
+| `reliability`              | Continued required behavior over time and under specified operating or failure conditions.                          |                    8 |
+| `security`                 | Protection against unauthorized access, modification, or disruption.                                                |                    9 |
+| `confidentiality`          | Information remains accessible only to its intended authorized audience.                                            |                    5 |
+| `authorization`            | Access to actions or resources follows the currently applicable permissions.                                        |                    1 |
+| `usability`                | Effectiveness and ease of use for intended users.                                                                   |                    4 |
+| `accessibility`            | Intended users, including people using assistive technology, can use the system to achieve their goals.             |                    2 |
+| `modifiability`            | Effort, scope, or risk involved in making a system change.                                                          |                    5 |
+| `interoperability`         | Connected systems can exchange and correctly use each other’s information.                                          |                    3 |
+| `integrability`            | Effort and impact of incorporating a component and verifying the assembled system.                                  |                    2 |
+| `testability`              | Ease of controlling and observing behavior to verify it.                                                            |                    1 |
+| `response-time`            | Elapsed time from a defined stimulus until the corresponding system response.                                       |                    4 |
+| `resource-efficiency`      | Resources consumed in delivering a specified amount of useful work.                                                 |                    3 |
+| `energy-efficiency`        | Energy consumed in delivering a specified amount of useful work.                                                    |                    1 |
+| `battery-endurance`        | Duration or useful workload a device sustains with its available battery charge.                                    |                    1 |
+| `recoverability`           | Restoration of required service or work state after an interruption.                                                |                    3 |
+| `fault-tolerance`          | Continued required behavior while a fault is present.                                                               |                    2 |
+| `resilience`               | Ability to withstand disruption and restore acceptable service.                                                     |                    1 |
+| `safety`                   | Avoidance or limitation of harm under specified operating conditions.                                               |                    3 |
+| `portability`              | Preservation of required behavior when software moves between execution environments.                               |                    2 |
+| `output-quality`           | Fitness of generated or computed outputs against an agreed outcome criterion.                                       |                    7 |
+| `functional-correctness`   | Results agree with the specified domain rules or reference results.                                                 |                    4 |
+| `accuracy`                 | Results agree with an independent reference or observed condition.                                                  |                    5 |
+| `grounding`                | Claims are supported by the source material specified for the task.                                                 |                    4 |
+| `confidence-calibration`   | Stated confidence corresponds to observed correctness on the relevant evaluation population.                        |                    1 |
+| `robustness`               | Required output quality or behavior stays acceptable as inputs or operating conditions degrade.                     |                    3 |
+| `fairness`                 | A defined criterion for equitable outcomes or errors holds for the affected populations.                            |                    1 |
+| `error-rate-parity`        | Differences in a specified error rate between defined groups stay within an agreed bound.                           |                    1 |
+| `interpretability`         | The intended audience can understand the meaning or basis of a result in its working context.                       |                    0 |
+| `human-oversight`          | People can identify consequential system errors and exercise the intended review responsibility.                    |                    2 |
+| `auditability`             | Records enable a reviewer to reconstruct actions, decisions, and the information used.                              |                    3 |
+| `decision-traceability`    | A reviewer can establish who or what made a decision and the basis available at that time.                          |                    2 |
+| `provenance`               | A reviewer can trace the inputs, versions, settings, or transformations behind an artifact.                         |                    1 |
+| `privacy`                  | Personal information is handled within agreed purposes, audiences, and use boundaries.                              |                    5 |
+| `purpose-limitation`       | Information provided for a stated purpose stays within the agreed uses.                                             |                    2 |
+| `deployability`            | Effort, duration, or service impact of releasing a system or content update.                                        |                    4 |
+| `data-quality`             | Information has the accuracy, currentness, or agreement needed for its intended use.                                |                    4 |
+| `freshness`                | Information reflects relevant source changes within a delay suitable for its intended use.                          |                    1 |
+| `data-consistency`         | Representations of the same facts agree under the specified consistency and propagation conditions.                 |                    2 |
+| `reproducibility`          | A computation can yield equivalent results again under specified inputs, methods, code, and conditions.             |                    2 |
+| `backward-compatibility`   | Required behavior for earlier data, interfaces, clients, or workflows is preserved through a system change.         |                    2 |
+| `observability`            | System outputs let operators distinguish and diagnose the operating conditions relevant to their task.              |                    2 |
+| `throughput`               | Amount of useful work completed within a specified time under a stated workload.                                    |                    1 |
+| `integrity`                | Authorized information or state is protected against unauthorized changes.                                          |                    2 |
+| `rollback`                 | An earlier system, model, or content release can be restored with acceptable effort and service impact.             |                    1 |
+| `model-drift`              | Model effectiveness stays acceptable as the relevant real-world input and outcome patterns change over time.        |                    1 |
+| `replaceability`           | A component can be replaced while preserving required behavior and limiting impact on its consumers.                |                    2 |
+| `scalability`              | Required service levels hold as workload or system size grows.                                                      |                    1 |
+| `coexistence`              | Workloads or components share an environment without detrimental interference.                                      |                    1 |
+| `analysability`            | Available evidence enables people to investigate behavior and determine the cause or impact of a problem.           |                    1 |
+| `data-minimization`        | Information retained or processed is limited to what is necessary for its agreed purposes.                          |                    1 |
+| `deletion-effectiveness`   | Expired or deleted information remains inaccessible through the system paths and recovery processes in scope.       |                    1 |
+| `explanation-faithfulness` | An explanation reflects the factors that actually influenced the decision being explained.                          |                    1 |
+| `explainability`           | Information about a system's decision process enables its intended audience to understand how a result was reached. |                    1 |
+| `authenticity`             | Evidence establishes that an entity or message originated from its claimed source.                                  |                    1 |
 
 ## Version treatment and verification
 

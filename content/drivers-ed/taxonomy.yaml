@@ -1,4 +1,4 @@
-version: 3
+version: 4
 categories:
   TC: Technical constraint that restricts the technical solution space.
   BC: Business constraint that restricts the solution or development through business conditions.
@@ -56,6 +56,11 @@ qa_subtypes:
   scalability: Required service levels hold as workload or system size grows.
   coexistence: Workloads or components share an environment without detrimental interference.
   analysability: Available evidence enables people to investigate behavior and determine the cause or impact of a problem.
+  data-minimization: Information retained or processed is limited to what is necessary for its agreed purposes.
+  deletion-effectiveness: Expired or deleted information remains inaccessible through the system paths and recovery processes in scope.
+  explanation-faithfulness: An explanation reflects the factors that actually influenced the decision being explained.
+  explainability: Information about a system's decision process enables its intended audience to understand how a result was reached.
+  authenticity: Evidence establishes that an entity or message originated from its claimed source.
 misconceptions:
   implementation-as-function: Treating a prescribed implementation as a capability the system provides.
   technology-as-quality: Treating a technical mechanism as a quality target because of its motivation.

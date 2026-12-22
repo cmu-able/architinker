@@ -1,4 +1,4 @@
-bank_version: corpus-120-reviewed
+bank_version: corpus-140-reviewed
 questions:
   - id: synthetic-storage
     revision: 1
@@ -4819,3 +4819,785 @@ questions:
         assumption_explanations:
           FR: The statement specifies access to the input snapshot, settings, and failure log in a combined view.
           QA: The emphasis is the ease of correlating the three kinds of evidence during investigation.
+  - id: ar-121
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: workplace-support
+    concepts:
+      - function-vs-quality
+      - classification-vs-specification-quality
+    qa_subtypes:
+      - data-minimization
+      - privacy
+    stages:
+      - id: initial
+        statement: Once an employee’s travel reimbursement has been settled, the expense system should retain only the receipt details needed for the organization’s agreed accounting and audit purposes.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves storage and retention mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The agreed purposes define the boundary within which the system retains data.
+            misconceptions: []
+          FR:
+            rationale: A specific retention rule could implement the goal. The concern is the amount and relevance of information retained.
+            misconceptions: []
+          QA:
+            rationale: This expresses privacy through data minimization. Clarify which details remain necessary after settlement.
+            misconceptions: []
+        takeaway: Data minimization concerns what information is retained. Confidentiality concerns who can access it.
+        related_questions:
+          - ar-123
+        improved_specification: Agree with the responsible stakeholders which receipt details remain necessary for each stated purpose and for how long. Inspect representative settled reimbursements against that list.
+  - id: ar-122
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: recognition
+    domain: workplace-support
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The expense system should let the records administrator assign a retention period to each receipt category.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the configuration interface and storage implementation open.
+            misconceptions: []
+          BC:
+            rationale: The administrator is the user of a specified system capability.
+            misconceptions: []
+          FR:
+            rationale: Assigning retention periods by category is a feature the system must provide.
+            misconceptions: []
+          QA:
+            rationale: The feature supports retention management. The statement gives no outcome about how effectively expiry is enforced.
+            misconceptions: []
+        takeaway: Providing retention configuration is functional even when privacy motivates it.
+        related_questions:
+          - ar-121
+          - ar-123
+  - id: ar-123
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: workplace-support
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - deletion-effectiveness
+      - privacy
+    stages:
+      - id: initial
+        statement: After a retention period expires, deleted receipts should remain inaccessible through search results, exported reports, and restored backups.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        feedback:
+          TC:
+            rationale: The statement leaves deletion propagation and backup handling open.
+            misconceptions: []
+          BC:
+            rationale: Expiry defines when the system must protect against access.
+            misconceptions: []
+          FR:
+            rationale: The statement can define a rule to enforce expiry across the named access paths.
+            misconceptions: []
+          QA:
+            rationale: This measures deletion effectiveness across several representations and recovery paths, which is a privacy outcome.
+            misconceptions: []
+        takeaway: Clarify the access paths the system controls and how expiry applies during recovery.
+        related_questions:
+          - ar-122
+        assumption_explanations:
+          QA: The concern is how effectively deletion prevents subsequent access across the specified system paths.
+          FR: The statement defines the expiry rule the system must enforce across search, reports, and restores.
+        improved_specification: Agree which reports remain under system control and whether restored backups must reapply deletion records before access resumes. Test expired receipts through each in-scope path.
+        architectural_significance: Enforcing deletion through indexes, reports, and restored data can require coordinated retention state across storage and recovery components.
+  - id: ar-124
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: workplace-support
+    concepts:
+      - function-vs-quality
+      - classification-vs-specification-quality
+    qa_subtypes:
+      - explanation-faithfulness
+      - explainability
+    stages:
+      - id: initial
+        statement: When the expense assistant explains why it flagged a claim, the explanation should reflect the factors that actually influenced that decision, even when a different explanation would sound more convincing.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the model and explanation method open.
+            misconceptions: []
+          BC:
+            rationale: The concern describes the quality of explanations during claim review.
+            misconceptions: []
+          FR:
+            rationale: Producing an explanation is the capability. The statement asks whether it faithfully describes the decision process.
+            misconceptions: []
+          QA:
+            rationale: This is explanation faithfulness. Grounding in decision evidence is related, but citing a true policy alone does not establish that the policy influenced the decision.
+            misconceptions: []
+        takeaway: Distinguish a convincing explanation from one supported by evidence of how the decision was reached.
+        related_questions:
+          - ar-039
+          - ar-048
+        improved_specification: Define the decision evidence available for assessing explanations. Have reviewers compare stated factors with that evidence and agree how to treat claims that sound plausible but lack support in the decision process.
+  - id: ar-125
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: discrimination
+    domain: workplace-support
+    concepts:
+      - technology-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The expense assistant should use the organization’s existing approval-rule engine when deciding which claims need review.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The required approval-rule engine fixes a technical component the assistant must use.
+            misconceptions: []
+          BC:
+            rationale: The organization sets the mandate, and the direct restriction is technical.
+            misconceptions: []
+          FR:
+            rationale: Selecting claims for review is the function. The engine clause specifies how those decisions must be implemented.
+            misconceptions: []
+          QA:
+            rationale: The requirement prescribes an engine and leaves review accuracy and explanation quality open.
+            misconceptions: []
+        takeaway: A required decision component is a technical constraint even when it enforces business rules.
+        related_questions:
+          - ar-126
+  - id: ar-126
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: contextual-reasoning
+    domain: workplace-support
+    concepts:
+      - business-rules-vs-business-constraints
+      - context-and-intent
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The organization’s staff agreement reserves final decisions on disputed expense claims for a designated human reviewer.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The agreement leaves implementation and routing methods open.
+            misconceptions: []
+          BC:
+            rationale: The staff agreement assigns final decision authority to a human role.
+            misconceptions: []
+          FR:
+            rationale: The clause establishes authority. It gives no specific action for the system to take.
+            misconceptions: []
+          QA:
+            rationale: A human reviewer may support oversight, while the statement itself allocates organizational responsibility.
+            misconceptions: []
+        takeaway: An agreement assigning decision authority constrains how the organization operates.
+        related_questions:
+          - ar-066
+      - id: route-dispute
+        statement: When an employee disputes an expense decision, the system should send the case to the designated reviewer and prevent the assistant from closing it.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves workflow and access-control mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The staff agreement motivates the workflow the system must enforce.
+            misconceptions: []
+          FR:
+            rationale: The system must route the disputed case and prevent automated closure.
+            misconceptions: []
+          QA:
+            rationale: The statement defines behavior. A quality outcome could address how reliably the handoff preserves human authority.
+            misconceptions: []
+        takeaway: Assigning routing and closure behavior to the system makes the requirement functional.
+        related_questions:
+          - ar-127
+        additional_context: The team assigns enforcement of the staff agreement to the expense system.
+        assumption_explanations:
+          FR: The revised statement specifies system actions when an employee disputes a decision.
+  - id: ar-127
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: workplace-support
+    concepts:
+      - function-vs-quality
+      - classification-vs-specification-quality
+    qa_subtypes:
+      - human-oversight
+    stages:
+      - id: initial
+        statement: When a reviewer overturns the expense assistant’s recommendation, that recommendation should have no further effect on payment or on the employee’s later claims.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves propagation and model-input mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The reviewer’s action defines the condition under which the system must respect human authority.
+            misconceptions: []
+          FR:
+            rationale: Recording an override is a supporting function. The concern is its effectiveness across downstream actions.
+            misconceptions: []
+          QA:
+            rationale: This is effective human oversight because the override must govern payment and later decisions.
+            misconceptions: []
+        takeaway: An override is effective only if its consequences reach the decisions and actions it is meant to govern.
+        related_questions:
+          - ar-128
+          - ar-062
+        improved_specification: Agree whether the overturned recommendation can remain in queued payments, caches, or future model inputs. Distinguish it from underlying facts that may remain valid. Exercise downstream actions after representative overrides.
+        architectural_significance: Override state may need to propagate across workflow, payment, and model-input components to preserve human decision authority.
+  - id: ar-128
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: discrimination
+    domain: workplace-support
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: When a reviewer overturns a recommendation, the expense system should record the reviewer’s reason alongside the original recommendation and the model version that produced it.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the record format and storage mechanism open.
+            misconceptions: []
+          BC:
+            rationale: The reviewer’s override triggers the recording behavior.
+            misconceptions: []
+          FR:
+            rationale: The system must capture and associate the specified decision details.
+            misconceptions: []
+          QA:
+            rationale: The feature supports auditability. The requirement specifies information to capture and gives no criterion for how well a reviewer can reconstruct the case.
+            misconceptions: []
+        takeaway: Recording decision evidence is a function that can support auditability.
+        related_questions:
+          - ar-041
+          - ar-127
+  - id: ar-129
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: discrimination
+    domain: scientific-computing
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Before researchers run a simulation, the computing service should tell them whether its result will be reproducible under the selected hardware and software settings.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement leaves how the service assesses and presents the information open.
+            misconceptions: []
+          BC:
+            rationale: The before-run condition identifies when researchers need information.
+            misconceptions: []
+          FR:
+            rationale: Disclosing reproducibility support for the chosen settings is a capability the service must provide.
+            misconceptions: []
+          QA:
+            rationale: Reproducibility is the subject of the message. The statement gives no criterion for how accurately that message predicts a rerun outcome.
+            misconceptions: []
+        takeaway: A quality can be the subject of information that a functional requirement asks the system to provide.
+        related_questions:
+          - ar-130
+  - id: ar-130
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: scientific-computing
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - reproducibility
+      - portability
+    stages:
+      - id: initial
+        statement: When an archived simulation is rerun on a newer accelerator, its results should agree with the published results within the study’s stated numerical tolerance.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement specifies a changed environment while leaving the accelerator choice and adaptation method open.
+            misconceptions: []
+          BC:
+            rationale: The newer hardware defines the condition for evaluating the rerun.
+            misconceptions: []
+          FR:
+            rationale: Rerunning a simulation is the capability. The required agreement describes the outcome.
+            misconceptions: []
+          QA:
+            rationale: This is computational reproducibility under a changed execution environment. Portability is also relevant when preserving required results across hardware.
+            misconceptions: []
+        takeaway: The rerun conditions and equivalence criterion determine what reproducibility requires.
+        related_questions:
+          - ar-072
+          - ar-129
+        improved_specification: Agree which supported accelerators, software settings, and archived studies are in scope. Compare regenerated results against the published numerical tolerances.
+  - id: ar-131
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: scientific-computing
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - resource-efficiency
+      - performance
+    stages:
+      - id: initial
+        statement: During a simulation run, the computing service should keep each research team’s temporary files within its allocated scratch-storage quota, even when several jobs finish at once.
+        accepted:
+          - QA
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement leaves quota control and storage mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The allocation supplies the limit, while this requirement addresses service behavior as jobs execute.
+            misconceptions: []
+          FR:
+            rationale: The quota can define a rule the service must enforce for concurrent writes and cleanup.
+            misconceptions: []
+          QA:
+            rationale: The quota can define an operating resource-use bound that must hold under concurrent workload.
+            misconceptions: []
+        takeaway: Clarify whether a quota specifies an enforcement rule or a resource-use outcome. Both readings can be supported by this wording.
+        related_questions:
+          - ar-134
+        assumption_explanations:
+          QA: The focus is bounded storage consumption during concurrent job execution.
+          FR: The focus is enforcing a quota through required behavior when writes or cleanup would exceed the limit.
+  - id: ar-132
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: scientific-computing
+    concepts:
+      - function-vs-quality
+    qa_subtypes:
+      - integrity
+      - security
+    stages:
+      - id: initial
+        statement: A simulation job should be unable to change another research team’s input files, even when both teams’ jobs run under the same scheduler.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves storage isolation and protection mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The shared scheduler defines the operating condition.
+            misconceptions: []
+          FR:
+            rationale: Submitting and running jobs are capabilities. The statement specifies a protection boundary on their effects.
+            misconceptions: []
+          QA:
+            rationale: This is security integrity because one team’s jobs must not alter another team’s authorized input data.
+            misconceptions: []
+        takeaway: Integrity can apply to computation inputs as well as messages sent between systems.
+        related_questions:
+          - ar-104
+  - id: ar-133
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: recognition
+    domain: scientific-computing
+    concepts:
+      - technology-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The computing service must submit simulation jobs through the university’s existing scheduler.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The scheduler is a required technical integration.
+            misconceptions: []
+          BC:
+            rationale: The university sets the mandate, and its direct effect is the choice of technical service.
+            misconceptions: []
+          FR:
+            rationale: Submitting jobs is the capability. The scheduler clause fixes the service used to perform it.
+            misconceptions: []
+          QA:
+            rationale: The requirement prescribes an integration and leaves scheduling fairness and performance outcomes open.
+            misconceptions: []
+        takeaway: A required job scheduler is a technical constraint.
+        related_questions:
+          - ar-134
+  - id: ar-134
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: discrimination
+    domain: scientific-computing
+    concepts:
+      - budget-vs-resource-efficiency
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The computing center’s allocation agreement permits each research group to use at most 20,000 accelerator-hours per quarter.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The allowance leaves scheduler and accelerator choices open.
+            misconceptions: []
+          BC:
+            rationale: The allocation agreement limits the computing resources granted to each group over a quarter.
+            misconceptions: []
+          FR:
+            rationale: The agreement specifies an allowance. It assigns no particular enforcement action to the service.
+            misconceptions: []
+          QA:
+            rationale: The number is an organizational resource entitlement, while a runtime efficiency target would relate consumption to useful work.
+            misconceptions: []
+        takeaway: An organizational resource allowance can be a business constraint even when expressed in technical units.
+        related_questions:
+          - ar-131
+          - ar-135
+  - id: ar-135
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: discrimination
+    domain: scientific-computing
+    concepts:
+      - business-rules-vs-business-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: If a researcher submits a job that would exceed the group’s remaining allocation, the computing service should hold it and let the group’s allocation manager decide whether to request more capacity.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves quota checking and workflow implementation open.
+            misconceptions: []
+          BC:
+            rationale: The allocation motivates the rule, and this statement gives the service actions to perform.
+            misconceptions: []
+          FR:
+            rationale: The service must hold the job under the stated condition and refer the capacity decision to a manager.
+            misconceptions: []
+          QA:
+            rationale: The statement defines a workflow. It gives no quality target for notification time or decision effectiveness.
+            misconceptions: []
+        takeaway: Assigning hold and referral behavior to the service turns an allowance into a functional enforcement rule.
+        related_questions:
+          - ar-134
+  - id: ar-136
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: building-operations
+    concepts:
+      - function-vs-quality
+      - classification-vs-specification-quality
+    qa_subtypes:
+      - modifiability
+      - interoperability
+      - replaceability
+    stages:
+      - id: initial
+        statement: When a building replaces one access-control vendor with another, facilities staff should be able to replace the affected adapter without changing how the building’s other readers report entry events.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the replacement adapter’s implementation open.
+            misconceptions: []
+          BC:
+            rationale: The vendor replacement triggers the change whose impact is assessed.
+            misconceptions: []
+          FR:
+            rationale: Replacing an adapter is the underlying activity. The concern is preserving other readers’ behavior.
+            misconceptions: []
+          QA:
+            rationale: Limiting change impact expresses modifiability. Replacing the integration while preserving event exchange also concerns replaceability and interoperability.
+            misconceptions: []
+        takeaway: Clarify whether a scenario adds a component or replaces one before assessing its change impact.
+        related_questions:
+          - ar-096
+          - ar-112
+        improved_specification: Identify the adapter being replaced and the other readers whose behavior must be preserved. Exercise their supported event exchanges before and after replacement.
+  - id: ar-137
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: building-operations
+    concepts:
+      - function-vs-quality
+    qa_subtypes:
+      - authenticity
+      - security
+    stages:
+      - id: initial
+        statement: Facilities staff should be able to verify which enrolled reader originated an entry event, even if the event arrives through a shared network relay.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves source-verification mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The shared relay is the condition in which source identity must remain verifiable.
+            misconceptions: []
+          FR:
+            rationale: Displaying an identity can be a supporting feature. The concern is assurance about the event’s actual origin.
+            misconceptions: []
+          QA:
+            rationale: This is authenticity. The relay that delivered an event may differ from the enrolled reader that originated it.
+            misconceptions: []
+        takeaway: Authenticity concerns whether the claimed source is the actual source.
+        related_questions:
+          - ar-138
+  - id: ar-138
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: recognition
+    domain: building-operations
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The access-control system should let an authorized facilities operator enroll a replacement reader and retire the reader it replaces.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves enrollment and retirement mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: The facilities operator is a user of specified system capabilities.
+            misconceptions: []
+          FR:
+            rationale: Enrolling and retiring readers are actions the system must support.
+            misconceptions: []
+          QA:
+            rationale: The feature supports source and access controls. The statement specifies the operations themselves.
+            misconceptions: []
+        takeaway: Security-related administration can be functional.
+        related_questions:
+          - ar-137
+          - ar-140
+  - id: ar-139
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: discrimination
+    domain: building-operations
+    concepts:
+      - business-vs-technical-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Under the building’s service agreement, replacement readers may be installed only by technicians from approved maintenance companies.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The agreement restricts who may perform the work and leaves installation technology open.
+            misconceptions: []
+          BC:
+            rationale: The agreement limits eligible installation providers.
+            misconceptions: []
+          FR:
+            rationale: The clause governs work performed by technicians. It assigns no software behavior.
+            misconceptions: []
+          QA:
+            rationale: The rule can support security or safety. It specifies the permitted service providers.
+            misconceptions: []
+        takeaway: A restriction on eligible maintenance providers is a business constraint.
+        related_questions:
+          - ar-084
+  - id: ar-140
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-22
+    difficulty: interpretation
+    domain: building-operations
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - functional-correctness
+      - data-quality
+    stages:
+      - id: initial
+        statement: After a reader is retired, events attributed to it should no longer influence occupancy reports, even if delayed events arrive through the relay afterward.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        feedback:
+          TC:
+            rationale: The requirement leaves event-handling and retirement-state mechanisms open.
+            misconceptions: []
+          BC:
+            rationale: Retirement and delayed arrival define the operating condition for report generation.
+            misconceptions: []
+          FR:
+            rationale: The statement can define the rule the report generator must enforce for retired-reader events.
+            misconceptions: []
+          QA:
+            rationale: The concern is correctness of the occupancy report under delayed inputs. The allowed effect depends on the retirement and reporting-time rules.
+            misconceptions: []
+        takeaway: Distinguish when an event occurred from when it arrived before deciding whether it belongs in a report.
+        related_questions:
+          - ar-138
+        assumption_explanations:
+          QA: The focus is correctness of report results when delayed events are associated with a retired reader.
+          FR: The focus is an explicit exclusion rule the report generator must apply.
+        improved_specification: Agree whether retirement excludes events generated after retirement, events received after retirement, or both. Define how historical reports treat legitimate earlier events that arrive late.

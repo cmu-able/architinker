@@ -3,7 +3,7 @@ import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
 test.use({ baseURL: "http://127.0.0.1:4175" });
 
-const approvedQuestionCount = 120;
+const approvedQuestionCount = 140;
 
 async function answerQualityQuestion(page: Page) {
   const quality = page.getByRole("button", { name: "Quality attribute" });
@@ -227,7 +227,7 @@ test("Focused practice limits a session to the selected classification", async (
   await page
     .getByLabel("Focused practice")
     .selectOption({ label: "Quality attribute" }, { timeout: 2000 });
-  const qualityQuestionCount = 59;
+  const qualityQuestionCount = 69;
   await startContinuousPractice(page);
   const feedback = page.getByRole("region", { name: "Feedback" });
   for (let number = 1; number <= qualityQuestionCount; number++) {
@@ -448,6 +448,8 @@ test("the default learner build runs the approved practice bank", async ({
 test("each practice run keeps one shuffled order with no repeated questions", async ({
   page,
 }) => {
+  // This test traverses the entire approved bank three times.
+  test.setTimeout(60_000);
   await page.goto("/");
   const question = page.getByRole("region", { name: "Question" });
   const feedback = page.getByRole("region", { name: "Feedback" });
@@ -496,13 +498,21 @@ test("each practice run keeps one shuffled order with no repeated questions", as
 for (const [subtype, statement, count] of [
   ["Freshness", "the listing to stay current during shift changes", 1],
   ["Data consistency", "the panels on both floors should agree", 2],
-  ["Reproducibility", "regenerate it from the archived readings", 1],
+  ["Reproducibility", "regenerate it from the archived readings", 2],
   ["Backward compatibility", "regenerate maps published before the change", 2],
   ["Battery endurance", "leave enough charge in the battery", 1],
   ["Throughput", "doubling the number of files", 1],
-  ["Integrity", "payment amount must reach the bank exactly as authorized", 1],
+  ["Integrity", "payment amount must reach the bank exactly as authorized", 2],
   ["Rollback", "restore the previous model", 1],
   ["Coexistence", "alarm forwarding should retain the response times", 1],
+  ["Data minimization", "retain only the receipt details", 1],
+  ["Deletion effectiveness", "deleted receipts should remain inaccessible", 1],
+  [
+    "Explanation faithfulness",
+    "factors that actually influenced that decision",
+    1,
+  ],
+  ["Authenticity", "which enrolled reader originated an entry event", 1],
 ] as const) {
   test(`Focused practice exposes ${subtype} from the reviewed quality mappings`, async ({
     page,
