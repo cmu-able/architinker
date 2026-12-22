@@ -7,6 +7,8 @@ export default tseslint.config(
     ignores: [
       "**/dist/**",
       "**/.pnpm-store/**",
+      "**/.lake/**",
+      ".pdd-kit/**",
       "playwright-report/**",
       "test-results/**",
     ],

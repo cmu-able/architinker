@@ -80,3 +80,11 @@ export function refuteAccepted(answer: Category): ClassificationOutcome {
     answer,
   );
 }
+
+// pdd_refute: Empty choices cannot be Defensible.
+//@ skip
+//@ requires answer === "QA"
+//@ ensures \result === "Defensible"
+export function refuteEmptyChoices(answer: Category): ClassificationOutcome {
+  return classificationOutcome({ accepted: [], defensible: [] }, answer);
+}

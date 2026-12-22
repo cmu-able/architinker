@@ -35,3 +35,27 @@ test("classification leaves frozen answer lists unchanged", () => {
   }
   assert.deepEqual(stage, before);
 });
+
+test("all 1024 category membership assignments match the outcome table", () => {
+  const categories = ["TC", "BC", "FR", "QA"] as const;
+  for (let acceptedMask = 0; acceptedMask < 16; acceptedMask++) {
+    for (let defensibleMask = 0; defensibleMask < 16; defensibleMask++) {
+      const accepted = categories.filter((_, bit) => acceptedMask & (1 << bit));
+      const defensible = categories.filter(
+        (_, bit) => defensibleMask & (1 << bit),
+      );
+      const expected = new Map<Category, string>(
+        categories.map((category) => [category, "Incorrect"]),
+      );
+      for (const category of defensible) expected.set(category, "Defensible");
+      for (const category of accepted) expected.set(category, "Correct");
+      for (const answer of categories) {
+        assert.equal(
+          provenOutcome({ accepted, defensible }, answer),
+          expected.get(answer),
+          `accepted=${acceptedMask}, defensible=${defensibleMask}, answer=${answer}`,
+        );
+      }
+    }
+  }
+});

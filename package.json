@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@10.34.10",
   "engines": {
-    "node": "24.24.0",
+    "node": "26.15.1",
     "pnpm": "10.34.10"
   },
   "scripts": {
@@ -16,6 +16,10 @@
     "test": "node --test \"activities/*/tests/*.test.{mjs,ts}\" \"tools/architecture/*.test.mjs\" \"tools/content/tests/*.test.mjs\"",
     "build": "pnpm --filter @architinker/learner build",
     "test:e2e": "pnpm build && pnpm build --mode drivers-ed-preview && playwright test",
+    "proof:setup": "pdd-kit tool lemmascript install",
+    "proof:spec": "sh tools/proof/check-outcome-spec.sh",
+    "proof:check": "pdd-kit tool lemmascript trust activities/drivers-ed/src/domain/classification-outcome.ts activities/drivers-ed/src/domain/classification-outcome.test.ts",
+    "proof:report": "pdd-kit tool lemmascript report activities/drivers-ed/src/domain/classification-outcome.ts activities/drivers-ed/src/domain/classification-outcome.test.ts --axioms",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:architecture && pnpm content:validate && pnpm test && pnpm test:e2e",
     "check:architecture": "node tools/architecture/check.mjs && tsc --project activities/drivers-ed/tsconfig.domain.json",
     "content:validate": "node tools/content/drivers-ed.ts validate",

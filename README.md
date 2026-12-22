@@ -4,7 +4,7 @@ ArchiTinker is a suite for formative software architecture practice. Driver’s 
 
 ## Local development
 
-Use Node **24.24.0** and pnpm **10.34.10**. With nvm, run the following from the repository root.
+Use Node **26.15.1** and pnpm **10.34.10**. With nvm, run the following from the repository root.
 
 ```sh
 nvm install
@@ -28,6 +28,8 @@ pnpm check
 The development container includes Chromium’s system libraries. On a fresh Linux host, run `pnpm exec playwright install --with-deps chromium` to install the browser and its system libraries together.
 
 `pnpm check` runs formatting, lint, TypeScript checking, architecture conformance, Driver’s Ed content validation, automated tests, a production build, and Chromium navigation smoke tests in desktop and mobile emulation. Run `pnpm check:architecture` for the import boundaries and platform-neutral domain type check, `pnpm test` for the Node tests, or `pnpm format` to apply formatting.
+
+For PDD Kit and LemmaScript, follow the [formal verification setup](docs/formal-verification-setup.md). `pnpm proof:setup` installs the pinned tools, `pnpm proof:spec` checks the outcome contract's examples and rejects false claims, and `pnpm proof:check` proves the classification-outcome function used by the activity. The [verification assessment](docs/verification.md) records coverage, assumptions, and remaining targets. Proof checks currently run separately from application CI.
 
 ## Driver’s Ed content
 
