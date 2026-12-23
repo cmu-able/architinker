@@ -123,7 +123,21 @@ export function useOfflineLifecycle(safeToReload: boolean) {
       if (!registration?.waiting && !controllerUpdated)
         throw new Error("The update is no longer waiting.");
       setReloadRequested(true);
-      registration?.waiting?.postMessage({ type: "SKIP_WAITING" });
+      const waiting = registration?.waiting;
+      if (waiting) {
+        const onStateChange = () => {
+          if (waiting.state === "activated") {
+            waiting.removeEventListener("statechange", onStateChange);
+            setControllerUpdated(true);
+          } else if (waiting.state === "redundant") {
+            waiting.removeEventListener("statechange", onStateChange);
+            setUpdateError(true);
+            setReloadRequested(false);
+          }
+        };
+        waiting.addEventListener("statechange", onStateChange);
+        waiting.postMessage({ type: "SKIP_WAITING" });
+      }
     } catch {
       setUpdateError(true);
     }
