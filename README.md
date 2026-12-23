@@ -38,7 +38,10 @@ Run `pnpm dev`, open Driver’s Ed, choose your practice mode and length, and se
 Sessions and committed answers save in IndexedDB on this browser. Reload restores
 the saved question, feedback, or summary, including contextual stages and session
 extensions. Progress is device-local; wait for a completed save before closing
-the page. Storage recovery and offline caching follow in the upper M3 stack layers.
+the page. **Local progress** on session selection and summaries explains browser
+storage limitations and offers a confirmed reset. Failed saves show a warning
+and retry action; practice remains available. Offline caching follows in the
+upper M3 stack layer.
 
 The preview uses provisional swipe thresholds. A swipe needs at least 48 CSS pixels of travel along its primary axis, which must be at least 1.5 times the travel along the other axis.
 

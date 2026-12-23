@@ -35,3 +35,8 @@ The first M3 slice saves activity-local session choices, shuffled questions,
 question versions, contextual stages, and stage attempts in IndexedDB. Reload
 restores the current question, feedback, or summary. Choosing another session
 keeps attempt history and uses the current build's content.
+
+The storage-recovery layer adds validated attempt history, a version-1 migration,
+atomic rollback and retry, explicit local reset, a home resume link, and visible
+storage-failure handling. Synthetic quota and blocked-storage tests keep
+classification available when persistence fails.

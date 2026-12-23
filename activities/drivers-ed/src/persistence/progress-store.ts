@@ -46,7 +46,7 @@ const practice = z.discriminatedUnion("phase", [
     stageIndex: position,
   }),
 ]);
-export const savedSessionSchema = z.object({
+const sessionRecordSchema = z.object({
   format: z.literal(1),
   sessionId: z.string().min(1),
   bankVersion: z.string().min(1),
@@ -65,41 +65,129 @@ export const savedSessionSchema = z.object({
   practice,
 });
 export type SavedSession = Omit<
-  z.infer<typeof savedSessionSchema>,
+  z.infer<typeof sessionRecordSchema>,
   "bankOrder"
 > & {
   bankOrder: readonly ClassificationQuestion[];
 };
-export type SavedAttempt = {
-  id: string;
-  sessionId: string;
-  bankVersion: string;
-  questionId: string;
-  revision: number;
-  evidenceVersion: number;
-  stageId: string;
-  selected: z.infer<typeof category>;
-  occurredAt: string;
-};
+function sessionQuestions(snapshot: SavedSession) {
+  const focus =
+    snapshot.mode === "guided"
+      ? `concept:${snapshot.guide[snapshot.guidedIndex]?.id}`
+      : snapshot.mode === "focused"
+        ? snapshot.focus
+        : "";
+  return focus
+    ? snapshot.bankOrder.filter((question) =>
+        matchesPracticeFocus(question, focus),
+      )
+    : snapshot.bankOrder;
+}
+
+export const savedSessionSchema = sessionRecordSchema.superRefine(
+  (value, context) => {
+    const pool = sessionQuestions(value);
+    const { index, stageIndex, phase } = value.practice;
+    const length = value.sessionLength;
+    const uniqueQuestions =
+      new Set(value.bankOrder.map((question) => question.id)).size ===
+      value.bankOrder.length;
+    const validStages = value.bankOrder.every(
+      (question) =>
+        new Set(question.stages.map((stage) => stage.id)).size ===
+          question.stages.length &&
+        question.stages.every((stage) =>
+          stage.accepted.every((label) => !stage.defensible.includes(label)),
+        ),
+    );
+    const validPosition =
+      length === null
+        ? phase === "question" && index === 0 && stageIndex === 0
+        : length > 0 &&
+          length <= pool.length &&
+          index <= length &&
+          (index === pool.length
+            ? phase === "complete" && stageIndex === 0
+            : (phase === "complete" || index < length) &&
+              stageIndex < (pool[index]?.stages.length ?? 0));
+    if (
+      !uniqueQuestions ||
+      !validStages ||
+      !validPosition ||
+      (value.mode === "guided" && !value.guide[value.guidedIndex])
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Saved session does not match its question bank and position.",
+      });
+    }
+  },
+);
+
+const attemptSchema = z.object({
+  format: z.literal(1),
+  id: z.string().min(1),
+  sessionId: z.string().min(1),
+  bankVersion: z.string().min(1),
+  questionId: z.string().min(1),
+  revision: z.int().positive(),
+  evidenceVersion: z.int().positive(),
+  stageId: z.string().min(1),
+  selected: category,
+  occurredAt: z.iso.datetime(),
+});
+export type SavedAttempt = z.infer<typeof attemptSchema>;
 
 const databaseName = "architinker-drivers-ed";
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(databaseName, 1);
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore("sessions");
-      request.result.createObjectStore("attempts", { keyPath: "id" });
+    let abandoned = false;
+    const request = indexedDB.open(databaseName, 2);
+    request.onupgradeneeded = (event) => {
+      const transaction = request.transaction;
+      if (!transaction) return;
+      if (abandoned) {
+        transaction.abort();
+        return;
+      }
+      if (event.oldVersion === 0) {
+        request.result.createObjectStore("sessions");
+        request.result.createObjectStore("attempts", { keyPath: "id" });
+      } else if (event.oldVersion === 1) {
+        const cursor = transaction.objectStore("attempts").openCursor();
+        cursor.onsuccess = () => {
+          if (!cursor.result) return;
+          const value: unknown = cursor.result.value;
+          const migrated = attemptSchema.safeParse(
+            value !== null && typeof value === "object"
+              ? { ...value, format: 1 }
+              : value,
+          );
+          if (!migrated.success) {
+            transaction.abort();
+            return;
+          }
+          cursor.result.update(migrated.data);
+          cursor.result.continue();
+        };
+      }
     };
     request.onsuccess = () => {
+      if (abandoned) {
+        request.result.close();
+        return;
+      }
       request.result.onversionchange = () => request.result.close();
       resolve(request.result);
     };
     request.onerror = () => reject(request.error);
-    request.onblocked = () =>
+    request.onblocked = () => {
+      abandoned = true;
       reject(
         new Error("Close other ArchiTinker tabs to update local storage."),
       );
+    };
   });
 }
 
@@ -115,6 +203,7 @@ function completed(transaction: IDBTransaction): Promise<void> {
 }
 
 export async function loadSession(): Promise<SavedSession | null> {
+  await pendingWrite.catch(() => {});
   const db = await openDatabase();
   try {
     const transaction = db.transaction("sessions", "readonly");
@@ -128,45 +217,32 @@ export async function loadSession(): Promise<SavedSession | null> {
   }
 }
 
-// Snapshot and attempt share one transaction: neither can survive alone.
+// Keep failed local answers in memory until a later transaction saves them.
 let pendingWrite: Promise<void> = Promise.resolve();
+let resetInProgress: Promise<void> | undefined;
+const unsavedAttempts = new Map<string, SavedAttempt>();
+let unsavedSession: SavedSession | undefined;
+let writesDisabled = false;
 
-export function saveSession(value: SavedSession): Promise<void> {
-  const snapshot = savedSessionSchema.parse(value);
-  const write = pendingWrite
-    .catch(() => {})
-    .then(() => persistSession(snapshot));
-  pendingWrite = write;
-  return write;
+export function progressWritesDisabled() {
+  return writesDisabled;
 }
 
-async function persistSession(value: SavedSession): Promise<void> {
+export async function saveSession(value: SavedSession): Promise<void> {
+  if (resetInProgress) throw new Error("Local progress reset is pending.");
   const snapshot = savedSessionSchema.parse(value);
-  const db = await openDatabase();
-  try {
-    const transaction = db.transaction(["sessions", "attempts"], "readwrite");
-    const done = completed(transaction);
-    transaction.objectStore("sessions").put(snapshot, "current");
-    if (snapshot.practice.phase === "feedback") {
-      const { practice } = snapshot;
-      const practiceOrder = snapshot.bankOrder.filter((question) => {
-        const focus =
-          snapshot.mode === "guided"
-            ? `concept:${snapshot.guide[snapshot.guidedIndex]?.id}`
-            : snapshot.mode === "focused"
-              ? snapshot.focus
-              : "";
-        return !focus || matchesPracticeFocus(question, focus);
-      });
-      const question = practiceOrder[practice.index];
-      const stage = question?.stages[practice.stageIndex];
-      if (!question || !stage) {
-        transaction.abort();
-        await done;
-        return;
-      }
-      const attempt: SavedAttempt = {
-        id: `${snapshot.sessionId}:${question.id}:${stage.id}`,
+  unsavedSession = snapshot;
+  if (snapshot.practice.phase === "feedback") {
+    const { practice } = snapshot;
+    const question = sessionQuestions(snapshot)[practice.index];
+    const stage = question?.stages[practice.stageIndex];
+    if (!question || !stage)
+      return Promise.reject(new Error("Invalid answer position."));
+    const id = `${snapshot.sessionId}:${question.id}:${stage.id}`;
+    if (!unsavedAttempts.has(id))
+      unsavedAttempts.set(id, {
+        format: 1,
+        id,
         sessionId: snapshot.sessionId,
         bankVersion: snapshot.bankVersion,
         questionId: question.id,
@@ -175,15 +251,124 @@ async function persistSession(value: SavedSession): Promise<void> {
         stageId: stage.id,
         selected: practice.answer,
         occurredAt: new Date().toISOString(),
-      };
-      const attempts = transaction.objectStore("attempts");
-      const existing = attempts.get(attempt.id);
-      existing.onsuccess = () => {
-        if (existing.result === undefined) attempts.add(attempt);
-      };
+      });
+  }
+  if (writesDisabled)
+    throw new Error("Local writes are disabled until progress is reset.");
+  const attempts = [...unsavedAttempts.values()];
+  const write = pendingWrite
+    .catch(() => {})
+    .then(async () => {
+      await persistSession(snapshot, attempts);
+      if (unsavedSession === snapshot) unsavedSession = undefined;
+      for (const attempt of attempts) {
+        if (unsavedAttempts.get(attempt.id) === attempt)
+          unsavedAttempts.delete(attempt.id);
+      }
+    });
+  pendingWrite = write;
+  return write;
+}
+
+// A snapshot and all unsaved attempts commit together or roll back together.
+async function persistSession(
+  snapshot: SavedSession,
+  attempts: readonly SavedAttempt[],
+): Promise<void> {
+  const db = await openDatabase();
+  try {
+    const transaction = db.transaction(["sessions", "attempts"], "readwrite");
+    const done = completed(transaction);
+    try {
+      transaction.objectStore("sessions").put(snapshot, "current");
+      const store = transaction.objectStore("attempts");
+      for (const attempt of attempts) {
+        const existing = store.get(attempt.id);
+        existing.onsuccess = () => {
+          if (existing.result === undefined) store.add(attempt);
+          else {
+            const saved = attemptSchema.safeParse(existing.result);
+            if (
+              !saved.success ||
+              saved.data.selected !== attempt.selected ||
+              saved.data.revision !== attempt.revision ||
+              saved.data.evidenceVersion !== attempt.evidenceVersion ||
+              saved.data.bankVersion !== attempt.bankVersion
+            )
+              transaction.abort();
+          }
+        };
+      }
+    } catch (error) {
+      transaction.abort();
+      await done.catch(() => {});
+      throw error;
     }
     await done;
   } finally {
     db.close();
+  }
+}
+
+export function resetProgress(onBlocked?: () => void): Promise<void> {
+  if (resetInProgress) return resetInProgress;
+  const reset = pendingWrite
+    .catch(() => {})
+    .then(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          const request = indexedDB.deleteDatabase(databaseName);
+          request.onsuccess = () => {
+            unsavedAttempts.clear();
+            unsavedSession = undefined;
+            writesDisabled = false;
+            resolve();
+          };
+          request.onerror = () => reject(request.error);
+          // A blocked delete remains live and cannot be canceled; keep the UI pending.
+          request.onblocked = () => onBlocked?.();
+        }),
+    )
+    .finally(() => {
+      resetInProgress = undefined;
+    });
+  resetInProgress = reset;
+  pendingWrite = reset;
+  return reset;
+}
+
+export async function loadAttempts(): Promise<readonly SavedAttempt[]> {
+  await pendingWrite.catch(() => {});
+  const db = await openDatabase();
+  try {
+    const transaction = db.transaction("attempts", "readonly");
+    const done = completed(transaction);
+    const request = transaction.objectStore("attempts").getAll();
+    await done;
+    const value: unknown = request.result;
+    return z.array(attemptSchema).parse(value);
+  } finally {
+    db.close();
+  }
+}
+
+export async function hasResumableSession(): Promise<boolean> {
+  const session = await resumeSession();
+  return (
+    session !== null &&
+    session.sessionLength !== null &&
+    session.practice.phase !== "complete"
+  );
+}
+
+// Same-page navigation can resume a failed write without pretending it is durable.
+export async function resumeSession(): Promise<SavedSession | null> {
+  await pendingWrite.catch(() => {});
+  if (unsavedSession) return unsavedSession;
+  try {
+    return await loadSession();
+  } catch (error) {
+    writesDisabled = true;
+    throw error;
   }
 }

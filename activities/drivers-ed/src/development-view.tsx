@@ -16,7 +16,9 @@ import {
   type ClassificationQuestion,
 } from "./domain/classification.ts";
 import {
-  loadSession,
+  resumeSession,
+  progressWritesDisabled,
+  resetProgress,
   saveSession,
   type SavedSession,
 } from "./persistence/progress-store.ts";
@@ -93,13 +95,14 @@ type PracticeProps = {
 };
 
 export function DriversEdDevelopmentView(props: PracticeProps) {
+  const [generation, setGeneration] = useState(0);
   const [loaded, setLoaded] = useState<{
     session: SavedSession | null;
     error: boolean;
   }>();
   useEffect(() => {
     let active = true;
-    loadSession().then(
+    resumeSession().then(
       (session) => {
         if (active) setLoaded({ session, error: false });
       },
@@ -115,8 +118,15 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
   return (
     <PracticeView
       {...props}
+      key={generation}
+      focusAfterReset={generation > 0}
+      onReset={async (onBlocked) => {
+        await resetProgress(onBlocked);
+        setLoaded({ session: null, error: false });
+        setGeneration((value) => value + 1);
+      }}
       initial={loaded.session}
-      storageUnavailable={loaded.error}
+      storageUnavailable={loaded.error || progressWritesDisabled()}
     />
   );
 }
@@ -127,15 +137,23 @@ function PracticeView({
   bankVersion: currentBankVersion = "development",
   initial,
   storageUnavailable,
+  onReset,
+  focusAfterReset,
 }: PracticeProps & {
   initial: SavedSession | null;
   storageUnavailable: boolean;
+  onReset: (onBlocked: () => void) => Promise<void>;
+  focusAfterReset: boolean;
 }) {
   const pinned = initial?.sessionLength != null ? initial : null;
   const [guide, setGuide] = useState(pinned?.guide ?? currentGuide);
   const [bankVersion, setBankVersion] = useState(
     pinned?.bankVersion ?? currentBankVersion,
   );
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetBlocked, setResetBlocked] = useState(false);
+  const [resetError, setResetError] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [sessionId, setSessionId] = useState(
     () => initial?.sessionId ?? crypto.randomUUID(),
   );
@@ -238,7 +256,6 @@ function PracticeView({
       ? saveResult.status
       : "saving";
   useEffect(() => {
-    if (storageUnavailable) return;
     let active = true;
     saveSession(snapshot).then(
       () => {
@@ -278,11 +295,12 @@ function PracticeView({
   useEffect(() => {
     if (
       sessionLength !== undefined ||
-      previousSessionLength.current !== undefined
+      previousSessionLength.current !== undefined ||
+      focusAfterReset
     )
       card.current?.focus();
     previousSessionLength.current = sessionLength;
-  }, [phase, index, stageIndex, sessionLength]);
+  }, [phase, index, stageIndex, sessionLength, focusAfterReset]);
 
   function clearSwipe() {
     if (!swipeStart.current) return;
@@ -418,11 +436,26 @@ function PracticeView({
             ? "Progress saved on this device."
             : "Progress could not be saved. You can practice, but reloading may lose progress."}
       </p>
+      {saveStatus === "failed" && !storageUnavailable && (
+        <button
+          type="button"
+          onClick={() => {
+            setSaveResult(undefined);
+            saveSession(snapshot).then(
+              () => setSaveResult({ snapshot, status: "saved" }),
+              () => setSaveResult({ snapshot, status: "failed" }),
+            );
+          }}
+        >
+          Retry save
+        </button>
+      )}
       {bankOrder.length === 0 && (
         <p role="note">Practice is unavailable in this build.</p>
       )}
       {sessionLength === undefined && bankOrder.length > 0 && (
         <section
+          inert={resetting}
           className="drivers-ed-card drivers-ed-session"
           aria-labelledby="drivers-ed-session-title"
           ref={card}
@@ -552,6 +585,7 @@ function PracticeView({
       )}
       {stage && (
         <div
+          inert={resetting}
           className="drivers-ed-board"
           role="group"
           aria-label="Classification"
@@ -671,6 +705,7 @@ function PracticeView({
       )}
       {phase === "complete" && (
         <section
+          inert={resetting}
           className="drivers-ed-card drivers-ed-complete"
           ref={card}
           tabIndex={-1}
@@ -707,6 +742,66 @@ function PracticeView({
             Choose another session
           </button>
         </section>
+      )}
+      {(sessionLength === undefined ||
+        phase === "complete" ||
+        storageUnavailable) && (
+        <details className="drivers-ed-local-settings">
+          <summary>Local progress</summary>
+          <p>
+            Progress stays in this browser and does not sync across devices.
+            Clearing browser data or low storage space may remove it.
+          </p>
+          {confirmReset ? (
+            <div>
+              <p>
+                Delete all saved Driver’s Ed sessions and answers on this
+                browser?
+              </p>
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={async () => {
+                  setResetting(true);
+                  setResetError(false);
+                  try {
+                    await onReset(() => setResetBlocked(true));
+                  } catch {
+                    setResetError(true);
+                    setResetBlocked(false);
+                    setResetting(false);
+                  }
+                }}
+              >
+                Delete local progress
+              </button>
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={() => setConfirmReset(false)}
+              >
+                Keep progress
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setConfirmReset(true)}>
+              Reset local progress
+            </button>
+          )}
+          {resetting && (
+            <p role="status">
+              {resetBlocked
+                ? "Close other ArchiTinker tabs to finish deleting local progress."
+                : "Deleting local progress…"}
+            </p>
+          )}
+          {resetError && (
+            <p role="alert">
+              Local progress could not be deleted. Try again when browser
+              storage is available.
+            </p>
+          )}
+        </details>
       )}
     </div>
   );

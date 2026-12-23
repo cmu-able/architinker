@@ -165,7 +165,9 @@
 
 .drivers-ed-board button,
 .drivers-ed-session button,
-.drivers-ed-complete button {
+.drivers-ed-complete button,
+.drivers-ed-local-settings button,
+.drivers-ed > button {
   display: grid;
   place-items: center;
   justify-self: center;
@@ -325,7 +327,10 @@
 .drivers-ed-board button:focus-visible,
 .drivers-ed-session button:focus-visible,
 .drivers-ed-session select:focus-visible,
-.drivers-ed-complete button:focus-visible {
+.drivers-ed-complete button:focus-visible,
+.drivers-ed-local-settings button:focus-visible,
+.drivers-ed-local-settings summary:focus-visible,
+.drivers-ed > button:focus-visible {
   outline: 2px solid #84eaff;
   outline-offset: 3px;
 }
@@ -388,17 +393,28 @@
 }
 
 .drivers-ed-save-status {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  margin-block: 0 0.25rem;
+  color: #c0cde3;
+  font-size: 0.75rem;
+  text-align: center;
 }
 
 .drivers-ed-save-status[data-failed="true"] {
-  position: static;
-  width: auto;
-  height: auto;
-  overflow: visible;
-  clip-path: none;
+  color: #ffd3a5;
+  text-align: start;
+}
+
+.drivers-ed-local-settings {
+  margin-block-start: 0.75rem;
+}
+
+.drivers-ed-local-settings summary {
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+  padding-block: 0.5rem;
+  cursor: pointer;
+}
+
+.drivers-ed-local-settings button {
+  margin-block: 0.5rem;
 }
