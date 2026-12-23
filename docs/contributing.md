@@ -7,6 +7,15 @@
 3. Use the repository’s architecture-conformance skill for dependency and ownership changes. Run `pnpm check:architecture` and review the relevant ADRs.
 4. Run `pnpm check` before submitting. Keep each regression test with its fix and record the failing behavior and the checks you actually ran in the PR description.
 
+Browser tests of the production corpus use `tests/e2e/authored-bank.ts` to read
+validated authoring input. Derive release versions, question counts, wording,
+and filter pools from that source rather than copying the current corpus into
+assertions. Keep behavior expectations such as session lengths, explicit
+advance, focus, and shuffle consistency independent of content. Interaction
+edge cases use the synthetic preview bank; editorial content requirements
+belong in the content validation tests. Full-corpus traversal timeouts scale
+with the bank size.
+
 ## Enable local hooks
 
 After installing dependencies, start Codex with the [pinned Node and pnpm versions](../README.md#local-development) on its PATH. On macOS or Linux, open the repository, use Codex’s `/hooks` menu to inspect and trust the two project hooks, then start a new thread. The prompt hook records a local fingerprint of files relevant to architecture. The stop hook checks for changes since that fingerprint and runs `pnpm check:architecture` only when needed. A failed check can request one continuation. For read-only turns, the check stays idle even if the working tree was already dirty. The hook runs locally and leaves GitHub CI as the merge check.

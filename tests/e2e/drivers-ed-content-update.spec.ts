@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { authoredBank } from "./authored-bank.ts";
 import { fileURLToPath } from "node:url";
 import type { SavedSession } from "../../activities/drivers-ed/src/persistence/progress-store.ts";
 
@@ -77,7 +78,7 @@ test("a saved chooser uses the current bank and remaps its distinction by ID", a
       await import(moduleUrl);
     return (await store.loadSession())?.bankVersion;
   }, moduleUrl);
-  expect(version).toBe("m1-initial");
+  expect(version).toBe(authoredBank.bank_version);
 });
 
 test("another guided session preserves its distinction across reordered guides", async ({
