@@ -3,6 +3,7 @@ import type { DriversEdDevelopmentView } from "@architinker/drivers-ed";
 import react from "@vitejs/plugin-react";
 import type { ComponentProps } from "react";
 import { defineConfig } from "vite";
+import { VitePWA } from "vite-plugin-pwa";
 import { guidedDistinctionsV1 } from "../../content/drivers-ed/guided-practice.ts";
 import { buildBank, loadBank } from "../../tools/content/drivers-ed.ts";
 
@@ -48,7 +49,7 @@ function instructorReportLink(template: string | undefined) {
   };
 }
 
-export default defineConfig(({ mode, isPreview }) => {
+export default defineConfig(({ mode, isPreview, command }) => {
   const usesPreviewBuild = mode === "drivers-ed-preview";
   let questions: NonNullable<
     ComponentProps<typeof DriversEdDevelopmentView>["questions"]
@@ -112,13 +113,46 @@ export default defineConfig(({ mode, isPreview }) => {
 
   return {
     base: "./",
-    plugins: [react()],
+    plugins: [
+      react(),
+      VitePWA({
+        registerType: "prompt",
+        injectRegister: false,
+        manifest: {
+          id: "./",
+          name: "ArchiTinker",
+          short_name: "ArchiTinker",
+          description: "Software architecture practice with Driver’s Ed.",
+          start_url: "./",
+          scope: "./",
+          display: "standalone",
+          theme_color: "#163b4a",
+          background_color: "#ffffff",
+          icons: [
+            {
+              src: "icon.svg",
+              sizes: "any",
+              type: "image/svg+xml",
+              purpose: "any",
+            },
+          ],
+        },
+        workbox: {
+          globPatterns: ["**/*.{html,js,css}"],
+          cleanupOutdatedCaches: true,
+          skipWaiting: false,
+          clientsClaim: false,
+          navigateFallback: "index.html",
+        },
+      }),
+    ],
     build: {
       outDir: usesPreviewBuild
         ? "node_modules/.cache/drivers-ed-preview"
         : "dist",
     },
     define: {
+      __PWA_ENABLED__: JSON.stringify(command === "build"),
       __DRIVERS_ED_QUESTIONS__: JSON.stringify(questions),
       __DRIVERS_ED_GUIDE__: JSON.stringify(guide),
       __DRIVERS_ED_BANK_VERSION__: JSON.stringify(bankVersion),

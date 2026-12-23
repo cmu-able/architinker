@@ -1,13 +1,13 @@
 # Milestone status
 
-| Milestone                       | Status      | Review scope                                                                                                      |
-| ------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------- |
-| S0 — Repository foundation      | Approved    | Workspace, development container, CI, static learner shell, non-playable Driver’s Ed preview, tests, and ADRs     |
-| M0 — Driver’s Ed foundation     | Approved    | [Synthetic validation and bundle demo](../content/drivers-ed/README.md), taxonomy, schema, CI, and ADR            |
-| M1 — Driver’s Ed interaction    | Approved    | Four-way swipe, buttons, keyboard, feedback and explicit advance, mobile viewport demo, and 16 approved questions |
-| M2 — Driver’s Ed learning modes | Approved    | Quick practice, flexible sessions, contextual stages, and guided, focused, and adaptive entry points              |
-| M3 — Persistence/PWA            | In progress | Authorized; saved sessions, storage recovery, and offline lifecycle delivered as dependent git-stack slices       |
-| M4–M8 — Driver’s Ed             | Deferred    | Await M3 owner review and explicit authorization for the next milestone                                           |
+| Milestone                       | Status   | Review scope                                                                                                      |
+| ------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| S0 — Repository foundation      | Approved | Workspace, development container, CI, static learner shell, non-playable Driver’s Ed preview, tests, and ADRs     |
+| M0 — Driver’s Ed foundation     | Approved | [Synthetic validation and bundle demo](../content/drivers-ed/README.md), taxonomy, schema, CI, and ADR            |
+| M1 — Driver’s Ed interaction    | Approved | Four-way swipe, buttons, keyboard, feedback and explicit advance, mobile viewport demo, and 16 approved questions |
+| M2 — Driver’s Ed learning modes | Approved | Quick practice, flexible sessions, contextual stages, and guided, focused, and adaptive entry points              |
+| M3 — Persistence/PWA            | Approved | Saved sessions, atomic attempts, storage recovery, offline cache, and safe updates; see the M3 review guide       |
+| M4–M8 — Driver’s Ed             | Deferred | Await explicit authorization for the next milestone                                                               |
 
 The [suite plan](plans/ARCHITINKER-PLAN.md) governs S0. The [Driver’s Ed plan](plans/DRIVERS-ED-PLAN.md) records the activity requirements. S0 preserves both plans as supplied.
 
@@ -40,3 +40,7 @@ The storage-recovery layer adds validated attempt history, a version-1 migration
 atomic rollback and retry, explicit local reset, a home resume link, and visible
 storage-failure handling. Synthetic quota and blocked-storage tests keep
 classification available when persistence fails.
+
+The final M3 layer uses the planned Vite PWA/Workbox cache and preserves active
+items during updates. See [the review guide](m3-review.md) for reproduction steps,
+verification results, routine choices, and remaining device checks. M3 was approved by the owner on 2026-12-23; M4 has not started.

@@ -20,6 +20,8 @@ declare const __DRIVERS_ED_GUIDE__: NonNullable<
 
 declare const __DRIVERS_ED_BANK_VERSION__: string;
 
+import { useOfflineLifecycle } from "./offline-lifecycle.ts";
+
 const homeRoute = "#/";
 const driversEdRoute = `#/activities/${activityId}`;
 
@@ -57,10 +59,14 @@ export function LearnerApp() {
   const [canResume, setCanResume] = useState(false);
   const route = useSyncExternalStore(subscribeToRoute, readRoute);
   const isPractice = route === driversEdRoute;
+  const [activitySafe, setActivitySafe] = useState(false);
+  const safeToReload = !isPractice || activitySafe;
+  const offline = useOfflineLifecycle(safeToReload);
   const main = useRef<HTMLElement>(null);
   const previousRoute = useRef(route);
 
   useEffect(() => {
+    if (route === driversEdRoute) setActivitySafe(false);
     document.title =
       route === driversEdRoute ? "Driver’s Ed | ArchiTinker" : "ArchiTinker";
     if (previousRoute.current !== route) {
@@ -109,6 +115,7 @@ export function LearnerApp() {
             questions={__DRIVERS_ED_QUESTIONS__}
             guide={__DRIVERS_ED_GUIDE__}
             bankVersion={__DRIVERS_ED_BANK_VERSION__}
+            onUpdateSafetyChange={setActivitySafe}
           />
         ) : route === homeRoute ? (
           <>
@@ -133,6 +140,51 @@ export function LearnerApp() {
           </>
         )}
       </main>
+      {offline.enabled && safeToReload && (
+        <details
+          className="offline-status"
+          aria-label="Offline practice and updates"
+          open={
+            offline.updateAvailable ||
+            offline.offlineError ||
+            offline.updateError
+          }
+        >
+          <summary>
+            <span role="status">
+              {offline.offlineReady
+                ? "Offline practice is ready on this browser."
+                : offline.offlineError
+                  ? "Offline copy unavailable. Keep this page open to continue practicing."
+                  : "Preparing offline practice…"}
+            </span>
+          </summary>
+          {offline.updateAvailable ? (
+            <button
+              type="button"
+              disabled={offline.reloadRequested}
+              onClick={() => void offline.updateApp()}
+            >
+              Update app
+            </button>
+          ) : (
+            offline.offlineReady && (
+              <button
+                type="button"
+                onClick={() => void offline.checkForUpdates()}
+              >
+                Check for updates
+              </button>
+            )
+          )}
+          {offline.updateError && (
+            <p role="status">
+              Update could not be completed. Your current copy remains
+              available; check local saves and try again when online.
+            </p>
+          )}
+        </details>
+      )}
       {isPractice && <PracticeNavigation position="bottom" />}
     </div>
   );

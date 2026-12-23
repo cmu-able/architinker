@@ -92,6 +92,7 @@ type PracticeProps = {
   questions?: readonly ClassificationQuestion[];
   guide?: readonly { readonly id: string; readonly definition: string }[];
   bankVersion?: string;
+  onUpdateSafetyChange?: (safe: boolean) => void;
 };
 
 export function DriversEdDevelopmentView(props: PracticeProps) {
@@ -139,6 +140,7 @@ function PracticeView({
   storageUnavailable,
   onReset,
   focusAfterReset,
+  onUpdateSafetyChange,
 }: PracticeProps & {
   initial: SavedSession | null;
   storageUnavailable: boolean;
@@ -301,6 +303,13 @@ function PracticeView({
       card.current?.focus();
     previousSessionLength.current = sessionLength;
   }, [phase, index, stageIndex, sessionLength, focusAfterReset]);
+
+  useEffect(() => {
+    onUpdateSafetyChange?.(
+      (sessionLength === undefined || phase === "complete") &&
+        saveStatus === "saved",
+    );
+  }, [onUpdateSafetyChange, sessionLength, phase, saveStatus]);
 
   function clearSwipe() {
     if (!swipeStart.current) return;

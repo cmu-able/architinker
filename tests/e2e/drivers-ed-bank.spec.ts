@@ -64,9 +64,35 @@ test("Adaptive practice preview starts a mixed session from the full bank", asyn
   await expect(preview.getByRole("radio")).toHaveCount(4);
   const start = preview.getByRole("button", { name: "Start 5 questions" });
   await expect(start).toBeInViewport({ ratio: 1 });
-  expect(
-    await page.evaluate(() => document.documentElement.scrollHeight),
-  ).toBeLessThanOrEqual(640);
+  await expect(
+    page.getByText("Offline practice is ready on this browser.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  // Exercise a wider fallback font as well as the platform's system UI font.
+  for (const family of ["system-ui, sans-serif", "Verdana, sans-serif"]) {
+    await page.locator("html").evaluate((element, family) => {
+      element.style.fontFamily = family;
+    }, family);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight),
+    ).toBeLessThanOrEqual(640);
+    await expect(start).toBeInViewport({ ratio: 1 });
+    for (const control of [
+      mode,
+      start,
+      ...(await preview.getByRole("radio").all()),
+    ]) {
+      const height = await control.evaluate((element) => {
+        const target =
+          element instanceof HTMLInputElement
+            ? element.closest("label")
+            : element;
+        return target?.getBoundingClientRect().height ?? 0;
+      });
+      expect(height).toBeGreaterThanOrEqual(44);
+    }
+  }
   const question = page.getByRole("region", { name: "Question" });
   await expect(question).toBeHidden();
   await start.click();

@@ -372,3 +372,9 @@ export async function resumeSession(): Promise<SavedSession | null> {
     throw error;
   }
 }
+
+export async function prepareForAppUpdate(): Promise<void> {
+  await pendingWrite;
+  if (unsavedAttempts.size > 0)
+    throw new Error("Save local answers before updating the app.");
+}

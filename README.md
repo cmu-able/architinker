@@ -40,8 +40,14 @@ the saved question, feedback, or summary, including contextual stages and sessio
 extensions. Progress is device-local; wait for a completed save before closing
 the page. **Local progress** on session selection and summaries explains browser
 storage limitations and offers a confirmed reset. Failed saves show a warning
-and retry action; practice remains available. Offline caching follows in the
-upper M3 stack layer.
+and retry action; practice remains available.
+
+For offline practice, run `pnpm build` and `pnpm --filter @architinker/learner preview`.
+Wait for **Offline practice is ready on this browser** on home or session
+selection, then disconnect and reload. The Vite development server does not
+register a service worker. New app versions wait while a session is active;
+**Update app** appears on home or after stopping/finishing and saving a session.
+See the [M3 review guide](docs/m3-review.md) for the demo and limitations.
 
 The preview uses provisional swipe thresholds. A swipe needs at least 48 CSS pixels of travel along its primary axis, which must be at least 1.5 times the travel along the other axis.
 
