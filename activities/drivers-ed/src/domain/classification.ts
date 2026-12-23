@@ -15,6 +15,7 @@ export const categoryLabels = {
 } satisfies Record<Category, string>;
 
 export interface ClassificationStage extends ClassificationAnswers {
+  readonly id: string;
   readonly statement: string;
   readonly instructorReportUrl?: string | undefined;
   readonly additional_context?: string | undefined;
@@ -27,6 +28,9 @@ export interface ClassificationStage extends ClassificationAnswers {
 }
 
 export interface ClassificationQuestion {
+  readonly id: string;
+  readonly revision: number;
+  readonly evidence_version: number;
   readonly stages: readonly [ClassificationStage, ...ClassificationStage[]];
   readonly concepts: readonly string[];
   readonly qa_subtypes: readonly string[];

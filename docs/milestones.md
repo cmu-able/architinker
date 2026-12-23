@@ -1,12 +1,13 @@
 # Milestone status
 
-| Milestone                       | Status   | Review scope                                                                                                      |
-| ------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
-| S0 — Repository foundation      | Approved | Workspace, development container, CI, static learner shell, non-playable Driver’s Ed preview, tests, and ADRs     |
-| M0 — Driver’s Ed foundation     | Approved | [Synthetic validation and bundle demo](../content/drivers-ed/README.md), taxonomy, schema, CI, and ADR            |
-| M1 — Driver’s Ed interaction    | Approved | Four-way swipe, buttons, keyboard, feedback and explicit advance, mobile viewport demo, and 16 approved questions |
-| M2 — Driver’s Ed learning modes | Approved | Quick practice, flexible sessions, contextual stages, and guided, focused, and adaptive entry points              |
-| M3–M8 — Driver’s Ed             | Deferred | Follow the companion plan after owner review and explicit authorization for the next milestone                    |
+| Milestone                       | Status      | Review scope                                                                                                      |
+| ------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------- |
+| S0 — Repository foundation      | Approved    | Workspace, development container, CI, static learner shell, non-playable Driver’s Ed preview, tests, and ADRs     |
+| M0 — Driver’s Ed foundation     | Approved    | [Synthetic validation and bundle demo](../content/drivers-ed/README.md), taxonomy, schema, CI, and ADR            |
+| M1 — Driver’s Ed interaction    | Approved    | Four-way swipe, buttons, keyboard, feedback and explicit advance, mobile viewport demo, and 16 approved questions |
+| M2 — Driver’s Ed learning modes | Approved    | Quick practice, flexible sessions, contextual stages, and guided, focused, and adaptive entry points              |
+| M3 — Persistence/PWA            | In progress | Authorized; saved sessions, storage recovery, and offline lifecycle delivered as dependent git-stack slices       |
+| M4–M8 — Driver’s Ed             | Deferred    | Await M3 owner review and explicit authorization for the next milestone                                           |
 
 The [suite plan](plans/ARCHITINKER-PLAN.md) governs S0. The [Driver’s Ed plan](plans/DRIVERS-ED-PLAN.md) records the activity requirements. S0 preserves both plans as supplied.
 
@@ -23,3 +24,14 @@ Use **Focused practice** in the session pane to choose a classification, quality
 **Adaptive practice (preview)** offers the same session lengths and draws from the full shuffled bank. The pane explains that personalized recommendations and spaced review are planned for M4.
 
 **Choose another session** returns from any summary to session selection, where learners can switch modes, filters, or lengths. A new session starts with a fresh shuffle.
+
+M3 is authorized. The stack starts above `feature/classification-outcome-proof`
+(PR #20), preserving its Node 26 toolchain and proven classification interface.
+The planned layers are `feature/m3-session-resume`,
+`feature/m3-storage-recovery`, and `feature/m3-offline-updates`. Each layer keeps
+its regression tests and verification with the behavior it introduces.
+
+The first M3 slice saves activity-local session choices, shuffled questions,
+question versions, contextual stages, and stage attempts in IndexedDB. Reload
+restores the current question, feedback, or summary. Choosing another session
+keeps attempt history and uses the current build's content.

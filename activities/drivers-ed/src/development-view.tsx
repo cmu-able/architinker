@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -14,6 +15,11 @@ import {
   type Category,
   type ClassificationQuestion,
 } from "./domain/classification.ts";
+import {
+  loadSession,
+  saveSession,
+  type SavedSession,
+} from "./persistence/progress-store.ts";
 import "./development-view.css";
 
 const answerControls = [
@@ -80,21 +86,89 @@ function focusLabel(id: string) {
   return id.charAt(0).toUpperCase() + id.slice(1).replaceAll("-", " ");
 }
 
-export function DriversEdDevelopmentView({
-  questions = [],
-  guide = [],
-}: {
+type PracticeProps = {
   questions?: readonly ClassificationQuestion[];
   guide?: readonly { readonly id: string; readonly definition: string }[];
+  bankVersion?: string;
+};
+
+export function DriversEdDevelopmentView(props: PracticeProps) {
+  const [loaded, setLoaded] = useState<{
+    session: SavedSession | null;
+    error: boolean;
+  }>();
+  useEffect(() => {
+    let active = true;
+    loadSession().then(
+      (session) => {
+        if (active) setLoaded({ session, error: false });
+      },
+      () => {
+        if (active) setLoaded({ session: null, error: true });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (!loaded) return <p role="status">Loading local progress…</p>;
+  return (
+    <PracticeView
+      {...props}
+      initial={loaded.session}
+      storageUnavailable={loaded.error}
+    />
+  );
+}
+
+function PracticeView({
+  questions = [],
+  guide: currentGuide = [],
+  bankVersion: currentBankVersion = "development",
+  initial,
+  storageUnavailable,
+}: PracticeProps & {
+  initial: SavedSession | null;
+  storageUnavailable: boolean;
 }) {
-  const [bankOrder, setBankOrder] = useState(questions);
-  const [focus, setFocus] = useState("");
-  const [mode, setMode] = useState<PracticeMode>("mixed");
-  const [guidedIndex, setGuidedIndex] = useState(0);
+  const pinned = initial?.sessionLength != null ? initial : null;
+  const [guide, setGuide] = useState(pinned?.guide ?? currentGuide);
+  const [bankVersion, setBankVersion] = useState(
+    pinned?.bankVersion ?? currentBankVersion,
+  );
+  const [sessionId, setSessionId] = useState(
+    () => initial?.sessionId ?? crypto.randomUUID(),
+  );
+  const [bankOrder, setBankOrder] = useState<readonly ClassificationQuestion[]>(
+    pinned?.bankOrder ?? questions,
+  );
+  const [focus, setFocus] = useState(
+    pinned?.focus ??
+      (initial?.focus &&
+      questions.some((question) =>
+        matchesPracticeFocus(question, initial.focus),
+      )
+        ? initial.focus
+        : ""),
+  );
+  const [mode, setMode] = useState<PracticeMode>(
+    !pinned && initial?.mode === "guided" && currentGuide.length === 0
+      ? "mixed"
+      : (initial?.mode ?? "mixed"),
+  );
+  const [guidedIndex, setGuidedIndex] = useState(
+    pinned?.guidedIndex ??
+      Math.max(
+        0,
+        currentGuide.findIndex(
+          ({ id }) => id === initial?.guide[initial.guidedIndex]?.id,
+        ),
+      ),
+  );
   const guided = mode === "guided" ? guide[guidedIndex] : undefined;
   const nextGuided = guide[guidedIndex + 1];
   const [requestedLength, setRequestedLength] = useState<number>(
-    sessionLengths[0].count,
+    initial ? (initial.requestedLength ?? Infinity) : sessionLengths[0].count,
   );
   const concepts = [
     ...new Set(questions.flatMap((question) => question.concepts)),
@@ -113,13 +187,71 @@ export function DriversEdDevelopmentView({
       )
     : bankOrder;
   const startCount = Math.min(requestedLength, practiceOrder.length);
-  const [sessionLength, setSessionLength] = useState<number>();
+  const [sessionLength, setSessionLength] = useState<number | undefined>(
+    initial?.sessionLength ?? undefined,
+  );
   const practiceLength = sessionLength ?? 0;
-  const [practice, setPractice] = useState<PracticeState>({
-    phase: "question",
-    index: 0,
-    stageIndex: 0,
-  });
+  const [practice, setPractice] = useState<PracticeState>(
+    initial?.practice ?? {
+      phase: "question",
+      index: 0,
+      stageIndex: 0,
+    },
+  );
+  const snapshot = useMemo<SavedSession>(
+    () => ({
+      format: 1,
+      sessionId,
+      bankVersion,
+      bankOrder: [...bankOrder],
+      guide: [...guide],
+      focus,
+      mode,
+      guidedIndex,
+      // Session choices are limited to these three finite lengths.
+      requestedLength: Number.isFinite(requestedLength)
+        ? (requestedLength as 5 | 10 | 20)
+        : null,
+      sessionLength: sessionLength ?? null,
+      practice,
+    }),
+    [
+      bankOrder,
+      bankVersion,
+      focus,
+      guide,
+      guidedIndex,
+      mode,
+      practice,
+      requestedLength,
+      sessionId,
+      sessionLength,
+    ],
+  );
+  const [saveResult, setSaveResult] = useState<{
+    snapshot: SavedSession;
+    status: "saved" | "failed";
+  }>();
+  const saveStatus = storageUnavailable
+    ? "failed"
+    : saveResult?.snapshot === snapshot
+      ? saveResult.status
+      : "saving";
+  useEffect(() => {
+    if (storageUnavailable) return;
+    let active = true;
+    saveSession(snapshot).then(
+      () => {
+        if (active) setSaveResult({ snapshot, status: "saved" });
+      },
+      () => {
+        if (active) setSaveResult({ snapshot, status: "failed" });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [snapshot, storageUnavailable]);
   const { phase, index, stageIndex } = practice;
   const extensionCount = Math.min(extensionSize, practiceOrder.length - index);
   const answer = phase === "feedback" ? practice.answer : undefined;
@@ -251,7 +383,23 @@ export function DriversEdDevelopmentView({
     if (!event.repeat) advance();
   }
 
-  function chooseAnotherSession() {
+  function chooseAnotherSession(distinctionId = guided?.id) {
+    setBankVersion(currentBankVersion);
+    setGuide(currentGuide);
+    setGuidedIndex(
+      Math.max(
+        0,
+        currentGuide.findIndex(({ id }) => id === distinctionId),
+      ),
+    );
+    if (mode === "guided" && currentGuide.length === 0) setMode("mixed");
+    if (
+      focus &&
+      !questions.some((question) => matchesPracticeFocus(question, focus))
+    )
+      setFocus("");
+    setBankOrder(questions);
+    setSessionId(crypto.randomUUID());
     setSessionLength(undefined);
     setPractice({ phase: "question", index: 0, stageIndex: 0 });
   }
@@ -259,6 +407,17 @@ export function DriversEdDevelopmentView({
   return (
     <div className="drivers-ed">
       <h1 className="drivers-ed-title">Driver’s Ed</h1>
+      <p
+        className="drivers-ed-save-status"
+        data-failed={saveStatus === "failed"}
+        role="status"
+      >
+        {saveStatus === "saving"
+          ? "Saving progress…"
+          : saveStatus === "saved"
+            ? "Progress saved on this device."
+            : "Progress could not be saved. You can practice, but reloading may lose progress."}
+      </p>
       {bankOrder.length === 0 && (
         <p role="note">Practice is unavailable in this build.</p>
       )}
@@ -538,14 +697,13 @@ export function DriversEdDevelopmentView({
             <button
               type="button"
               onClick={() => {
-                setGuidedIndex(guidedIndex + 1);
-                chooseAnotherSession();
+                chooseAnotherSession(nextGuided.id);
               }}
             >
               Next distinction
             </button>
           )}
-          <button type="button" onClick={chooseAnotherSession}>
+          <button type="button" onClick={() => chooseAnotherSession()}>
             Choose another session
           </button>
         </section>

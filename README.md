@@ -35,6 +35,11 @@ For PDD Kit and LemmaScript, follow the [formal verification setup](docs/formal-
 
 Run `pnpm dev`, open Driver’s Ed, choose your practice mode and length, and select **Start**. Each practice run shuffles the bank once and presents each question once. Swipe or use the arrows or answer buttons to classify a statement. From feedback, choose **Next** to advance or **Stop session** to see the summary. The summary offers more practice if questions remain. The default development server and learner build both use the approved bank. Run `pnpm dev --mode drivers-ed-preview` for the two synthetic questions used in interaction tests.
 
+Sessions and committed answers save in IndexedDB on this browser. Reload restores
+the saved question, feedback, or summary, including contextual stages and session
+extensions. Progress is device-local; wait for a completed save before closing
+the page. Storage recovery and offline caching follow in the upper M3 stack layers.
+
 The preview uses provisional swipe thresholds. A swipe needs at least 48 CSS pixels of travel along its primary axis, which must be at least 1.5 times the travel along the other axis.
 
 Run `pnpm content:validate` to validate the default YAML bank. The [content authoring notes](content/drivers-ed/README.md) show how to build a bundle, export JSON Schema, and reproduce a validation failure.

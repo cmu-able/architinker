@@ -282,7 +282,9 @@ test("Extended practice shows the available count and finishes at the end of a s
 }) => {
   await page.goto("/#/activities/drivers-ed");
   await page.getByRole("radio", { name: "Extended · 20" }).check();
-  await expect(page.getByRole("status")).toHaveText("16 questions available");
+  await expect(
+    page.getByRole("status").filter({ hasText: "16 questions available" }),
+  ).toHaveText("16 questions available");
   await page.getByRole("button", { name: "Start 16 questions" }).click();
   const quality = page.getByRole("button", { name: "Quality attribute" });
   for (let number = 1; number <= 16; number++) {
@@ -443,6 +445,10 @@ test("each practice run keeps one shuffled order with no repeated questions", as
     await expect(
       page.getByRole("region", { name: "Practice complete" }),
     ).toBeVisible();
+    await page.getByRole("button", { name: "Choose another session" }).click();
+    await expect(
+      page.getByText("Progress saved on this device.", { exact: true }),
+    ).toHaveCount(1);
     await page.getByRole("link", { name: "Back to activities" }).click();
     return order;
   }
