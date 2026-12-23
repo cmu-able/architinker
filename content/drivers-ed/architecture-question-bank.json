@@ -1,0 +1,525 @@
+{
+  "schema_version": "0.1",
+  "title": "Architectural requirements classification",
+  "status": "instructor_review_required",
+  "categories": {
+    "TC": "Technical constraint",
+    "BC": "Business constraint",
+    "QA": "Quality attribute requirement",
+    "FR": "Functional requirement"
+  },
+  "questions": [
+    {
+      "id": "AR-001",
+      "difficulty": 1,
+      "domain": "retail",
+      "concept": "technology_vs_quality",
+      "statement": "The application must use the existing PostgreSQL database platform.",
+      "classification": "TC",
+      "feedback": {
+        "TC": "The database platform is fixed, narrowing the available persistence designs.",
+        "BC": "The restriction is on a technology, not project resources.",
+        "QA": "No required performance, reliability, or other quality is stated.",
+        "FR": "No user or domain capability is specified."
+      },
+      "related_questions": [],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-002",
+      "difficulty": 1,
+      "domain": "retail",
+      "concept": "delivery_vs_runtime",
+      "statement": "The initial release must be delivered before the holiday shopping season.",
+      "classification": "BC",
+      "feedback": {
+        "TC": "No technology is prescribed.",
+        "BC": "The release deadline limits development time and may favor reuse or reduced scope.",
+        "QA": "The deadline concerns delivery, not runtime response time.",
+        "FR": "No shopping capability is specified."
+      },
+      "related_questions": [],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-003",
+      "difficulty": 1,
+      "domain": "retail",
+      "concept": "function_vs_performance",
+      "statement": "During normal load, 95% of product searches must complete within 300 milliseconds.",
+      "classification": "QA",
+      "feedback": {
+        "TC": "No search implementation is prescribed.",
+        "BC": "The time bound applies to system operation rather than project delivery.",
+        "QA": "This is a performance requirement with a workload condition and measurable response.",
+        "FR": "The focus is search latency, not the availability of search functionality."
+      },
+      "related_questions": ["AR-004", "AR-024"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-004",
+      "difficulty": 1,
+      "domain": "retail",
+      "concept": "function_vs_performance",
+      "statement": "Customers must be able to search products by name and category.",
+      "classification": "FR",
+      "feedback": {
+        "TC": "The search technology remains open.",
+        "BC": "This is a capability, not a restriction on the project.",
+        "QA": "No latency, accuracy, or other search quality is required.",
+        "FR": "This specifies a search capability and its supported criteria."
+      },
+      "related_questions": ["AR-003"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-005",
+      "difficulty": 1,
+      "domain": "healthcare",
+      "concept": "technology_vs_quality",
+      "statement": "The application must run on the hospital’s existing Kubernetes platform.",
+      "classification": "TC",
+      "feedback": {
+        "TC": "A deployment platform is mandated, limiting deployment alternatives.",
+        "BC": "The immediate restriction is technical even if hospital policy motivates it.",
+        "QA": "No deployment quality target is stated.",
+        "FR": "No clinical capability is specified."
+      },
+      "related_questions": [],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-006",
+      "difficulty": 1,
+      "domain": "healthcare",
+      "concept": "cost_vs_efficiency",
+      "statement": "The development budget must not exceed $750,000.",
+      "classification": "BC",
+      "feedback": {
+        "TC": "No particular technology is mandated.",
+        "BC": "The available funding restricts feasible development choices.",
+        "QA": "The budget is not a measure of system resource efficiency.",
+        "FR": "No system behavior is specified."
+      },
+      "related_questions": ["AR-023"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-007",
+      "difficulty": 1,
+      "domain": "healthcare",
+      "concept": "function_vs_availability",
+      "statement": "The patient record service must be available for 99.95% of each calendar month.",
+      "classification": "QA",
+      "feedback": {
+        "TC": "No redundancy or hosting mechanism is mandated.",
+        "BC": "The percentage concerns service operation, not funding or schedule.",
+        "QA": "The statement establishes a measurable availability target; the measurement policy would need further definition.",
+        "FR": "It qualifies access to records rather than defining a record operation."
+      },
+      "related_questions": [],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-008",
+      "difficulty": 1,
+      "domain": "healthcare",
+      "concept": "function_vs_security",
+      "statement": "Clinicians must be able to amend a patient’s medication list.",
+      "classification": "FR",
+      "feedback": {
+        "TC": "No implementation technology is specified.",
+        "BC": "The clinical workflow is required functionality.",
+        "QA": "No quality of the amendment operation is specified.",
+        "FR": "The statement defines a domain operation."
+      },
+      "related_questions": [],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-009",
+      "difficulty": 2,
+      "domain": "banking",
+      "concept": "technology_vs_security",
+      "statement": "All service-to-service connections must use TLS 1.3.",
+      "classification": "TC",
+      "feedback": {
+        "TC": "This prescribes a communication security technology. A security objective may motivate it but is not stated.",
+        "BC": "The direct restriction concerns the protocol.",
+        "QA": "TLS is a prescribed means, not the desired security outcome.",
+        "FR": "It constrains how communication is implemented, rather than defining a business capability."
+      },
+      "related_questions": ["AR-011"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-010",
+      "difficulty": 2,
+      "domain": "banking",
+      "concept": "external_rule_vs_function",
+      "statement": "The product must receive regulatory approval before commercial launch.",
+      "classification": "BC",
+      "feedback": {
+        "TC": "No technical mechanism for compliance is mandated.",
+        "BC": "An external approval condition restricts when the business may release the product.",
+        "QA": "No runtime quality or compliance behavior is specified.",
+        "FR": "The approval is a release condition, not a capability of the product."
+      },
+      "related_questions": ["AR-032"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-011",
+      "difficulty": 2,
+      "domain": "banking",
+      "concept": "technology_vs_security",
+      "statement": "An unauthenticated external request must never disclose a customer’s account balance.",
+      "classification": "QA",
+      "feedback": {
+        "TC": "No authentication or access-control technology is mandated.",
+        "BC": "The statement expresses a system security property, not an organizational restriction.",
+        "QA": "This specifies a confidentiality outcome against a particular stimulus. It does not prescribe the mechanism.",
+        "FR": "Although it constrains behavior, its primary concern is preventing unauthorized disclosure."
+      },
+      "related_questions": ["AR-009"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-012",
+      "difficulty": 2,
+      "domain": "banking",
+      "concept": "function_vs_security",
+      "statement": "Customers must be able to freeze and unfreeze their debit cards.",
+      "classification": "FR",
+      "feedback": {
+        "TC": "No card-control implementation is mandated.",
+        "BC": "It describes a customer capability rather than a project restriction.",
+        "QA": "A security motivation does not make the capability itself a quality attribute requirement.",
+        "FR": "This defines security-related functionality; it does not establish how effectively fraud is prevented."
+      },
+      "related_questions": [],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-013",
+      "difficulty": 2,
+      "domain": "transport",
+      "concept": "interoperability_vs_protocol",
+      "statement": "The ticketing system must exchange schedule data using the existing partner’s proprietary message format.",
+      "classification": "TC",
+      "feedback": {
+        "TC": "A specific integration format is imposed; alternatives must accommodate that format.",
+        "BC": "The immediate restriction is an interface technology, despite its external origin.",
+        "QA": "Interoperability motivates the restriction, but the statement fixes a format rather than an interoperability outcome.",
+        "FR": "The focus is the mandated format, not the capability to exchange schedules."
+      },
+      "related_questions": ["AR-015"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-014",
+      "difficulty": 2,
+      "domain": "transport",
+      "concept": "business_rule_vs_constraint",
+      "statement": "The operator will not permit any increase in staffing for the new service.",
+      "classification": "BC",
+      "feedback": {
+        "TC": "No automation technology is specified.",
+        "BC": "A staffing limit is a business resource constraint; automation may be one architectural response.",
+        "QA": "No measurable usability or operational efficiency target is stated.",
+        "FR": "No automated capability is explicitly required."
+      },
+      "related_questions": ["AR-016"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-015",
+      "difficulty": 2,
+      "domain": "transport",
+      "concept": "interoperability_vs_protocol",
+      "statement": "A newly approved partner’s timetable feed must be integrated within two engineer-days without changing existing partner adapters.",
+      "classification": "QA",
+      "feedback": {
+        "TC": "No adapter framework or implementation is prescribed.",
+        "BC": "The effort bound measures a particular system evolution task rather than the total project budget.",
+        "QA": "This expresses modifiability through a change stimulus, effort bound and impact limit.",
+        "FR": "The focus is ease of integration change, not a timetable operation."
+      },
+      "related_questions": ["AR-013"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-016",
+      "difficulty": 2,
+      "domain": "transport",
+      "concept": "business_rule_vs_constraint",
+      "statement": "Passengers may cancel a reservation only before departure.",
+      "classification": "FR",
+      "feedback": {
+        "TC": "No technology is prescribed.",
+        "BC": "A rule governing system functionality is not necessarily a business constraint on the solution space.",
+        "QA": "The statement specifies permitted behavior rather than how well cancellation works.",
+        "FR": "This defines a domain rule governing the cancellation capability."
+      },
+      "related_questions": ["AR-014"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-017",
+      "difficulty": 2,
+      "domain": "education",
+      "concept": "technology_vs_usability",
+      "statement": "The learning application must use the university’s existing single sign-on provider.",
+      "classification": "TC",
+      "feedback": {
+        "TC": "The identity provider is fixed; architects must design around that integration.",
+        "BC": "The direct restriction is technical, regardless of the institutional source.",
+        "QA": "No authentication usability or security outcome is quantified or otherwise specified.",
+        "FR": "The statement fixes a provider rather than defining a learner operation."
+      },
+      "related_questions": [],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-018",
+      "difficulty": 2,
+      "domain": "education",
+      "concept": "delivery_vs_runtime",
+      "statement": "The application must be ready for the first day of the fall semester.",
+      "classification": "BC",
+      "feedback": {
+        "TC": "No platform or implementation is mandated.",
+        "BC": "The academic calendar imposes a delivery deadline.",
+        "QA": "The date concerns delivery rather than application responsiveness.",
+        "FR": "No learning capability is specified."
+      },
+      "related_questions": [],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-019",
+      "difficulty": 2,
+      "domain": "education",
+      "concept": "function_vs_usability",
+      "statement": "At least 90% of first-time instructors must be able to publish an assignment within three minutes without assistance.",
+      "classification": "QA",
+      "feedback": {
+        "TC": "No interaction technology or UI design is prescribed.",
+        "BC": "The time threshold measures a user task rather than a project deadline.",
+        "QA": "This is a usability requirement with a user population, task and success threshold.",
+        "FR": "Publishing is the underlying function; the focus is how readily users perform it."
+      },
+      "related_questions": ["AR-020"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-020",
+      "difficulty": 2,
+      "domain": "education",
+      "concept": "function_vs_usability",
+      "statement": "Instructors must be able to publish assignments at a scheduled time.",
+      "classification": "FR",
+      "feedback": {
+        "TC": "No scheduler technology is mandated.",
+        "BC": "A scheduled publication time is not a development deadline.",
+        "QA": "No usability or timeliness tolerance is specified.",
+        "FR": "This defines a scheduling capability; the time is part of its functional semantics."
+      },
+      "related_questions": ["AR-019"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-021",
+      "difficulty": 3,
+      "domain": "logistics",
+      "concept": "tactic_vs_quality",
+      "statement": "The approved architecture brief requires two independently deployed replicas of the tracking service.",
+      "classification": "TC",
+      "feedback": {
+        "TC": "As an externally mandated architecture choice, replication is a technical constraint; availability is a possible motivation.",
+        "BC": "The stated restriction is on deployment structure, not business resources.",
+        "QA": "Replication is a mechanism, not a required availability outcome.",
+        "FR": "No shipment-tracking capability is defined."
+      },
+      "related_questions": [],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-022",
+      "difficulty": 3,
+      "domain": "logistics",
+      "concept": "cost_vs_efficiency",
+      "statement": "Company policy caps total annual spending on the tracking service at $100,000.",
+      "classification": "BC",
+      "feedback": {
+        "TC": "No infrastructure or technology is mandated.",
+        "BC": "The stated cap is an externally imposed operating budget. It may drive efficiency goals but does not establish one for a particular workload.",
+        "QA": "The statement fixes a business spending envelope rather than a workload-specific resource efficiency target.",
+        "FR": "No tracking behavior is defined."
+      },
+      "related_questions": ["AR-023"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-023",
+      "difficulty": 3,
+      "domain": "logistics",
+      "concept": "cost_vs_efficiency",
+      "statement": "At a workload of one million tracking updates per day, compute consumption must remain below 50 vCPU-hours per day.",
+      "classification": "QA",
+      "feedback": {
+        "TC": "No compute platform is mandated.",
+        "BC": "The bound measures technical resource use under load, not a monetary budget.",
+        "QA": "This is a resource efficiency requirement: consumption is bounded for a given workload.",
+        "FR": "The number of updates is a workload condition; resource consumption is the focus."
+      },
+      "related_questions": ["AR-006", "AR-022"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-024",
+      "difficulty": 3,
+      "domain": "logistics",
+      "concept": "function_vs_performance",
+      "statement": "The system must accept a tracking update containing a shipment identifier, location and observation timestamp.",
+      "classification": "FR",
+      "feedback": {
+        "TC": "No wire protocol or storage format is mandated.",
+        "BC": "No project limitation is stated.",
+        "QA": "The timestamp is domain data, not a response-time target.",
+        "FR": "This specifies an input operation and its information content."
+      },
+      "related_questions": ["AR-003"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-025",
+      "difficulty": 3,
+      "domain": "manufacturing",
+      "concept": "technology_vs_safety",
+      "statement": "The plant’s approved equipment list requires the controller to use a specific safety-certified PLC model.",
+      "classification": "TC",
+      "feedback": {
+        "TC": "An externally imposed hardware selection restricts the architectural solution space.",
+        "BC": "The restriction directly fixes hardware rather than cost or staffing.",
+        "QA": "Safety certification may motivate the choice, but no system-level safety outcome is specified.",
+        "FR": "No machine control operation is defined."
+      },
+      "related_questions": [],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-026",
+      "difficulty": 3,
+      "domain": "manufacturing",
+      "concept": "external_rule_vs_function",
+      "statement": "The plant permits installation work only during its annual shutdown.",
+      "classification": "BC",
+      "feedback": {
+        "TC": "No deployment technology is prescribed.",
+        "BC": "An externally imposed access window constrains the deployment project.",
+        "QA": "No system downtime or installation duration target is stated.",
+        "FR": "The restriction applies to installation work, not product behavior."
+      },
+      "related_questions": ["AR-032"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-027",
+      "difficulty": 3,
+      "domain": "manufacturing",
+      "concept": "function_vs_safety",
+      "statement": "If a protective guard opens during operation, hazardous motion must cease within 100 milliseconds.",
+      "classification": "QA",
+      "feedback": {
+        "TC": "No sensor or stopping mechanism is mandated.",
+        "BC": "The bound applies to system response, not project scheduling.",
+        "QA": "The primary concern is a safety outcome under a hazardous stimulus, with a measurable response time.",
+        "FR": "Stopping is a required behavior, but the safety outcome and response bound are the focus. This overlaps functional behavior."
+      },
+      "related_questions": ["AR-028"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-028",
+      "difficulty": 3,
+      "domain": "manufacturing",
+      "concept": "function_vs_safety",
+      "statement": "An operator must be able to request a controlled stop from the control panel.",
+      "classification": "FR",
+      "feedback": {
+        "TC": "No control panel technology is prescribed.",
+        "BC": "No project restriction is stated.",
+        "QA": "No safety outcome or response bound is specified.",
+        "FR": "This specifies a control capability. A separate safety requirement could constrain when and how quickly stopping occurs."
+      },
+      "related_questions": ["AR-027"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-029",
+      "difficulty": 3,
+      "domain": "media",
+      "concept": "technology_vs_quality",
+      "statement": "A contractual integration specification requires the service to produce H.264 video.",
+      "classification": "TC",
+      "feedback": {
+        "TC": "The encoding format is mandated by the integration contract, constraining implementation choices.",
+        "BC": "The contractual origin does not change the technical nature of the restriction.",
+        "QA": "No visual quality, bitrate or encoding performance target is stated.",
+        "FR": "Producing video is a capability, but the focus here is the prescribed encoding format."
+      },
+      "related_questions": [],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-030",
+      "difficulty": 3,
+      "domain": "media",
+      "concept": "external_rule_vs_function",
+      "statement": "The service may be commercially offered only in countries covered by the company’s distribution licenses.",
+      "classification": "BC",
+      "feedback": {
+        "TC": "No geographic detection technology is mandated.",
+        "BC": "The licensing scope restricts the business offering; it does not itself specify a geolocation or access-control feature.",
+        "QA": "No quality of location enforcement is specified.",
+        "FR": "A deployment or market restriction is stated, not a required software enforcement operation."
+      },
+      "related_questions": ["AR-032"],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-031",
+      "difficulty": 3,
+      "domain": "media",
+      "concept": "function_vs_availability",
+      "statement": "After a playback server fails, ongoing streams must resume within five seconds without user intervention.",
+      "classification": "QA",
+      "feedback": {
+        "TC": "No failover or replication technology is mandated.",
+        "BC": "The time concerns service recovery rather than a project deadline.",
+        "QA": "This expresses recoverability with a failure stimulus and response bound.",
+        "FR": "Resuming is a behavior, but the primary concern is recovery quality after failure."
+      },
+      "related_questions": [],
+      "review_status": "draft"
+    },
+    {
+      "id": "AR-032",
+      "difficulty": 3,
+      "domain": "media",
+      "concept": "external_rule_vs_function",
+      "statement": "The service must reject requests to play titles for which the viewer’s country has no distribution license.",
+      "classification": "FR",
+      "feedback": {
+        "TC": "No location or access-control technology is mandated.",
+        "BC": "Unlike the licensing restriction itself, this statement specifies software behavior.",
+        "QA": "No accuracy or effectiveness target for country detection or enforcement is specified.",
+        "FR": "This specifies an access decision and domain rule that the system must enforce."
+      },
+      "related_questions": ["AR-010", "AR-026", "AR-030"],
+      "review_status": "draft"
+    }
+  ]
+}

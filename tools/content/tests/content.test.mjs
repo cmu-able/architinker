@@ -79,7 +79,10 @@ test("the bundle is byte-identical across input order and includes only approved
   const bundle = JSON.parse(first.stdout);
   assert.equal(bundle.activity_id, "drivers-ed");
   assert.equal(bundle.bank_version, bankVersion);
-  assert.equal(bundle.taxonomy.version, 1);
+  assert.equal(
+    bundle.taxonomy.version,
+    parse(readFileSync("content/drivers-ed/taxonomy.yaml", "utf8")).version,
+  );
   assert.deepEqual(
     bundle.questions.map((question) => question.id),
     ["synthetic-another", "synthetic-approved"],
@@ -92,4 +95,90 @@ test("the bundle is byte-identical across input order and includes only approved
   assert.equal(rejected.status, 1, rejected.stderr);
   assert.match(rejected.stderr, /questions\.0\.stages\.0\.feedback\.QA/);
   assert.equal(rejected.stdout, "");
+});
+
+test("the approved bundle credits supported functional readings of quality statements", () => {
+  const result = runContent("build-bank", "content/drivers-ed/bank.yaml");
+  assert.equal(result.status, 0, result.stderr);
+  const bundle = JSON.parse(result.stdout);
+  for (const id of [
+    "ar-053",
+    "ar-067",
+    "ar-068",
+    "ar-073",
+    "ar-092",
+    "ar-098",
+  ]) {
+    const question = bundle.questions.find((question) => question.id === id);
+    assert.ok(question, id);
+    const stage = question.stages[0];
+    assert.ok(
+      [...stage.accepted, ...stage.defensible].includes("FR"),
+      `${id} should credit its supported functional reading`,
+    );
+    assert.ok(stage.assumption_explanations.FR, id);
+    assert.deepEqual(stage.feedback.FR.misconceptions, [], id);
+    assert.ok(question.evidence_version >= 2, id);
+  }
+
+  const identifiers = bundle.questions.find(({ id }) => id === "ar-093");
+  assert.deepEqual(identifiers.stages[0].accepted, ["FR"]);
+  assert.ok(identifiers.stages[0].defensible.includes("TC"));
+});
+
+test("stakeholder wording with should appears in each classification", () => {
+  const result = runContent("build-bank", "content/drivers-ed/bank.yaml");
+  assert.equal(result.status, 0, result.stderr);
+  const bundle = JSON.parse(result.stdout);
+  for (const category of ["TC", "BC", "FR", "QA"]) {
+    const examples = bundle.questions.filter(
+      ({ stages: [stage] }) =>
+        stage.accepted.length === 1 &&
+        stage.accepted[0] === category &&
+        stage.defensible.length === 0 &&
+        /\bshould\b/i.test(stage.statement),
+    );
+    assert.ok(
+      examples.length >= 2,
+      `${category} needs independent examples using should without a competing credited category`,
+    );
+  }
+});
+
+test("the approved bank tags every quality reading using scenario-specific concerns", () => {
+  const result = runContent("build-bank", "content/drivers-ed/bank.yaml");
+  assert.equal(result.status, 0, result.stderr);
+  const bundle = JSON.parse(result.stdout);
+  const questions = new Map(
+    bundle.questions.map((question) => [question.id, question]),
+  );
+
+  for (const question of bundle.questions) {
+    const hasQualityReading = question.stages.some((stage) =>
+      [...stage.accepted, ...stage.defensible].includes("QA"),
+    );
+    assert.equal(
+      question.qa_subtypes.length > 0,
+      hasQualityReading,
+      question.id,
+    );
+  }
+
+  for (const [id, tags] of [
+    ["ar-064", ["freshness", "data-quality"]],
+    ["ar-088", ["data-consistency", "data-quality"]],
+    ["ar-072", ["reproducibility"]],
+    ["ar-076", ["backward-compatibility", "modifiability"]],
+    ["ar-079", ["battery-endurance", "energy-efficiency"]],
+    ["ar-050", ["energy-efficiency"]],
+    ["ar-051", ["integrability"]],
+  ]) {
+    for (const tag of tags) {
+      assert.ok(questions.get(id).qa_subtypes.includes(tag), `${id}: ${tag}`);
+      assert.ok(bundle.taxonomy.qa_subtypes[tag], tag);
+    }
+  }
+  assert.ok(!questions.get("ar-072").qa_subtypes.includes("testability"));
+  assert.ok(!questions.get("ar-076").qa_subtypes.includes("coexistence"));
+  assert.ok(!questions.get("ar-079").qa_subtypes.includes("availability"));
 });

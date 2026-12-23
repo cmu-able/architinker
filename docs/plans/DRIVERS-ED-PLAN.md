@@ -36,11 +36,19 @@ Build the first mobile-first formative learning activity in ArchiTinker for grad
 
 Classify what the statement expresses, not merely its motivation, stakeholder or vocabulary. A mandated encryption mechanism is a technical constraint even if motivated by security. A domain business rule enforced by the system can be functional. A delivery deadline differs from a response-time target. A vague QA remains a QA even if poorly specified. Regulatory statements may express different categories depending on their actual content. Do not force a unique classification where context is insufficient.
 
+Interpret FR and QA from the requirement's meaning. FR specifies a capability, behavior, or domain rule the system must provide or enforce. QA specifies a desired quality of the system, its outputs, or its development or operation, including qualities expressed in ordinary stakeholder language. Implementation status can supply context. Both new and existing systems can receive either kind of requirement. When the wording reasonably supports both readings, credit both and explain the assumption behind each.
+
 ### Learning concepts
 Maintain a versioned taxonomy covering function versus quality; technology versus quality; business rules versus business constraints; business versus technical constraints; tactics versus requirements; delivery versus response time; budget versus resource efficiency; classification versus specification quality; and context and intent. Include QA subtypes such as performance, availability, security, usability, modifiability, interoperability and testability. These are proposed seed concepts, not an exhaustive taxonomy. Each concept has a stable ID, definition, associated misconceptions and contrasting examples. Misconceptions describe specific reasoning errors, not just wrong labels.
 
+The [quality mapping inventory](../../content/drivers-ed/QA-MAPPINGS.md) records specific concerns and relevant quality families for each scenario. A concern can map to several families depending on what the requirement asks for. The executable subtype tags describe those mappings without requiring a unique parent for every term.
+
 ### Question design
 Use diverse domains and four difficulty levels: recognition, discrimination, interpretation and contextual reasoning. Balance categories, concepts, domains and difficulty; avoid superficial lexical cues and repetitive templates. Include matched contrasts that vary a meaningful condition while holding other details stable. Aim eventually for approximately 400 approved questions (80 recognition, 120 discrimination, 120 interpretation, 80 contextual); this is a content planning target, not a release gate. Compound decomposition is deferred.
+
+Aim for about half the corpus to require a meaningful judgment about context, competing characterizations, or a defensible alternative. Use the dedicated quality-attribute chapters in Bass, Clements, and Kazman’s *Software Architecture in Practice* as a baseline. Extend that coverage to quality concerns that arise when AI is central to a system. Practice the same distinctions across different software domains and operating environments. The [corpus guide](../../content/drivers-ed/CORPUS.md) records coverage and working review targets.
+
+Mix requirements expressed in natural stakeholder language with refined scenarios. A learner should be able to recognize a quality concern before a measure or threshold has been agreed. When a concern may drive the architecture, use feedback to show what an architect would clarify with stakeholders and how they might turn it into a testable scenario.
 
 ## 4. Student experience
 

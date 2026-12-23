@@ -1,39 +1,126 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { approvedQuestions, taxonomy } from "./authored-bank.ts";
+import { guidedDistinctionsV1 } from "../../content/drivers-ed/guided-practice.ts";
 import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
 test.use({ baseURL: "http://127.0.0.1:4175" });
 
+const approvedQuestionCount = approvedQuestions.length;
+const categoryLabels = {
+  TC: "Technical constraint",
+  BC: "Business constraint",
+  FR: "Functional requirement",
+  QA: "Quality attribute",
+} as const;
+type Question = (typeof approvedQuestions)[number];
+function firstQuestion(pool: readonly Question[]) {
+  const question = pool[0];
+  if (!question) throw new Error("Expected a nonempty practice pool.");
+  return question;
+}
+const firstApproved = firstQuestion(approvedQuestions);
+const qualityQuestions = approvedQuestions.filter((question) =>
+  question.stages[0].accepted.includes("QA"),
+);
+const subtypePools = [
+  ...new Set(qualityQuestions.flatMap((question) => question.qa_subtypes)),
+]
+  .sort()
+  .map((subtype) => ({
+    subtype,
+    questions: qualityQuestions.filter((question) =>
+      question.qa_subtypes.includes(subtype),
+    ),
+  }));
+const smallSubtype = subtypePools.toSorted(
+  (left, right) => left.questions.length - right.questions.length,
+)[0];
+if (!smallSubtype) throw new Error("Expected an authored quality subtype.");
+const guidedIds = guidedDistinctionsV1.filter((id) =>
+  approvedQuestions.some((question) => question.concepts.includes(id)),
+);
+const firstGuided = guidedIds[0];
+const laterGuided = guidedIds[1];
+const nextGuided = guidedIds[2];
+if (!firstGuided || !laterGuided || !nextGuided)
+  throw new Error("Expected at least three guided distinctions.");
+const forConcept = (id: string) =>
+  approvedQuestions.filter((question) => question.concepts.includes(id));
+
+async function answerExpectedQuestion(page: Page, expected: Question) {
+  const question = page.getByRole("region", { name: "Question" });
+  const feedback = page.getByRole("region", { name: "Feedback" });
+  for (const [index, stage] of expected.stages.entries()) {
+    if (index > 0)
+      await feedback.getByRole("button", { name: "Reveal context" }).click();
+    await expect(question).toContainText(stage.statement);
+    await page
+      .getByRole("button", { name: categoryLabels[stage.accepted[0]] })
+      .click();
+    await expect(feedback.getByText("Correct", { exact: true })).toBeVisible();
+    await expect(feedback).toContainText(
+      stage.feedback[stage.accepted[0]].rationale,
+    );
+    await expect(feedback).toContainText(stage.takeaway);
+    await expect(
+      feedback.getByRole("link", { name: "Report a classification issue" }),
+    ).toBeHidden();
+  }
+}
+
+async function completeExpectedSession(
+  page: Page,
+  questions: readonly Question[],
+) {
+  for (const [index, expected] of questions.entries()) {
+    await answerExpectedQuestion(page, expected);
+    await page
+      .getByRole("button", {
+        name: index === questions.length - 1 ? "Finish" : "Next",
+        exact: true,
+      })
+      .click();
+  }
+}
+
+async function answerQualityQuestion(page: Page) {
+  const quality = page.getByRole("button", { name: "Quality attribute" });
+  const feedback = page.getByRole("region", { name: "Feedback" });
+  const reveal = feedback.getByRole("button", { name: "Reveal context" });
+
+  await quality.click();
+  await expect(feedback).toBeVisible();
+  while (await reveal.isVisible()) {
+    await reveal.click();
+    await quality.click();
+    await expect(feedback).toBeVisible();
+  }
+}
+
 test("learners can change modes after exhausting a focused session", async ({
   page,
 }) => {
+  test.setTimeout(Math.max(30_000, smallSubtype.questions.length * 500));
   await keepBankOrder(page);
   await page.goto("/#/activities/drivers-ed");
   const mode = page.getByLabel("Practice mode");
-  await mode.selectOption({ label: "Focused practice" });
+  await mode.selectOption("focused");
   await page
     .getByLabel("Focused practice")
-    .selectOption({ label: "Availability" });
-  await page
-    .getByRole("button", { name: "Start 1 question", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Quality attribute" }).click();
-  await page.getByRole("button", { name: "Finish" }).click();
-
+    .selectOption(`qa-subtype:${smallSubtype.subtype}`);
+  await startContinuousPractice(page);
+  await completeExpectedSession(page, smallSubtype.questions);
   const summary = page.getByRole("region", { name: "Practice complete" });
-  await expect(summary).toContainText("You classified 1 practice question.");
   await summary
     .getByRole("button", { name: "Choose another session" })
     .click({ timeout: 2000 });
-
   const session = page.getByRole("region", { name: "Choose a session" });
   await expect(session).toBeFocused();
-  await mode.selectOption({ label: "Mixed practice" });
+  await mode.selectOption("mixed");
   await session.getByRole("button", { name: "Start 5 questions" }).click();
   const question = page.getByRole("region", { name: "Question" });
   await expect(question).toBeFocused();
-  await expect(question).toContainText(
-    "95% of product searches must complete within 300 milliseconds",
-  );
+  await expect(question).toContainText(firstApproved.stages[0].statement);
   await expect(summary).toBeHidden();
 });
 
@@ -59,7 +146,7 @@ test("Adaptive practice preview starts a mixed session from the full bank", asyn
     "Personalized recommendations and spaced review are planned.",
   );
   await expect(preview.getByRole("status")).toHaveText(
-    "16 questions available",
+    `${approvedQuestionCount} questions available`,
   );
   await expect(preview.getByRole("radio")).toHaveCount(4);
   const start = preview.getByRole("button", { name: "Start 5 questions" });
@@ -99,13 +186,11 @@ test("Adaptive practice preview starts a mixed session from the full bank", asyn
 
   await expect(question).toBeFocused();
   await expect(preview).toBeHidden();
-  await expect(question).toContainText(
-    "95% of product searches must complete within 300 milliseconds",
-  );
-  await page.getByRole("button", { name: "Quality attribute" }).click();
+  await expect(question).toContainText(firstApproved.stages[0].statement);
+  await answerExpectedQuestion(page, firstApproved);
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(question).toContainText(
-    "Customers must be able to search products by name and category.",
+    firstQuestion(approvedQuestions.slice(1)).stages[0].statement,
   );
 });
 
@@ -114,30 +199,18 @@ test("Guided practice lets learners jump into the sequence and continue to the n
 }) => {
   await keepBankOrder(page);
   await page.goto("/#/activities/drivers-ed");
-  await page
-    .getByLabel("Practice mode")
-    .selectOption({ label: "Guided practice" });
+  await page.getByLabel("Practice mode").selectOption("guided");
   const guide = page.getByRole("region", { name: "Choose a session" });
-  const distinction = guide.getByLabel("Distinction");
-  await distinction.selectOption(
-    { label: "Delivery vs response time" },
-    { timeout: 2000 },
-  );
-  await guide
-    .getByRole("button", { name: "Start 1 question", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Quality attribute" }).click();
-  await page.getByRole("button", { name: "Finish" }).click();
-
-  const summary = page.getByRole("region", { name: "Practice complete" });
-  await summary.getByRole("button", { name: "Next distinction" }).click();
+  const distinction = guide.getByLabel("Distinction", { exact: true });
+  await distinction.selectOption(laterGuided);
+  await guide.getByRole("button", { name: /^Start / }).click();
+  await completeExpectedSession(page, forConcept(laterGuided).slice(0, 5));
+  await page.getByRole("button", { name: "Next distinction" }).click();
   await expect(guide).toBeFocused();
-  await expect(distinction.locator("option:checked")).toHaveText(
-    "Budget vs resource efficiency",
-  );
-  await guide.getByRole("button", { name: "Start 3 questions" }).click();
+  await expect(distinction).toHaveValue(nextGuided);
+  await guide.getByRole("button", { name: /^Start / }).click();
   await expect(page.getByRole("region", { name: "Question" })).toContainText(
-    "The development budget must not exceed $750,000.",
+    firstQuestion(forConcept(nextGuided)).stages[0].statement,
   );
 });
 
@@ -146,20 +219,20 @@ test("Guided practice introduces the first distinction before play", async ({
 }) => {
   await keepBankOrder(page);
   await page.goto("/#/activities/drivers-ed");
-  await page
-    .getByLabel("Practice mode")
-    .selectOption({ label: "Guided practice" });
+  await page.getByLabel("Practice mode").selectOption("guided");
   const guide = page.getByRole("region", { name: "Choose a session" });
-  await expect(guide).toContainText("Function vs quality");
-  await expect(guide).toContainText(
-    "Distinguish what the system does from how well it does it.",
+  await expect(guide.getByLabel("Distinction", { exact: true })).toHaveValue(
+    firstGuided,
   );
+  const concept = taxonomy.concepts[firstGuided];
+  if (!concept) throw new Error(`Missing guided concept: ${firstGuided}`);
+  await expect(guide).toContainText(concept.definition);
   const question = page.getByRole("region", { name: "Question" });
   await expect(question).toBeHidden();
-  await guide.getByRole("button", { name: "Start 5 questions" }).click();
+  await guide.getByRole("button", { name: /^Start / }).click();
   await expect(question).toBeFocused();
   await expect(question).toContainText(
-    "95% of product searches must complete within 300 milliseconds",
+    firstQuestion(forConcept(firstGuided)).stages[0].statement,
   );
   await expect(guide).toBeHidden();
 });
@@ -167,85 +240,47 @@ test("Guided practice introduces the first distinction before play", async ({
 test("Focused practice can select a quality attribute subtype", async ({
   page,
 }) => {
+  test.setTimeout(Math.max(30_000, smallSubtype.questions.length * 500));
   await keepBankOrder(page);
   await page.goto("/#/activities/drivers-ed");
-  await page
-    .getByLabel("Practice mode")
-    .selectOption({ label: "Focused practice" });
+  await page.getByLabel("Practice mode").selectOption("focused");
   await page
     .getByLabel("Focused practice")
-    .selectOption({ label: "Performance" }, { timeout: 2000 });
-  await page.getByRole("button", { name: "Start 2 questions" }).click();
-  const question = page.getByRole("region", { name: "Question" });
-  const quality = page.getByRole("button", { name: "Quality attribute" });
-  await expect(question).toContainText(
-    "95% of product searches must complete within 300 milliseconds",
-  );
-  await quality.click();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(question).toContainText(
-    "compute consumption must remain below 50 vCPU-hours per day",
-  );
-  await quality.click();
-  await page.getByRole("button", { name: "Finish" }).click();
-  await expect(
-    page.getByRole("region", { name: "Practice complete" }),
-  ).toContainText("You classified 2 practice questions.");
+    .selectOption(`qa-subtype:${smallSubtype.subtype}`);
+  await startContinuousPractice(page);
+  await completeExpectedSession(page, smallSubtype.questions);
 });
 
 test("Focused practice can select a concept", async ({ page }) => {
+  await keepBankOrder(page);
   await page.goto("/#/activities/drivers-ed");
-  await page
-    .getByLabel("Practice mode")
-    .selectOption({ label: "Focused practice" });
+  await page.getByLabel("Practice mode").selectOption("focused");
   await page
     .getByLabel("Focused practice")
-    .selectOption({ label: "Delivery vs response time" }, { timeout: 2000 });
-  await page
-    .getByRole("button", { name: "Start 1 question", exact: true })
-    .click();
-  await expect(page.getByRole("region", { name: "Question" })).toContainText(
-    "During normal load, 95% of product searches must complete within 300 milliseconds.",
-  );
-  await page.getByRole("button", { name: "Quality attribute" }).click();
-  await page.getByRole("button", { name: "Finish" }).click();
-  await expect(
-    page.getByRole("region", { name: "Practice complete" }),
-  ).toContainText("You classified 1 practice question.");
+    .selectOption(`concept:${laterGuided}`);
+  await page.getByRole("button", { name: /^Start / }).click();
+  await completeExpectedSession(page, forConcept(laterGuided).slice(0, 5));
 });
 
 test("Focused practice limits a session to the selected classification", async ({
   page,
 }) => {
+  test.setTimeout(Math.max(30_000, qualityQuestions.length * 500));
+  await keepBankOrder(page);
   await page.goto("/#/activities/drivers-ed");
-  await page
-    .getByLabel("Practice mode")
-    .selectOption({ label: "Focused practice" });
-  await page
-    .getByLabel("Focused practice")
-    .selectOption({ label: "Quality attribute" }, { timeout: 2000 });
-  await page.getByRole("button", { name: "Start 4 questions" }).click();
-  const feedback = page.getByRole("region", { name: "Feedback" });
-  for (let number = 1; number <= 4; number++) {
-    await page.getByRole("button", { name: "Quality attribute" }).click();
-    await expect(feedback.getByText("Correct", { exact: true })).toBeVisible();
-    await feedback
-      .getByRole("button", {
-        name: number === 4 ? "Finish" : "Next",
-        exact: true,
-      })
-      .click();
-  }
-  const summary = page.getByRole("region", { name: "Practice complete" });
-  await expect(summary).toContainText("You classified 4 practice questions.");
+  await page.getByLabel("Practice mode").selectOption("focused");
+  await page.getByLabel("Focused practice").selectOption("classification:QA");
+  await startContinuousPractice(page);
+  await completeExpectedSession(page, qualityQuestions);
   await expect(
-    summary.getByRole("button", { name: /Continue with/ }),
+    page.getByRole("button", { name: /Continue with/ }),
   ).toBeHidden();
 });
 
 test("a session can extend through the remaining questions without repeats", async ({
   page,
 }) => {
+  test.setTimeout(Math.max(30_000, approvedQuestionCount * 500));
   await page.goto("/#/activities/drivers-ed");
   await page.getByRole("radio", { name: "Standard · 10" }).check();
   await page.getByRole("button", { name: "Start 10 questions" }).click();
@@ -254,7 +289,9 @@ test("a session can extend through the remaining questions without repeats", asy
   const seen = new Set<string>();
   let answered = 0;
 
-  for (const limit of [10, 15, 16]) {
+  while (answered < approvedQuestionCount) {
+    const limit =
+      answered === 0 ? 10 : Math.min(answered + 5, approvedQuestionCount);
     if (answered > 0) {
       const extra = limit - answered;
       await summary
@@ -266,7 +303,7 @@ test("a session can extend through the remaining questions without repeats", asy
     }
     while (answered < limit) {
       seen.add(await question.innerText());
-      await page.getByRole("button", { name: "Quality attribute" }).click();
+      await answerQualityQuestion(page);
       answered++;
       await page
         .getByRole("button", {
@@ -280,17 +317,18 @@ test("a session can extend through the remaining questions without repeats", asy
     );
   }
 
-  expect(seen.size).toBe(16);
+  expect(seen.size).toBe(approvedQuestionCount);
   await expect(
     summary.getByRole("button", { name: /Continue with/ }),
   ).toBeHidden();
 });
 
 test("Continuous practice can stop after one answer", async ({ page }) => {
+  await keepBankOrder(page);
   await page.goto("/#/activities/drivers-ed");
   await startContinuousPractice(page);
 
-  await page.getByRole("button", { name: "Quality attribute" }).click();
+  await answerQualityQuestion(page);
   const feedback = page.getByRole("region", { name: "Feedback" });
   await feedback.getByRole("button", { name: "Stop session" }).click();
 
@@ -303,28 +341,27 @@ test("Continuous practice can stop after one answer", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("Extended practice shows the available count and finishes at the end of a short bank", async ({
-  page,
-}) => {
+test("Extended practice finishes after twenty questions", async ({ page }) => {
   await page.goto("/#/activities/drivers-ed");
   await page.getByRole("radio", { name: "Extended · 20" }).check();
   await expect(
-    page.getByRole("status").filter({ hasText: "16 questions available" }),
-  ).toHaveText("16 questions available");
-  await page.getByRole("button", { name: "Start 16 questions" }).click();
-  const quality = page.getByRole("button", { name: "Quality attribute" });
-  for (let number = 1; number <= 16; number++) {
-    await quality.click();
+    page
+      .getByRole("status")
+      .filter({ hasText: `${approvedQuestionCount} questions available` }),
+  ).toHaveText(`${approvedQuestionCount} questions available`);
+  await page.getByRole("button", { name: "Start 20 questions" }).click();
+  for (let number = 1; number <= 20; number++) {
+    await answerQualityQuestion(page);
     await page
       .getByRole("button", {
-        name: number === 16 ? "Finish" : "Next",
+        name: number === 20 ? "Finish" : "Next",
         exact: true,
       })
       .click();
   }
   await expect(
     page.getByRole("region", { name: "Practice complete" }),
-  ).toContainText("You classified 16 practice questions.");
+  ).toContainText("You classified 20 practice questions.");
 });
 
 test("Standard practice finishes after ten questions", async ({ page }) => {
@@ -332,10 +369,9 @@ test("Standard practice finishes after ten questions", async ({ page }) => {
   await page.getByRole("radio", { name: "Standard · 10" }).check();
   await page.getByRole("button", { name: "Start 10 questions" }).click();
 
-  const quality = page.getByRole("button", { name: "Quality attribute" });
   const feedback = page.getByRole("region", { name: "Feedback" });
   for (let number = 1; number <= 10; number++) {
-    await quality.click();
+    await answerQualityQuestion(page);
     await feedback
       .getByRole("button", {
         name: number === 10 ? "Finish" : "Next",
@@ -366,7 +402,7 @@ test("Quick practice finishes after five distinct questions", async ({
   await expect(question).toBeFocused();
   for (let number = 1; number <= 5; number++) {
     questions.add(await question.innerText());
-    await page.getByRole("button", { name: "Quality attribute" }).click();
+    await answerQualityQuestion(page);
     await expect(feedback).toBeVisible();
     await expect(summary).toBeHidden();
     await feedback
@@ -382,23 +418,32 @@ test("Quick practice finishes after five distinct questions", async ({
   await expect(summary).toBeFocused();
 });
 
-test("the default learner build runs the approved M1 practice bank", async ({
+test("the default learner build runs the approved practice bank", async ({
+  page,
+}) => {
+  test.setTimeout(Math.max(30_000, approvedQuestionCount * 500));
+  await keepBankOrder(page);
+  await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
+  await completeExpectedSession(page, approvedQuestions);
+  await expect(
+    page.getByRole("region", { name: "Practice complete" }),
+  ).toContainText(
+    `You classified ${approvedQuestionCount} practice questions.`,
+  );
+});
+
+test("a swiped statement stays clear of the answer button", async ({
   page,
 }) => {
   await keepBankOrder(page);
   await page.goto("/#/activities/drivers-ed");
-  await startContinuousPractice(page);
-
+  await page.getByRole("button", { name: "Start 5 questions" }).click();
   const question = page.getByRole("region", { name: "Question" });
-  const feedback = page.getByRole("region", { name: "Feedback" });
+  const statement = question.getByText(firstApproved.stages[0].statement, {
+    exact: true,
+  });
   const quality = page.getByRole("button", { name: "Quality attribute" });
-  const next = feedback.getByRole("button", { name: "Next", exact: true });
-
-  const statement = question.getByText(
-    "During normal load, 95% of product searches must complete within 300 milliseconds.",
-    { exact: true },
-  );
-  await expect(statement).toBeVisible();
   const center = await question.evaluate((element) => {
     const { x, y, width, height } = element.getBoundingClientRect();
     return { x: x + width / 2, y: y + height / 2 };
@@ -417,32 +462,19 @@ test("the default learner build runs the approved M1 practice bank", async ({
   );
   expect(statementRight).toBeLessThan(buttonLeft);
   await page.mouse.up();
-  await expect(feedback.getByText("Correct", { exact: true })).toBeVisible();
-  await expect(
-    feedback.getByRole("link", { name: "Report a classification issue" }),
-  ).toBeHidden();
-  await expect(feedback).toContainText(
-    "Define “normal load” before measuring whether searches meet it.",
+  await expect(page.getByRole("region", { name: "Feedback" })).toContainText(
+    firstApproved.stages[0].feedback.QA.rationale,
   );
-
-  for (let remaining = 15; remaining > 0; remaining--) {
-    await next.click();
-    await quality.click();
-  }
-
-  await feedback.getByRole("button", { name: "Finish", exact: true }).click();
-  await expect(
-    page.getByRole("region", { name: "Practice complete" }),
-  ).toContainText("You classified 16 practice questions.");
 });
 
 test("each practice run keeps one shuffled order with no repeated questions", async ({
   page,
 }) => {
+  // This test traverses the entire approved bank three times.
+  test.setTimeout(Math.max(60_000, approvedQuestionCount * 1000));
   await page.goto("/");
   const question = page.getByRole("region", { name: "Question" });
   const feedback = page.getByRole("region", { name: "Feedback" });
-  const quality = page.getByRole("button", { name: "Quality attribute" });
   const setDraw = (draw: number) =>
     page.evaluate((value) => {
       Math.random = () => value;
@@ -458,9 +490,9 @@ test("each practice run keeps one shuffled order with no repeated questions", as
     await setDraw(laterDraw);
 
     const order = [];
-    for (let remaining = 16; remaining > 0; remaining--) {
+    for (let remaining = approvedQuestionCount; remaining > 0; remaining--) {
       order.push(await question.innerText());
-      await quality.click();
+      await answerQualityQuestion(page);
       await feedback
         .getByRole("button", {
           name: remaining > 1 ? "Next" : "Finish",
@@ -483,8 +515,34 @@ test("each practice run keeps one shuffled order with no repeated questions", as
   const sameStart = await completeRun(0, 0.999999);
   const differentStart = await completeRun(0.999999, 0.999999);
 
-  expect(new Set(first).size).toBe(16);
+  expect(new Set(first).size).toBe(approvedQuestionCount);
   expect(sameStart).toEqual(first);
   expect(differentStart).not.toEqual(first);
   expect([...differentStart].sort()).toEqual([...first].sort());
 });
+
+for (const { subtype, questions } of subtypePools) {
+  test(`Focused practice exposes the authored ${subtype} pool`, async ({
+    page,
+  }) => {
+    await keepBankOrder(page);
+    await page.goto("/#/activities/drivers-ed");
+    await page.getByLabel("Practice mode").selectOption("focused");
+    await page
+      .getByLabel("Focused practice")
+      .selectOption(`qa-subtype:${subtype}`);
+    const count = Math.min(5, questions.length);
+    await page
+      .getByRole("button", {
+        name: `Start ${count} ${count === 1 ? "question" : "questions"}`,
+        exact: true,
+      })
+      .click();
+    await completeExpectedSession(page, questions.slice(0, count));
+    await expect(
+      page.getByRole("region", { name: "Practice complete" }),
+    ).toContainText(
+      `You classified ${count} practice ${count === 1 ? "question" : "questions"}.`,
+    );
+  });
+}

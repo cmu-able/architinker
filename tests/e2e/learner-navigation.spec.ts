@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { authoredBank, approvedQuestions } from "./authored-bank.ts";
 import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
 test.use({ baseURL: "http://127.0.0.1:4174" });
@@ -17,6 +18,13 @@ test("the instructor report link opens a new tab with the prefilled stage refere
   await keepBankOrder(page);
   await page.goto("/#/activities/drivers-ed");
   await page.getByRole("button", { name: "Start 5 questions" }).click();
+  const question = approvedQuestions[0];
+  if (!question)
+    throw new Error("The learner bank must contain an approved question.");
+  const stage = question.stages[0];
+  await expect(page.getByRole("region", { name: "Question" })).toContainText(
+    stage.statement,
+  );
   const report = page.getByRole("link", {
     name: "Report a classification issue",
   });
@@ -33,7 +41,7 @@ test("the instructor report link opens a new tab with the prefilled stage refere
   const url = new URL(responder.url());
   expect(url.origin + url.pathname).toBe(form);
   expect(url.searchParams.get("entry.123")).toBe(
-    "During normal load, 95% of product searches must complete within 300 milliseconds.\n\nar-003 · rev 1 · stage initial · bank m1-initial · accepted QA",
+    `${stage.statement}\n\n${question.id} · rev ${question.revision} · stage ${stage.id} · bank ${authoredBank.bank_version} · accepted ${stage.accepted.join(", ")}`,
   );
   await expect(page.getByRole("region", { name: "Feedback" })).toBeVisible();
 });
