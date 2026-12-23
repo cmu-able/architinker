@@ -131,19 +131,40 @@ function PracticeView({
   initial: SavedSession | null;
   storageUnavailable: boolean;
 }) {
-  const [guide, setGuide] = useState(initial?.guide ?? currentGuide);
+  const pinned = initial?.sessionLength != null ? initial : null;
+  const [guide, setGuide] = useState(pinned?.guide ?? currentGuide);
   const [bankVersion, setBankVersion] = useState(
-    initial?.bankVersion ?? currentBankVersion,
+    pinned?.bankVersion ?? currentBankVersion,
   );
   const [sessionId, setSessionId] = useState(
     () => initial?.sessionId ?? crypto.randomUUID(),
   );
   const [bankOrder, setBankOrder] = useState<readonly ClassificationQuestion[]>(
-    initial?.bankOrder ?? questions,
+    pinned?.bankOrder ?? questions,
   );
-  const [focus, setFocus] = useState(initial?.focus ?? "");
-  const [mode, setMode] = useState<PracticeMode>(initial?.mode ?? "mixed");
-  const [guidedIndex, setGuidedIndex] = useState(initial?.guidedIndex ?? 0);
+  const [focus, setFocus] = useState(
+    pinned?.focus ??
+      (initial?.focus &&
+      questions.some((question) =>
+        matchesPracticeFocus(question, initial.focus),
+      )
+        ? initial.focus
+        : ""),
+  );
+  const [mode, setMode] = useState<PracticeMode>(
+    !pinned && initial?.mode === "guided" && currentGuide.length === 0
+      ? "mixed"
+      : (initial?.mode ?? "mixed"),
+  );
+  const [guidedIndex, setGuidedIndex] = useState(
+    pinned?.guidedIndex ??
+      Math.max(
+        0,
+        currentGuide.findIndex(
+          ({ id }) => id === initial?.guide[initial.guidedIndex]?.id,
+        ),
+      ),
+  );
   const guided = mode === "guided" ? guide[guidedIndex] : undefined;
   const nextGuided = guide[guidedIndex + 1];
   const [requestedLength, setRequestedLength] = useState<number>(
@@ -362,9 +383,21 @@ function PracticeView({
     if (!event.repeat) advance();
   }
 
-  function chooseAnotherSession() {
+  function chooseAnotherSession(distinctionId = guided?.id) {
     setBankVersion(currentBankVersion);
     setGuide(currentGuide);
+    setGuidedIndex(
+      Math.max(
+        0,
+        currentGuide.findIndex(({ id }) => id === distinctionId),
+      ),
+    );
+    if (mode === "guided" && currentGuide.length === 0) setMode("mixed");
+    if (
+      focus &&
+      !questions.some((question) => matchesPracticeFocus(question, focus))
+    )
+      setFocus("");
     setBankOrder(questions);
     setSessionId(crypto.randomUUID());
     setSessionLength(undefined);
@@ -664,14 +697,13 @@ function PracticeView({
             <button
               type="button"
               onClick={() => {
-                setGuidedIndex(guidedIndex + 1);
-                chooseAnotherSession();
+                chooseAnotherSession(nextGuided.id);
               }}
             >
               Next distinction
             </button>
           )}
-          <button type="button" onClick={chooseAnotherSession}>
+          <button type="button" onClick={() => chooseAnotherSession()}>
             Choose another session
           </button>
         </section>
