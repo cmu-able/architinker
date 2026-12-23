@@ -1,6 +1,6 @@
 # M3 review — Local progress and offline practice
 
-M3 is implemented for owner review. M4 remains deferred.
+M3 was approved by the owner on 2026-12-23. M4 remains deferred.
 
 ## Review the stack
 
