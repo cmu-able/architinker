@@ -4,7 +4,7 @@ ArchiTinker is a suite for formative software architecture practice. Driver’s 
 
 ## Local development
 
-Use Node **24.24.0** and pnpm **10.34.10**. With nvm, run the following from the repository root.
+Use Node **26.15.1** and pnpm **10.34.10**. With nvm, run the following from the repository root.
 
 ```sh
 nvm install
@@ -29,13 +29,33 @@ The development container includes Chromium’s system libraries. On a fresh Lin
 
 `pnpm check` runs formatting, lint, TypeScript checking, architecture conformance, Driver’s Ed content validation, automated tests, a production build, and Chromium navigation smoke tests in desktop and mobile emulation. Run `pnpm check:architecture` for the import boundaries and platform-neutral domain type check, `pnpm test` for the Node tests, or `pnpm format` to apply formatting.
 
+For PDD Kit and LemmaScript, follow the [formal verification setup](docs/formal-verification-setup.md). `pnpm proof:setup` installs the pinned tools, `pnpm proof:spec` checks the outcome contract's examples and rejects false claims, and `pnpm proof:check` proves the classification-outcome function used by the activity. The [verification assessment](docs/verification.md) records coverage, assumptions, and remaining targets. Proof checks currently run separately from application CI.
+
 ## Driver’s Ed content
 
 Run `pnpm dev`, open Driver’s Ed, choose your practice mode and length, and select **Start**. Each practice run shuffles the bank once and presents each question once. Swipe or use the arrows or answer buttons to classify a statement. From feedback, choose **Next** to advance or **Stop session** to see the summary. The summary offers more practice if questions remain. The default development server and learner build both use the approved bank. Run `pnpm dev --mode drivers-ed-preview` for the two synthetic questions used in interaction tests.
 
+Sessions and committed answers save in IndexedDB on this browser. Reload restores
+the saved question, feedback, or summary, including contextual stages and session
+extensions. Progress is device-local; wait for a completed save before closing
+the page. **Local progress** on session selection and summaries explains browser
+storage limitations and offers a confirmed reset. Failed saves show a warning
+and retry action; practice remains available.
+
+For offline practice, run `pnpm build` and `pnpm --filter @architinker/learner preview`.
+Wait for **Offline practice is ready on this browser** on home or session
+selection, then disconnect and reload. The Vite development server does not
+register a service worker. New app versions wait while a session is active;
+**Update app** appears on home or after stopping/finishing and saving a session.
+See the [M3 review guide](docs/m3-review.md) for the demo and limitations.
+
 The preview uses provisional swipe thresholds. A swipe needs at least 48 CSS pixels of travel along its primary axis, which must be at least 1.5 times the travel along the other axis.
 
 Run `pnpm content:validate` to validate the default YAML bank. The [content authoring notes](content/drivers-ed/README.md) show how to build a bundle, export JSON Schema, and reproduce a validation failure.
+
+## Instructor pilot feedback
+
+Set `DRIVERS_ED_REPORT_FORM` on `pnpm dev` or `pnpm build` for the instructor pilot. Use a Google Forms prefilled responder link with `PILOT_QUESTION_REFERENCE` in the **Question wording and reference** paragraph field. Driver’s Ed fills that field with the prompt, any context shown with that stage, and the question ID, revision, stage, bank version, and accepted classification. The feedback card shows **Report a classification issue** when the setting is present. Review responses in the form’s private linked spreadsheet.
 
 ## Static build
 

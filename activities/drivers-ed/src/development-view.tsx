@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -14,6 +15,13 @@ import {
   type Category,
   type ClassificationQuestion,
 } from "./domain/classification.ts";
+import {
+  resumeSession,
+  progressWritesDisabled,
+  resetProgress,
+  saveSession,
+  type SavedSession,
+} from "./persistence/progress-store.ts";
 import "./development-view.css";
 
 const answerControls = [
@@ -80,21 +88,107 @@ function focusLabel(id: string) {
   return id.charAt(0).toUpperCase() + id.slice(1).replaceAll("-", " ");
 }
 
-export function DriversEdDevelopmentView({
-  questions = [],
-  guide = [],
-}: {
+type PracticeProps = {
   questions?: readonly ClassificationQuestion[];
   guide?: readonly { readonly id: string; readonly definition: string }[];
+  bankVersion?: string;
+  onUpdateSafetyChange?: (safe: boolean) => void;
+};
+
+export function DriversEdDevelopmentView(props: PracticeProps) {
+  const [generation, setGeneration] = useState(0);
+  const [loaded, setLoaded] = useState<{
+    session: SavedSession | null;
+    error: boolean;
+  }>();
+  useEffect(() => {
+    let active = true;
+    resumeSession().then(
+      (session) => {
+        if (active) setLoaded({ session, error: false });
+      },
+      () => {
+        if (active) setLoaded({ session: null, error: true });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (!loaded) return <p role="status">Loading local progress…</p>;
+  return (
+    <PracticeView
+      {...props}
+      key={generation}
+      focusAfterReset={generation > 0}
+      onReset={async (onBlocked) => {
+        await resetProgress(onBlocked);
+        setLoaded({ session: null, error: false });
+        setGeneration((value) => value + 1);
+      }}
+      initial={loaded.session}
+      storageUnavailable={loaded.error || progressWritesDisabled()}
+    />
+  );
+}
+
+function PracticeView({
+  questions = [],
+  guide: currentGuide = [],
+  bankVersion: currentBankVersion = "development",
+  initial,
+  storageUnavailable,
+  onReset,
+  focusAfterReset,
+  onUpdateSafetyChange,
+}: PracticeProps & {
+  initial: SavedSession | null;
+  storageUnavailable: boolean;
+  onReset: (onBlocked: () => void) => Promise<void>;
+  focusAfterReset: boolean;
 }) {
-  const [bankOrder, setBankOrder] = useState(questions);
-  const [focus, setFocus] = useState("");
-  const [mode, setMode] = useState<PracticeMode>("mixed");
-  const [guidedIndex, setGuidedIndex] = useState(0);
+  const pinned = initial?.sessionLength != null ? initial : null;
+  const [guide, setGuide] = useState(pinned?.guide ?? currentGuide);
+  const [bankVersion, setBankVersion] = useState(
+    pinned?.bankVersion ?? currentBankVersion,
+  );
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetBlocked, setResetBlocked] = useState(false);
+  const [resetError, setResetError] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [sessionId, setSessionId] = useState(
+    () => initial?.sessionId ?? crypto.randomUUID(),
+  );
+  const [bankOrder, setBankOrder] = useState<readonly ClassificationQuestion[]>(
+    pinned?.bankOrder ?? questions,
+  );
+  const [focus, setFocus] = useState(
+    pinned?.focus ??
+      (initial?.focus &&
+      questions.some((question) =>
+        matchesPracticeFocus(question, initial.focus),
+      )
+        ? initial.focus
+        : ""),
+  );
+  const [mode, setMode] = useState<PracticeMode>(
+    !pinned && initial?.mode === "guided" && currentGuide.length === 0
+      ? "mixed"
+      : (initial?.mode ?? "mixed"),
+  );
+  const [guidedIndex, setGuidedIndex] = useState(
+    pinned?.guidedIndex ??
+      Math.max(
+        0,
+        currentGuide.findIndex(
+          ({ id }) => id === initial?.guide[initial.guidedIndex]?.id,
+        ),
+      ),
+  );
   const guided = mode === "guided" ? guide[guidedIndex] : undefined;
   const nextGuided = guide[guidedIndex + 1];
   const [requestedLength, setRequestedLength] = useState<number>(
-    sessionLengths[0].count,
+    initial ? (initial.requestedLength ?? Infinity) : sessionLengths[0].count,
   );
   const concepts = [
     ...new Set(questions.flatMap((question) => question.concepts)),
@@ -113,13 +207,70 @@ export function DriversEdDevelopmentView({
       )
     : bankOrder;
   const startCount = Math.min(requestedLength, practiceOrder.length);
-  const [sessionLength, setSessionLength] = useState<number>();
+  const [sessionLength, setSessionLength] = useState<number | undefined>(
+    initial?.sessionLength ?? undefined,
+  );
   const practiceLength = sessionLength ?? 0;
-  const [practice, setPractice] = useState<PracticeState>({
-    phase: "question",
-    index: 0,
-    stageIndex: 0,
-  });
+  const [practice, setPractice] = useState<PracticeState>(
+    initial?.practice ?? {
+      phase: "question",
+      index: 0,
+      stageIndex: 0,
+    },
+  );
+  const snapshot = useMemo<SavedSession>(
+    () => ({
+      format: 1,
+      sessionId,
+      bankVersion,
+      bankOrder: [...bankOrder],
+      guide: [...guide],
+      focus,
+      mode,
+      guidedIndex,
+      // Session choices are limited to these three finite lengths.
+      requestedLength: Number.isFinite(requestedLength)
+        ? (requestedLength as 5 | 10 | 20)
+        : null,
+      sessionLength: sessionLength ?? null,
+      practice,
+    }),
+    [
+      bankOrder,
+      bankVersion,
+      focus,
+      guide,
+      guidedIndex,
+      mode,
+      practice,
+      requestedLength,
+      sessionId,
+      sessionLength,
+    ],
+  );
+  const [saveResult, setSaveResult] = useState<{
+    snapshot: SavedSession;
+    status: "saved" | "failed";
+  }>();
+  const saveStatus = storageUnavailable
+    ? "failed"
+    : saveResult?.snapshot === snapshot
+      ? saveResult.status
+      : "saving";
+  useEffect(() => {
+    let active = true;
+    saveSession(snapshot).then(
+      () => {
+        if (active) setSaveResult({ snapshot, status: "saved" });
+      },
+      () => {
+        if (active) setSaveResult({ snapshot, status: "failed" });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [snapshot, storageUnavailable]);
   const { phase, index, stageIndex } = practice;
   const extensionCount = Math.min(extensionSize, practiceOrder.length - index);
   const answer = phase === "feedback" ? practice.answer : undefined;
@@ -146,11 +297,19 @@ export function DriversEdDevelopmentView({
   useEffect(() => {
     if (
       sessionLength !== undefined ||
-      previousSessionLength.current !== undefined
+      previousSessionLength.current !== undefined ||
+      focusAfterReset
     )
       card.current?.focus();
     previousSessionLength.current = sessionLength;
-  }, [phase, index, stageIndex, sessionLength]);
+  }, [phase, index, stageIndex, sessionLength, focusAfterReset]);
+
+  useEffect(() => {
+    onUpdateSafetyChange?.(
+      (sessionLength === undefined || phase === "complete") &&
+        saveStatus === "saved",
+    );
+  }, [onUpdateSafetyChange, sessionLength, phase, saveStatus]);
 
   function clearSwipe() {
     if (!swipeStart.current) return;
@@ -251,7 +410,23 @@ export function DriversEdDevelopmentView({
     if (!event.repeat) advance();
   }
 
-  function chooseAnotherSession() {
+  function chooseAnotherSession(distinctionId = guided?.id) {
+    setBankVersion(currentBankVersion);
+    setGuide(currentGuide);
+    setGuidedIndex(
+      Math.max(
+        0,
+        currentGuide.findIndex(({ id }) => id === distinctionId),
+      ),
+    );
+    if (mode === "guided" && currentGuide.length === 0) setMode("mixed");
+    if (
+      focus &&
+      !questions.some((question) => matchesPracticeFocus(question, focus))
+    )
+      setFocus("");
+    setBankOrder(questions);
+    setSessionId(crypto.randomUUID());
     setSessionLength(undefined);
     setPractice({ phase: "question", index: 0, stageIndex: 0 });
   }
@@ -259,11 +434,37 @@ export function DriversEdDevelopmentView({
   return (
     <div className="drivers-ed">
       <h1 className="drivers-ed-title">Driver’s Ed</h1>
+      <p
+        className="drivers-ed-save-status"
+        data-failed={saveStatus === "failed"}
+        role="status"
+      >
+        {saveStatus === "saving"
+          ? "Saving progress…"
+          : saveStatus === "saved"
+            ? "Progress saved on this device."
+            : "Progress could not be saved. You can practice, but reloading may lose progress."}
+      </p>
+      {saveStatus === "failed" && !storageUnavailable && (
+        <button
+          type="button"
+          onClick={() => {
+            setSaveResult(undefined);
+            saveSession(snapshot).then(
+              () => setSaveResult({ snapshot, status: "saved" }),
+              () => setSaveResult({ snapshot, status: "failed" }),
+            );
+          }}
+        >
+          Retry save
+        </button>
+      )}
       {bankOrder.length === 0 && (
         <p role="note">Practice is unavailable in this build.</p>
       )}
       {sessionLength === undefined && bankOrder.length > 0 && (
         <section
+          inert={resetting}
           className="drivers-ed-card drivers-ed-session"
           aria-labelledby="drivers-ed-session-title"
           ref={card}
@@ -393,6 +594,7 @@ export function DriversEdDevelopmentView({
       )}
       {stage && (
         <div
+          inert={resetting}
           className="drivers-ed-board"
           role="group"
           aria-label="Classification"
@@ -448,6 +650,16 @@ export function DriversEdDevelopmentView({
                   </button>
                 )}
               </div>
+              {stage.instructorReportUrl && (
+                <a
+                  className="drivers-ed-report-link"
+                  href={stage.instructorReportUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Report a classification issue
+                </a>
+              )}
             </section>
           ) : (
             <section
@@ -502,6 +714,7 @@ export function DriversEdDevelopmentView({
       )}
       {phase === "complete" && (
         <section
+          inert={resetting}
           className="drivers-ed-card drivers-ed-complete"
           ref={card}
           tabIndex={-1}
@@ -528,17 +741,76 @@ export function DriversEdDevelopmentView({
             <button
               type="button"
               onClick={() => {
-                setGuidedIndex(guidedIndex + 1);
-                chooseAnotherSession();
+                chooseAnotherSession(nextGuided.id);
               }}
             >
               Next distinction
             </button>
           )}
-          <button type="button" onClick={chooseAnotherSession}>
+          <button type="button" onClick={() => chooseAnotherSession()}>
             Choose another session
           </button>
         </section>
+      )}
+      {(sessionLength === undefined ||
+        phase === "complete" ||
+        storageUnavailable) && (
+        <details className="drivers-ed-local-settings">
+          <summary>Local progress</summary>
+          <p>
+            Progress stays in this browser and does not sync across devices.
+            Clearing browser data or low storage space may remove it.
+          </p>
+          {confirmReset ? (
+            <div>
+              <p>
+                Delete all saved Driver’s Ed sessions and answers on this
+                browser?
+              </p>
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={async () => {
+                  setResetting(true);
+                  setResetError(false);
+                  try {
+                    await onReset(() => setResetBlocked(true));
+                  } catch {
+                    setResetError(true);
+                    setResetBlocked(false);
+                    setResetting(false);
+                  }
+                }}
+              >
+                Delete local progress
+              </button>
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={() => setConfirmReset(false)}
+              >
+                Keep progress
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setConfirmReset(true)}>
+              Reset local progress
+            </button>
+          )}
+          {resetting && (
+            <p role="status">
+              {resetBlocked
+                ? "Close other ArchiTinker tabs to finish deleting local progress."
+                : "Deleting local progress…"}
+            </p>
+          )}
+          {resetError && (
+            <p role="alert">
+              Local progress could not be deleted. Try again when browser
+              storage is available.
+            </p>
+          )}
+        </details>
       )}
     </div>
   );

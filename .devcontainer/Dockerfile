@@ -1,4 +1,4 @@
-FROM node:24.24.0-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+FROM node:26.15.1-bookworm@sha256:46b1474ea201f33d5e7e48161021d9951de265d886ec0e638ebfb430ac3e84be
 
 COPY package.json /tmp/architinker-package.json
 RUN npm install --global "$(node -p "require('/tmp/architinker-package.json').packageManager")" \

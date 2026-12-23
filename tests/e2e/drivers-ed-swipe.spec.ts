@@ -72,6 +72,11 @@ test("previews clear swipes and commits only when the learner releases", async (
     await expect(feedback).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await expect(explanation).toBeVisible();
+    await feedback.getByRole("button", { name: "Stop session" }).click();
+    await page.getByRole("button", { name: "Choose another session" }).click();
+    await expect(
+      page.getByText("Progress saved on this device.", { exact: true }),
+    ).toHaveCount(1);
   }
 });
 

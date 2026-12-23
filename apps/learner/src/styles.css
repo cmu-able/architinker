@@ -201,3 +201,36 @@ main:focus-visible {
     border-block-start: 1px solid #364563;
   }
 }
+
+.offline-status {
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.offline-status button {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #6285a9;
+  border-radius: 0.75rem;
+  background: #18263d;
+  color: #d6edff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.offline-status button:focus-visible {
+  outline: 2px solid #84eaff;
+  outline-offset: 3px;
+}
+
+.offline-status summary {
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+  padding-block: 0.5rem;
+  cursor: pointer;
+}
+
+.offline-status summary:focus-visible {
+  outline: 2px solid #84eaff;
+  outline-offset: 3px;
+}

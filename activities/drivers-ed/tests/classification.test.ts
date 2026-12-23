@@ -8,6 +8,7 @@ import {
 } from "../src/domain/classification.ts";
 
 const cancellationRule = {
+  id: "initial",
   statement: "Reservations may be canceled only before departure.",
   accepted: ["FR"],
   defensible: ["BC"],
@@ -33,6 +34,9 @@ test("shuffles all questions once while preserving the input bank", () => {
   const statements = ["Cancel a booking", "List departures", "Issue a refund"];
   const bank = Object.freeze(
     statements.map((statement): ClassificationQuestion => ({
+      id: "synthetic-question",
+      revision: 1,
+      evidence_version: 1,
       concepts: [],
       qa_subtypes: [],
       stages: [{ ...cancellationRule, statement }],
@@ -63,6 +67,9 @@ test("shuffles all questions once while preserving the input bank", () => {
 test("handles empty and single-question banks without drawing randomness", () => {
   const unexpectedDraw = () => assert.fail("No swap is needed");
   const question: ClassificationQuestion = {
+    id: "synthetic-question",
+    revision: 1,
+    evidence_version: 1,
     concepts: [],
     qa_subtypes: [],
     stages: [cancellationRule],

@@ -82,9 +82,35 @@ test("Adaptive practice preview starts a mixed session from the full bank", asyn
   await expect(preview.getByRole("radio")).toHaveCount(4);
   const start = preview.getByRole("button", { name: "Start 5 questions" });
   await expect(start).toBeInViewport({ ratio: 1 });
-  expect(
-    await page.evaluate(() => document.documentElement.scrollHeight),
-  ).toBeLessThanOrEqual(640);
+  await expect(
+    page.getByText("Offline practice is ready on this browser.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  // Exercise a wider fallback font as well as the platform's system UI font.
+  for (const family of ["system-ui, sans-serif", "Verdana, sans-serif"]) {
+    await page.locator("html").evaluate((element, family) => {
+      element.style.fontFamily = family;
+    }, family);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight),
+    ).toBeLessThanOrEqual(640);
+    await expect(start).toBeInViewport({ ratio: 1 });
+    for (const control of [
+      mode,
+      start,
+      ...(await preview.getByRole("radio").all()),
+    ]) {
+      const height = await control.evaluate((element) => {
+        const target =
+          element instanceof HTMLInputElement
+            ? element.closest("label")
+            : element;
+        return target?.getBoundingClientRect().height ?? 0;
+      });
+      expect(height).toBeGreaterThanOrEqual(44);
+    }
+  }
   const question = page.getByRole("region", { name: "Question" });
   await expect(question).toBeHidden();
   await start.click();
@@ -315,12 +341,22 @@ test("Continuous practice can stop after one answer", async ({ page }) => {
 test("Extended practice finishes after twenty questions", async ({ page }) => {
   await page.goto("/#/activities/drivers-ed");
   await page.getByRole("radio", { name: "Extended · 20" }).check();
+<<<<<<< HEAD
   await expect(page.getByRole("status")).toHaveText(
     `${approvedQuestionCount} questions available`,
   );
   await page.getByRole("button", { name: "Start 20 questions" }).click();
   for (let number = 1; number <= 20; number++) {
     await answerQualityQuestion(page);
+=======
+  await expect(
+    page.getByRole("status").filter({ hasText: "16 questions available" }),
+  ).toHaveText("16 questions available");
+  await page.getByRole("button", { name: "Start 16 questions" }).click();
+  const quality = page.getByRole("button", { name: "Quality attribute" });
+  for (let number = 1; number <= 16; number++) {
+    await quality.click();
+>>>>>>> origin/main
     await page
       .getByRole("button", {
         name: number === 20 ? "Finish" : "Next",
@@ -428,6 +464,9 @@ test("the default learner build runs the approved practice bank", async ({
   expect(statementRight).toBeLessThan(buttonLeft);
   await page.mouse.up();
   await expect(feedback.getByText("Correct", { exact: true })).toBeVisible();
+  await expect(
+    feedback.getByRole("link", { name: "Report a classification issue" }),
+  ).toBeHidden();
   await expect(feedback).toContainText(
     "Define “normal load” before measuring whether searches meet it.",
   );
@@ -481,6 +520,10 @@ test("each practice run keeps one shuffled order with no repeated questions", as
     await expect(
       page.getByRole("region", { name: "Practice complete" }),
     ).toBeVisible();
+    await page.getByRole("button", { name: "Choose another session" }).click();
+    await expect(
+      page.getByText("Progress saved on this device.", { exact: true }),
+    ).toHaveCount(1);
     await page.getByRole("link", { name: "Back to activities" }).click();
     return order;
   }

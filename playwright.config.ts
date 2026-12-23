@@ -19,6 +19,10 @@ export default defineConfig({
     {
       command: "pnpm dev --host 127.0.0.1 --port 4174 --strictPort",
       url: "http://127.0.0.1:4174",
+      env: {
+        DRIVERS_ED_REPORT_FORM:
+          "https://docs.google.com/forms/d/e/synthetic-form/viewform?usp=pp_url&entry.123=PILOT_QUESTION_REFERENCE",
+      },
     },
     {
       command:
