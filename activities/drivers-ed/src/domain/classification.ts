@@ -1,13 +1,20 @@
+import {
+  classificationOutcome as evaluateClassificationOutcome,
+  type Category,
+  type ClassificationAnswers,
+  type ClassificationOutcome,
+} from "./classification-outcome.ts";
+
+export type { Category } from "./classification-outcome.ts";
+
 export const categoryLabels = {
   TC: "Technical constraint",
   BC: "Business constraint",
   FR: "Functional requirement",
   QA: "Quality attribute",
-};
+} satisfies Record<Category, string>;
 
-export type Category = keyof typeof categoryLabels;
-
-export interface ClassificationStage {
+export interface ClassificationStage extends ClassificationAnswers {
   readonly statement: string;
   readonly instructorReportUrl?: string | undefined;
   readonly additional_context?: string | undefined;
@@ -24,6 +31,12 @@ export interface ClassificationQuestion {
   readonly concepts: readonly string[];
   readonly qa_subtypes: readonly string[];
 }
+
+// Keep the activity-facing stage contract and the exact proven function.
+export const classificationOutcome: (
+  stage: ClassificationStage,
+  answer: Category,
+) => ClassificationOutcome = evaluateClassificationOutcome;
 
 export function openingQualitySubtypes(question: ClassificationQuestion) {
   return question.stages[0].accepted.includes("QA") ? question.qa_subtypes : [];
@@ -59,13 +72,4 @@ export function shufflePracticeQuestions(
     [order[index], order[selected]] = [drawn, current];
   }
   return order;
-}
-
-export function classificationOutcome(
-  stage: ClassificationStage,
-  answer: Category,
-) {
-  if (stage.accepted.includes(answer)) return "Correct";
-  if (stage.defensible.includes(answer)) return "Defensible";
-  return "Incorrect";
 }
