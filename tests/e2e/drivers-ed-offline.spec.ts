@@ -170,3 +170,40 @@ test("updating another tab leaves an active contextual item untouched", async ({
     await server.close();
   }
 });
+
+test("an uncontrolled first-visit tab reloads after explicitly activating a waiting update", async ({
+  page,
+  context,
+}) => {
+  const server = await startOfflineServer();
+  try {
+    await page.goto(server.url);
+    await expect(
+      page.getByText("Offline practice is ready on this browser.", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => navigator.serviceWorker.controller === null),
+    ).toBe(true);
+    const controlled = await context.newPage();
+    await controlled.goto(server.url);
+    expect(
+      await controlled.evaluate(
+        () => navigator.serviceWorker.controller !== null,
+      ),
+    ).toBe(true);
+    server.upgrade();
+    await page
+      .getByText("Offline practice is ready on this browser.", { exact: true })
+      .click();
+    await page.getByRole("button", { name: "Check for updates" }).click();
+    await page.getByRole("button", { name: "Update app", exact: true }).click();
+    await expect(
+      page.locator('meta[name="synthetic-release"]'),
+    ).toHaveAttribute("content", "two");
+    await controlled.close();
+  } finally {
+    await server.close();
+  }
+});

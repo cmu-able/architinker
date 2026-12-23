@@ -61,7 +61,7 @@ offline caching, and missing safe update activation. Tests observe the learner U
 and the progress-store interface using synthetic fixtures and real IndexedDB.
 Quota/blocked-storage cases inject failure only at browser API boundaries.
 
-Final verification: `pnpm check` passed with **15 Node tests and 96 browser tests**.
+Final verification: `pnpm check` passed with **15 Node tests and 110 browser tests**.
 It ran formatting, lint, typecheck, architecture, content validation, both builds,
 and desktop/mobile Chromium tests. `git diff --check` passed. The complete check
 was rerun after the recovery fixes and stack rebase.
@@ -77,3 +77,9 @@ The Vite tooling compiler alone skips third-party declaration checking for the
 pinned PWA/Workbox declaration incompatibilities described in the ADR. All strict
 source compiler options remain enabled. Dependency installation reported a
 transitive `glob@11.1.0` deprecation warning.
+
+Review follow-up: current-bank selection and stable guide-ID mapping are covered
+by content-update fixtures. Reset is exclusive and stays pending when deletion
+is blocked; unread storage is protected while memory-only practice survives
+navigation after a read failure. The previously resolved first-visit worker
+activation fix is retained and verified by an uncontrolled-tab regression.
