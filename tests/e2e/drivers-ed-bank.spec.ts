@@ -341,22 +341,14 @@ test("Continuous practice can stop after one answer", async ({ page }) => {
 test("Extended practice finishes after twenty questions", async ({ page }) => {
   await page.goto("/#/activities/drivers-ed");
   await page.getByRole("radio", { name: "Extended · 20" }).check();
-<<<<<<< HEAD
-  await expect(page.getByRole("status")).toHaveText(
-    `${approvedQuestionCount} questions available`,
-  );
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: `${approvedQuestionCount} questions available` }),
+  ).toHaveText(`${approvedQuestionCount} questions available`);
   await page.getByRole("button", { name: "Start 20 questions" }).click();
   for (let number = 1; number <= 20; number++) {
     await answerQualityQuestion(page);
-=======
-  await expect(
-    page.getByRole("status").filter({ hasText: "16 questions available" }),
-  ).toHaveText("16 questions available");
-  await page.getByRole("button", { name: "Start 16 questions" }).click();
-  const quality = page.getByRole("button", { name: "Quality attribute" });
-  for (let number = 1; number <= 16; number++) {
-    await quality.click();
->>>>>>> origin/main
     await page
       .getByRole("button", {
         name: number === 20 ? "Finish" : "Next",
