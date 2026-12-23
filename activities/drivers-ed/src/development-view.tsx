@@ -17,6 +17,7 @@ import {
 } from "./domain/classification.ts";
 import {
   resumeSession,
+  progressWritesDisabled,
   resetProgress,
   saveSession,
   type SavedSession,
@@ -119,13 +120,13 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
       {...props}
       key={generation}
       focusAfterReset={generation > 0}
-      onReset={async () => {
-        await resetProgress();
+      onReset={async (onBlocked) => {
+        await resetProgress(onBlocked);
         setLoaded({ session: null, error: false });
         setGeneration((value) => value + 1);
       }}
       initial={loaded.session}
-      storageUnavailable={loaded.error}
+      storageUnavailable={loaded.error || progressWritesDisabled()}
     />
   );
 }
@@ -141,7 +142,7 @@ function PracticeView({
 }: PracticeProps & {
   initial: SavedSession | null;
   storageUnavailable: boolean;
-  onReset: () => Promise<void>;
+  onReset: (onBlocked: () => void) => Promise<void>;
   focusAfterReset: boolean;
 }) {
   const pinned = initial?.sessionLength != null ? initial : null;
@@ -150,6 +151,7 @@ function PracticeView({
     pinned?.bankVersion ?? currentBankVersion,
   );
   const [confirmReset, setConfirmReset] = useState(false);
+  const [resetBlocked, setResetBlocked] = useState(false);
   const [resetError, setResetError] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [sessionId, setSessionId] = useState(
@@ -254,7 +256,6 @@ function PracticeView({
       ? saveResult.status
       : "saving";
   useEffect(() => {
-    if (storageUnavailable) return;
     let active = true;
     saveSession(snapshot).then(
       () => {
@@ -454,6 +455,7 @@ function PracticeView({
       )}
       {sessionLength === undefined && bankOrder.length > 0 && (
         <section
+          inert={resetting}
           className="drivers-ed-card drivers-ed-session"
           aria-labelledby="drivers-ed-session-title"
           ref={card}
@@ -583,6 +585,7 @@ function PracticeView({
       )}
       {stage && (
         <div
+          inert={resetting}
           className="drivers-ed-board"
           role="group"
           aria-label="Classification"
@@ -702,6 +705,7 @@ function PracticeView({
       )}
       {phase === "complete" && (
         <section
+          inert={resetting}
           className="drivers-ed-card drivers-ed-complete"
           ref={card}
           tabIndex={-1}
@@ -761,9 +765,10 @@ function PracticeView({
                   setResetting(true);
                   setResetError(false);
                   try {
-                    await onReset();
+                    await onReset(() => setResetBlocked(true));
                   } catch {
                     setResetError(true);
+                    setResetBlocked(false);
                     setResetting(false);
                   }
                 }}
@@ -782,6 +787,13 @@ function PracticeView({
             <button type="button" onClick={() => setConfirmReset(true)}>
               Reset local progress
             </button>
+          )}
+          {resetting && (
+            <p role="status">
+              {resetBlocked
+                ? "Close other ArchiTinker tabs to finish deleting local progress."
+                : "Deleting local progress…"}
+            </p>
           )}
           {resetError && (
             <p role="alert">

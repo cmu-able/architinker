@@ -219,10 +219,17 @@ export async function loadSession(): Promise<SavedSession | null> {
 
 // Keep failed local answers in memory until a later transaction saves them.
 let pendingWrite: Promise<void> = Promise.resolve();
+let resetInProgress: Promise<void> | undefined;
 const unsavedAttempts = new Map<string, SavedAttempt>();
 let unsavedSession: SavedSession | undefined;
+let writesDisabled = false;
 
-export function saveSession(value: SavedSession): Promise<void> {
+export function progressWritesDisabled() {
+  return writesDisabled;
+}
+
+export async function saveSession(value: SavedSession): Promise<void> {
+  if (resetInProgress) throw new Error("Local progress reset is pending.");
   const snapshot = savedSessionSchema.parse(value);
   unsavedSession = snapshot;
   if (snapshot.practice.phase === "feedback") {
@@ -246,6 +253,8 @@ export function saveSession(value: SavedSession): Promise<void> {
         occurredAt: new Date().toISOString(),
       });
   }
+  if (writesDisabled)
+    throw new Error("Local writes are disabled until progress is reset.");
   const attempts = [...unsavedAttempts.values()];
   const write = pendingWrite
     .catch(() => {})
@@ -301,7 +310,8 @@ async function persistSession(
   }
 }
 
-export function resetProgress(): Promise<void> {
+export function resetProgress(onBlocked?: () => void): Promise<void> {
+  if (resetInProgress) return resetInProgress;
   const reset = pendingWrite
     .catch(() => {})
     .then(
@@ -311,17 +321,18 @@ export function resetProgress(): Promise<void> {
           request.onsuccess = () => {
             unsavedAttempts.clear();
             unsavedSession = undefined;
+            writesDisabled = false;
             resolve();
           };
           request.onerror = () => reject(request.error);
-          request.onblocked = () =>
-            reject(
-              new Error(
-                "Close other ArchiTinker tabs before resetting progress.",
-              ),
-            );
+          // A blocked delete remains live and cannot be canceled; keep the UI pending.
+          request.onblocked = () => onBlocked?.();
         }),
-    );
+    )
+    .finally(() => {
+      resetInProgress = undefined;
+    });
+  resetInProgress = reset;
   pendingWrite = reset;
   return reset;
 }
@@ -353,5 +364,11 @@ export async function hasResumableSession(): Promise<boolean> {
 // Same-page navigation can resume a failed write without pretending it is durable.
 export async function resumeSession(): Promise<SavedSession | null> {
   await pendingWrite.catch(() => {});
-  return unsavedSession ?? loadSession();
+  if (unsavedSession) return unsavedSession;
+  try {
+    return await loadSession();
+  } catch (error) {
+    writesDisabled = true;
+    throw error;
+  }
 }

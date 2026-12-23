@@ -43,3 +43,10 @@ export/import, analytics queue, or cross-device synchronization is introduced.
 
 The shell queries a public boolean resume-status function; it does not read the
 database or interpret activity records.
+
+Review corrections: reset is exclusive while its IndexedDB deletion is pending;
+saves from the old view are rejected, and its session controls are inert. A
+blocked delete remains pending with close-other-tabs instructions, because
+IndexedDB does not provide cancellation. Only actual success or error completes
+reset. Initial read failure disables durable writes until reset but still records
+new session snapshots and answers in memory for navigation and recovery.

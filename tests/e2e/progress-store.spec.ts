@@ -273,3 +273,115 @@ test("a failed migration reports failure and permits explicit local reset", asyn
   }, moduleUrl);
   expect(result).toEqual({ rejected: true, session: null, attempts: [] });
 });
+
+test("reset stays pending while blocked and rejects concurrent old-session saves", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const result = await page.evaluate(
+    async ({ moduleUrl, snapshot }) => {
+      const store: typeof import("../../activities/drivers-ed/src/persistence/progress-store.ts") =
+        await import(moduleUrl);
+      await store.saveSession(snapshot);
+      const blocker = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open("architinker-drivers-ed", 2);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const originalDelete = indexedDB.deleteDatabase.bind(indexedDB);
+      let notifyBlocked: () => void = () => {};
+      const blocked = new Promise<void>((resolve) => {
+        notifyBlocked = resolve;
+      });
+      indexedDB.deleteDatabase = (name) => {
+        const request = originalDelete(name);
+        request.addEventListener("blocked", notifyBlocked);
+        return request;
+      };
+      let settled = false;
+      const reset = store.resetProgress().then(
+        () => {
+          settled = true;
+        },
+        () => {
+          settled = true;
+        },
+      );
+      await blocked;
+      await Promise.resolve();
+      const concurrentSave = store.saveSession(snapshot).then(
+        () => false,
+        () => true,
+      );
+      await Promise.resolve();
+      const settledWhileBlocked = settled;
+      blocker.close();
+      await reset;
+      const concurrentRejected = await concurrentSave;
+      indexedDB.deleteDatabase = originalDelete;
+      return {
+        settledWhileBlocked,
+        concurrentRejected,
+        attempts: await store.loadAttempts(),
+        session: await store.loadSession(),
+      };
+    },
+    { moduleUrl, snapshot },
+  );
+  expect(result).toEqual({
+    settledWhileBlocked: false,
+    concurrentRejected: true,
+    attempts: [],
+    session: null,
+  });
+});
+
+test("an initial read failure preserves memory progress without overwriting unread records", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const result = await page.evaluate(
+    async ({ moduleUrl, snapshot }) => {
+      const store: typeof import("../../activities/drivers-ed/src/persistence/progress-store.ts") =
+        await import(moduleUrl);
+      await store.saveSession(snapshot);
+      const original = indexedDB.open.bind(indexedDB);
+      indexedDB.open = () => {
+        throw new DOMException("Synthetic read failure", "SecurityError");
+      };
+      try {
+        await store.resumeSession();
+      } catch {
+        /* Expected read failure. */
+      }
+      indexedDB.open = original;
+      let rejected = false;
+      const newSession = { ...snapshot, sessionId: "new-memory-session" };
+      try {
+        await store.saveSession(newSession);
+      } catch {
+        rejected = true;
+      }
+      const memory = await store.resumeSession();
+      const durable = await store.loadSession();
+      const disabled = store.progressWritesDisabled();
+      await store.resetProgress();
+      await store.saveSession(newSession);
+      return {
+        rejected,
+        memory,
+        durable,
+        disabled,
+        enabledAfterReset: !store.progressWritesDisabled(),
+        savedAfterReset: await store.loadSession(),
+      };
+    },
+    { moduleUrl, snapshot },
+  );
+  expect(result.rejected).toBe(true);
+  expect(result.memory?.sessionId).toBe("new-memory-session");
+  expect(result.durable).toEqual(snapshot);
+  expect(result.disabled).toBe(true);
+  expect(result.enabledAfterReset).toBe(true);
+  expect(result.savedAfterReset?.sessionId).toBe("new-memory-session");
+});
