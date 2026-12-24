@@ -93,6 +93,8 @@
 
 .drivers-ed-feedback-header {
   display: flex;
+  justify-content: center;
+  text-align: center;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
@@ -126,11 +128,12 @@
 }
 
 #drivers-ed-outcome {
-  padding: 0.2rem 0.625rem;
-  border-radius: 1rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.5rem;
   background: #353252;
   color: #ded0ff;
-  font-size: 0.8125rem;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.2;
   font-weight: 750;
 }
 
@@ -145,11 +148,21 @@
 }
 
 .drivers-ed-takeaway {
+  margin-block: 1rem;
   padding: 0.625rem 0.75rem;
   border-inline-start: 2px solid #84eaff;
   border-radius: 0.25rem;
   background: #1c3445;
   color: #e0f7ff;
+}
+
+.drivers-ed-takeaway h3 {
+  margin: 0;
+  font-size: 1em;
+}
+
+.drivers-ed-takeaway p {
+  margin-block: 0.5rem 0;
 }
 
 .drivers-ed-complete {

@@ -279,6 +279,9 @@ function PracticeView({
       ? practiceOrder[index]
       : undefined;
   const stage = question?.stages[stageIndex];
+  const qualityLabels = stage?.accepted.includes("QA")
+    ? (question?.qa_subtypes ?? [])
+    : [];
   const hasNextStage =
     question !== undefined && stageIndex + 1 < question.stages.length;
   const hasNextQuestion = index + 1 < practiceLength;
@@ -606,32 +609,37 @@ function PracticeView({
               className="drivers-ed-card drivers-ed-feedback"
               ref={card}
               tabIndex={-1}
-              aria-labelledby="drivers-ed-feedback"
-              aria-describedby="drivers-ed-outcome drivers-ed-accepted drivers-ed-rationale drivers-ed-takeaway"
+              aria-label="Feedback"
+              aria-describedby={`drivers-ed-outcome ${qualityLabels.length > 0 ? "drivers-ed-quality " : ""}drivers-ed-rationale drivers-ed-takeaway`}
               aria-keyshortcuts="Enter"
               onKeyDown={handleFeedbackKey}
             >
               <div className="drivers-ed-feedback-header">
-                <h2 id="drivers-ed-feedback">Feedback</h2>
-                <p id="drivers-ed-outcome" data-outcome={outcome}>
-                  {outcome}
-                </p>
+                <h2 id="drivers-ed-outcome" data-outcome={outcome}>
+                  {outcome === "Defensible" ? "Justifiable" : outcome}
+                </h2>
               </div>
-              <dl id="drivers-ed-accepted">
-                <dt>Accepted classification</dt>
-                <dd>
-                  {stage.accepted
-                    .map((category) => categoryLabels[category])
-                    .join(", ")}
-                </dd>
-              </dl>
+              {qualityLabels.length > 0 && (
+                <dl id="drivers-ed-quality">
+                  <dt>Quality focus</dt>
+                  <dd>{qualityLabels.map(focusLabel).join(", ")}</dd>
+                </dl>
+              )}
               <p id="drivers-ed-rationale">
                 {stage.feedback[answer].rationale}
                 {assumption && ` ${assumption}`}
               </p>
-              <p className="drivers-ed-takeaway" id="drivers-ed-takeaway">
-                {stage.takeaway}
-              </p>
+              <div className="drivers-ed-takeaway" id="drivers-ed-takeaway">
+                <h3>Architect’s takeaway</h3>
+                <p>{stage.takeaway}</p>
+                {stage.accepted.includes("QA") && (
+                  <p>
+                    When details are unclear, ask stakeholders what quality is
+                    needed and how to verify it. Their answers help guide
+                    architectural decisions.
+                  </p>
+                )}
+              </div>
               <div className="drivers-ed-feedback-actions">
                 <button
                   className="drivers-ed-advance"
