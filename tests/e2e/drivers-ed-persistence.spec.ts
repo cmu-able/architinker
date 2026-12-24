@@ -75,7 +75,7 @@ test("reload preserves contextual stages, stop, extension, and summary", async (
     page.getByText("Progress saved on this device.", { exact: true }),
   ).toHaveCount(1);
   await page.reload();
-  await expect(feedback).toContainText("Defensible");
+  await expect(feedback).toContainText("Justifiable");
   await feedback.getByRole("button", { name: "Finish" }).click();
   await expect(
     page.getByText("Progress saved on this device.", { exact: true }),

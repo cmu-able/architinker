@@ -62,8 +62,13 @@ test("a contextual question reveals its next stage only after advancing from fee
   );
   await expect(context).toBeHidden();
   await page.getByRole("button", { name: "Functional requirement" }).click();
-  await expect(feedback.getByText("Correct", { exact: true })).toBeVisible();
+  await expect(
+    feedback.getByRole("heading", { name: "Correct", exact: true }),
+  ).toBeVisible();
   await expect(context).toBeHidden();
+  await expect(feedback.getByText("Performance", { exact: true })).toHaveCount(
+    0,
+  );
   await feedback
     .getByRole("button", { name: "Reveal context" })
     .click({ timeout: 2000 });
@@ -91,10 +96,27 @@ test("contextual feedback explains a defensible alternative", async ({
   await feedback.getByRole("button", { name: "Reveal context" }).click();
   await functional.click();
 
-  await expect(feedback.getByText("Defensible", { exact: true })).toBeVisible();
+  await expect(
+    feedback.getByRole("heading", { name: "Justifiable", exact: true }),
+  ).toBeVisible();
+  await expect(
+    feedback.getByText("Performance", { exact: true }),
+  ).toBeVisible();
+  await expect(feedback).toContainText(
+    "When details are unclear, ask stakeholders what quality is needed and how to verify it. Their answers help guide architectural decisions.",
+  );
   await expect(
     feedback.getByText("Quality attribute", { exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
+  await expect(feedback.getByText("Accepted classification")).toHaveCount(0);
+  const headingBounds = await bounds(
+    feedback.getByRole("heading", { name: "Justifiable", exact: true }),
+  );
+  const cardBounds = await bounds(feedback);
+  expect((headingBounds.left + headingBounds.right) / 2).toBeCloseTo(
+    (cardBounds.left + cardBounds.right) / 2,
+    0,
+  );
   await expect(feedback).toContainText(
     "If confirmation is a new capability, the statement also specifies a notification the system must provide.",
     { timeout: 2000 },
@@ -189,10 +211,18 @@ test("committing a classification shows answer-specific feedback", async ({
 
   const feedback = page.getByRole("region", { name: "Feedback" });
   await expect(feedback).toBeFocused();
-  await expect(feedback.getByText("Incorrect", { exact: true })).toBeVisible();
+  await expect(
+    feedback.getByRole("heading", { name: "Incorrect", exact: true }),
+  ).toBeVisible();
+  await expect(feedback.getByRole("heading", { name: "Feedback" })).toHaveCount(
+    0,
+  );
+  await expect(
+    feedback.getByText("Quality focus", { exact: true }),
+  ).toHaveCount(0);
   await expect(
     feedback.getByText("Technical constraint", { exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(
     feedback.getByText(
       "The statement names a technology and gives no quality target.",
