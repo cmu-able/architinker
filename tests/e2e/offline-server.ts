@@ -55,7 +55,9 @@ export async function startOfflineServer() {
           ? "text/css"
           : path.endsWith(".svg")
             ? "image/svg+xml"
-            : "application/manifest+json";
+            : path.endsWith(".png")
+              ? "image/png"
+              : "application/manifest+json";
     response
       .writeHead(200, { "Content-Type": type, "Cache-Control": "no-store" })
       .end(content);

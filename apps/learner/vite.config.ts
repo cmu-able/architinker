@@ -118,6 +118,10 @@ export default defineConfig(({ mode, isPreview, command }) => {
       VitePWA({
         registerType: "prompt",
         injectRegister: false,
+        pwaAssets: {
+          preset: "minimal-2023",
+          image: "public/icon.svg",
+        },
         manifest: {
           id: "./",
           name: "ArchiTinker",
@@ -128,17 +132,9 @@ export default defineConfig(({ mode, isPreview, command }) => {
           display: "standalone",
           theme_color: "#163b4a",
           background_color: "#ffffff",
-          icons: [
-            {
-              src: "icon.svg",
-              sizes: "any",
-              type: "image/svg+xml",
-              purpose: "any",
-            },
-          ],
         },
         workbox: {
-          globPatterns: ["**/*.{html,js,css}"],
+          globPatterns: ["**/*.{html,js,css,png,svg,ico}"],
           cleanupOutdatedCaches: true,
           skipWaiting: false,
           clientsClaim: false,
