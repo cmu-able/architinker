@@ -61,6 +61,26 @@ Set `DRIVERS_ED_REPORT_FORM` on `pnpm dev` or `pnpm build` for the instructor pi
 
 Run `pnpm build` to write `apps/learner/dist/`. A static host can serve that directory at its root or below a path prefix with a trailing slash. Relative assets and the `#/activities/drivers-ed` route work without server rewrites. For a local production preview, run `pnpm --filter @architinker/learner preview`. S0 has no backend requirement or deployment workflow.
 
+### Home-screen icons
+
+Edit `apps/learner/public/icon.svg` to change the app artwork. Every build uses
+the Vite PWA assets generator's `minimal-2023` preset to generate 192×192 and
+512×512 PNG icons, a separate padded 512×512 maskable icon for Android, and a
+180×180 Apple touch icon. The preset also generates browser favicons. Apple
+and maskable icons use the preset's white background and padding. These are
+reversible presentation defaults.
+
+The build injects the manifest icons and HTML icon links and includes the generated
+assets in the offline cache. PNGs are build output; do not maintain or commit them
+separately. Publishing the full `apps/learner/dist/` directory includes everything
+needed, with no additional generation step on the host.
+
+On an HTTPS site, install from Chrome's menu on Android or use Safari's
+**Share → Add to Home Screen** on iPhone/iPad. Existing installations may need
+removal and re-adding to refresh a cached icon. Automated checks cover the served
+icons, including offline use and hosting below a path prefix; check the final
+home-screen appearance on physical Android and iOS devices after deployment.
+
 ## Project plans
 
 The authoritative plans are the [suite plan](docs/plans/ARCHITINKER-PLAN.md) and the [Driver’s Ed plan](docs/plans/DRIVERS-ED-PLAN.md). See [milestone status](docs/milestones.md) and [architecture decisions](docs/adr/).
