@@ -28,7 +28,7 @@ export interface ClassificationStage extends ClassificationAnswers {
       Category,
       {
         readonly rationale: string;
-        readonly misconceptions?: readonly string[];
+        readonly misconceptions?: readonly string[] | undefined;
       }
     >
   >;
@@ -40,7 +40,7 @@ export interface ClassificationQuestion {
   readonly revision: number;
   readonly evidence_version: number;
   // Optional for pre-M4 saved sessions; missing domains cannot establish breadth.
-  readonly domain?: string;
+  readonly domain?: string | undefined;
   readonly stages: readonly [ClassificationStage, ...ClassificationStage[]];
   readonly concepts: readonly string[];
   readonly qa_subtypes: readonly string[];

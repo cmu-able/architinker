@@ -91,3 +91,183 @@ export function deriveEvidence(
 function compareIds(a: string, b: string) {
   return a < b ? -1 : a > b ? 1 : 0;
 }
+
+export const learningAlgorithmVersion = "drivers-ed-learning/1";
+export const dayMilliseconds = 86_400_000;
+export interface LearningConfiguration {
+  readonly version: string;
+  readonly reviewDays: readonly [number, ...number[]];
+  readonly minimumExamples: number;
+  readonly accuracyWindow: number;
+  readonly minimumAccuracy: number;
+  readonly establishedReviewQuestions: number;
+  readonly establishedDomains: number;
+  readonly establishedDays: number;
+}
+export const pilotLearningConfiguration: LearningConfiguration = {
+  version: "drivers-ed-pilot/1",
+  reviewDays: [1, 3, 7, 14, 30],
+  minimumExamples: 4,
+  accuracyWindow: 5,
+  minimumAccuracy: 0.8,
+  establishedReviewQuestions: 2,
+  establishedDomains: 2,
+  establishedDays: 7,
+};
+export interface LearningContext {
+  readonly now: () => number;
+  readonly seed: number;
+  readonly configuration?: LearningConfiguration;
+}
+export interface ReviewSchedule {
+  readonly questionId: string;
+  readonly evidenceVersion: number;
+  readonly intervalIndex: number;
+  readonly dueAt: number;
+}
+export type MasteryLevel =
+  "unexplored" | "developing" | "proficient" | "established";
+export interface ConceptMastery {
+  readonly concept: string;
+  readonly level: MasteryLevel;
+  readonly distinctExamples: number;
+  readonly firstAttemptAccuracy: number;
+  readonly recentAccuracy: number;
+  readonly successfulReviewQuestions: number;
+  readonly successfulDomains: number;
+  readonly reason: string;
+}
+
+/** Replay immutable compatible history; absence changes due status, never mastery. */
+export function evaluateLearning(
+  bank: readonly ClassificationQuestion[],
+  attempts: readonly LearningAttempt[],
+  context: LearningContext,
+) {
+  const configuration = context.configuration ?? pilotLearningConfiguration;
+  const evidence = deriveEvidence(bank, attempts, context.now());
+  const schedules = new Map<string, ReviewSchedule>();
+  const qualifying: ClassificationEvidence[] = [];
+  const successfulReviews: ClassificationEvidence[] = [];
+  for (const response of evidence.initial) {
+    const previous = schedules.get(response.questionId);
+    let intervalIndex = previous?.intervalIndex ?? 0;
+    let dueAt = previous?.dueAt ?? response.at;
+    if (!previous || response.at >= previous.dueAt) {
+      qualifying.push(response);
+      if (previous && response.success) {
+        intervalIndex = Math.min(
+          intervalIndex + 1,
+          configuration.reviewDays.length - 1,
+        );
+        successfulReviews.push(response);
+      } else intervalIndex = 0;
+      dueAt =
+        response.at +
+        (configuration.reviewDays[intervalIndex] ??
+          configuration.reviewDays[0]) *
+          dayMilliseconds;
+    } else if (!response.success) {
+      intervalIndex = 0;
+      dueAt = Math.min(
+        dueAt,
+        response.at + configuration.reviewDays[0] * dayMilliseconds,
+      );
+    }
+    schedules.set(response.questionId, {
+      questionId: response.questionId,
+      evidenceVersion: response.evidenceVersion,
+      intervalIndex,
+      dueAt,
+    });
+  }
+  const concepts = [...new Set(bank.flatMap((question) => question.concepts))]
+    .sort()
+    .map((concept): ConceptMastery => {
+      const initial = evidence.initial.filter(
+        (response) => response.first && response.concepts.includes(concept),
+      );
+      const responses = qualifying.filter((response) =>
+        response.concepts.includes(concept),
+      );
+      const latest = new Map<string, ClassificationEvidence>();
+      for (const response of responses)
+        latest.set(response.questionId, response);
+      const recent = [...latest.values()]
+        .sort((a, b) => b.at - a.at || compareIds(a.attemptId, b.attemptId))
+        .slice(0, configuration.accuracyWindow);
+      const firstAttemptAccuracy = accuracy(
+        initial.slice(-configuration.accuracyWindow),
+      );
+      const recentAccuracy = accuracy(recent);
+      const lastFailure =
+        responses.filter((response) => !response.success).at(-1)?.at ??
+        -Infinity;
+      const reviews = successfulReviews.filter(
+        (response) =>
+          response.concepts.includes(concept) && response.at > lastFailure,
+      );
+      const successfulReviewQuestions = new Set(
+        reviews.map((response) => response.questionId),
+      ).size;
+      const successfulDomains = new Set(
+        responses
+          .filter((response) => response.success && response.domain)
+          .map((response) => response.domain),
+      ).size;
+      const initialAt = initial[0]?.at;
+      const enoughTime =
+        initialAt !== undefined &&
+        reviews.some(
+          (response) =>
+            response.at - initialAt >=
+            configuration.establishedDays * dayMilliseconds,
+        );
+      let level: MasteryLevel =
+        initial.length < 2 ? "unexplored" : "developing";
+      if (
+        initial.length >= configuration.minimumExamples &&
+        firstAttemptAccuracy >= configuration.minimumAccuracy &&
+        recentAccuracy >= configuration.minimumAccuracy
+      ) {
+        level =
+          successfulReviewQuestions >=
+            configuration.establishedReviewQuestions &&
+          successfulDomains >= configuration.establishedDomains &&
+          enoughTime
+            ? "established"
+            : "proficient";
+      }
+      const reason =
+        level === "unexplored"
+          ? "Try more distinct examples to explore this concept."
+          : level === "developing"
+            ? "Build consistent success on distinct examples and due reviews."
+            : level === "proficient"
+              ? "Consistent classification; spaced reviews across questions and domains can establish retention."
+              : "Successful spaced reviews and distinct examples show sustained evidence across domains.";
+      return {
+        concept,
+        level,
+        distinctExamples: initial.length,
+        firstAttemptAccuracy,
+        recentAccuracy,
+        successfulReviewQuestions,
+        successfulDomains,
+        reason,
+      };
+    });
+  return {
+    algorithmVersion: learningAlgorithmVersion,
+    configurationVersion: configuration.version,
+    evidence,
+    concepts,
+    reviews: [...schedules.values()],
+  };
+}
+
+function accuracy(responses: readonly ClassificationEvidence[]) {
+  return responses.length
+    ? responses.filter((response) => response.success).length / responses.length
+    : 0;
+}
