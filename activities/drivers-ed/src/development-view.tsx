@@ -16,15 +16,32 @@ import {
   type ClassificationQuestion,
 } from "./domain/classification.ts";
 import {
+  loadAttempts,
+  currentLearningAttempts,
   resumeSession,
   progressWritesDisabled,
   resetProgress,
   saveSession,
   type SavedSession,
+  type SavedAttempt,
 } from "./persistence/progress-store.ts";
+import {
+  learningAlgorithmVersion,
+  pilotLearningConfiguration,
+  recommendQuestion,
+} from "./domain/learning-engine.ts";
 import "./development-view.css";
 import { QualityGuideDialog } from "./quality-guide.tsx";
 import type { QualityGuideContent } from "./quality-guide-model.ts";
+
+function freshLearning(): NonNullable<SavedSession["learning"]> {
+  return {
+    algorithmVersion: learningAlgorithmVersion,
+    configurationVersion: pilotLearningConfiguration.version,
+    seed: crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,
+    recommendations: {},
+  };
+}
 
 const answerControls = [
   { category: "BC", key: "ArrowUp", direction: "up" },
@@ -112,15 +129,22 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
   const [loaded, setLoaded] = useState<{
     session: SavedSession | null;
     error: boolean;
+    attempts: readonly SavedAttempt[];
   }>();
   useEffect(() => {
     let active = true;
-    resumeSession().then(
-      (session) => {
-        if (active) setLoaded({ session, error: false });
-      },
-      () => {
-        if (active) setLoaded({ session: null, error: true });
+    Promise.allSettled([resumeSession(), loadAttempts()]).then(
+      ([session, attempts]) => {
+        if (active)
+          setLoaded({
+            session: session.status === "fulfilled" ? session.value : null,
+            attempts:
+              attempts.status === "fulfilled"
+                ? attempts.value
+                : currentLearningAttempts(),
+            error:
+              session.status === "rejected" || attempts.status === "rejected",
+          });
       },
     );
     return () => {
@@ -136,7 +160,7 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
       focusAfterReset={generation > 0}
       onReset={async (onBlocked) => {
         await resetProgress(onBlocked);
-        setLoaded({ session: null, error: false });
+        setLoaded({ session: null, attempts: [], error: false });
         setGeneration((value) => value + 1);
       }}
       initial={
@@ -146,6 +170,7 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
           ? null
           : loaded.session
       }
+      initialAttempts={loaded.attempts}
       storageUnavailable={loaded.error || progressWritesDisabled()}
     />
   );
@@ -156,6 +181,7 @@ function PracticeView({
   guide: currentGuide = [],
   bankVersion: currentBankVersion = "development",
   initial,
+  initialAttempts,
   storageUnavailable,
   onReset,
   focusAfterReset,
@@ -164,6 +190,7 @@ function PracticeView({
   initialQualityFocus,
 }: PracticeProps & {
   initial: SavedSession | null;
+  initialAttempts: readonly SavedAttempt[];
   storageUnavailable: boolean;
   onReset: (onBlocked: () => void) => Promise<void>;
   focusAfterReset: boolean;
@@ -184,6 +211,10 @@ function PracticeView({
     if (referenceSelection === null) referenceTrigger.current?.focus();
   }, [referenceSelection]);
   const [guide, setGuide] = useState(pinned?.guide ?? currentGuide);
+  const [, setHistory] = useState(initialAttempts);
+  const [learning, setLearning] = useState(
+    () => initial?.learning ?? freshLearning(),
+  );
   const [bankVersion, setBankVersion] = useState(
     pinned?.bankVersion ?? currentBankVersion,
   );
@@ -258,6 +289,7 @@ function PracticeView({
       format: 1,
       sessionId,
       bankVersion,
+      learning,
       bankOrder: [...bankOrder],
       guide: [...guide],
       focus,
@@ -273,6 +305,7 @@ function PracticeView({
     [
       bankOrder,
       bankVersion,
+      learning,
       focus,
       guide,
       guidedIndex,
@@ -296,10 +329,16 @@ function PracticeView({
     let active = true;
     saveSession(snapshot).then(
       () => {
-        if (active) setSaveResult({ snapshot, status: "saved" });
+        if (active) {
+          setHistory(currentLearningAttempts());
+          setSaveResult({ snapshot, status: "saved" });
+        }
       },
       () => {
-        if (active) setSaveResult({ snapshot, status: "failed" });
+        if (active) {
+          setHistory(currentLearningAttempts());
+          setSaveResult({ snapshot, status: "failed" });
+        }
       },
     );
     return () => {
@@ -413,7 +452,45 @@ function PracticeView({
     if (!event.repeat) commitAnswer(control.category);
   }
 
+  function prepareAdaptive(
+    position: number,
+    order = bankOrder,
+    metadata = learning,
+  ) {
+    if (
+      (position === index && stageIndex > 0) ||
+      mode !== "adaptive-preview" ||
+      metadata.recommendations[order[position]?.id ?? ""]
+    )
+      return;
+    const selected = recommendQuestion(
+      order,
+      currentLearningAttempts(),
+      { now: Date.now, seed: metadata.seed },
+      {
+        slot: position,
+        excludeIds: order.slice(0, position).map(({ id }) => id),
+        ...(position > 0 ? { lastQuestionId: order[position - 1]?.id } : {}),
+      },
+    );
+    if (!selected) return;
+    setBankOrder([
+      ...order.slice(0, position),
+      selected.question,
+      ...order.slice(position).filter(({ id }) => id !== selected.question.id),
+    ]);
+    setLearning({
+      ...metadata,
+      recommendations: {
+        ...metadata.recommendations,
+        [selected.question.id]: selected.reason,
+      },
+    });
+  }
+
   function advance(stop = false) {
+    if (phase === "feedback" && !hasNextStage && !stop)
+      prepareAdaptive(index + 1);
     setPractice((current) => {
       if (
         current.index !== index ||
@@ -465,6 +542,7 @@ function PracticeView({
       setFocus("");
     setBankOrder(questions);
     setSessionId(crypto.randomUUID());
+    setLearning(freshLearning());
     setSessionLength(undefined);
     setPractice({ phase: "question", index: 0, stageIndex: 0 });
   }
@@ -618,7 +696,11 @@ function PracticeView({
             type="button"
             disabled={startCount === 0}
             onClick={() => {
-              setBankOrder(shufflePracticeQuestions(questions, Math.random));
+              const order = shufflePracticeQuestions(questions, Math.random);
+              const metadata = freshLearning();
+              setLearning(metadata);
+              setBankOrder(order);
+              prepareAdaptive(0, order, metadata);
               setSessionLength(startCount);
             }}
           >
@@ -796,6 +878,7 @@ function PracticeView({
             <button
               type="button"
               onClick={() => {
+                prepareAdaptive(index);
                 setSessionLength(index + extensionCount);
                 setPractice({ phase: "question", index, stageIndex });
               }}

@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   deriveEvidence,
   evaluateLearning,
+  recommendQuestion,
   pilotLearningConfiguration,
   type LearningAttempt,
 } from "../src/domain/learning-engine.ts";
@@ -298,4 +299,99 @@ test("versioned configurations recompute from history and missing domains cannot
     ).concepts[0]?.distinctExamples,
     0,
   );
+});
+
+test("seeded adaptive selection mixes overdue and unseen items while respecting filters and exclusions", () => {
+  const bank: readonly ClassificationQuestion[] = [
+    ...masteryBank,
+    { ...question, id: "fresh", concepts: ["new-concept"] },
+  ];
+  const history = [masteryAttempt("old", 0, 0)];
+  const context = { now: () => Date.UTC(2026, 1, 1), seed: 17 };
+  const due = recommendQuestion(bank, history, context, { slot: 0 });
+  assert.equal(due?.question.id, "example-0");
+  assert.equal(due?.reason.kind, "due-review");
+  const fresh = recommendQuestion(bank, history, context, { slot: 1 });
+  assert.notEqual(fresh?.question.id, "example-0");
+  assert.deepEqual(
+    fresh,
+    recommendQuestion(bank.toReversed(), history, context, { slot: 1 }),
+  );
+  const focused = recommendQuestion(bank, history, context, {
+    slot: 0,
+    focus: "concept:new-concept",
+  });
+  assert.equal(focused?.question.id, "fresh");
+  assert.equal(
+    recommendQuestion(bank, history, context, {
+      slot: 0,
+      excludeIds: bank.map(({ id }) => id),
+    }),
+    undefined,
+  );
+  assert.notEqual(
+    recommendQuestion(bank, history, context, {
+      slot: 0,
+      lastQuestionId: "example-0",
+    })?.question.id,
+    "example-0",
+  );
+});
+
+test("only answer-specific error tags target misconception contrasts", () => {
+  const bank: readonly ClassificationQuestion[] = [
+    question,
+    { ...question, id: "contrast" },
+    {
+      ...question,
+      id: "unrelated",
+      stages: [
+        {
+          ...question.stages[0],
+          feedback: {
+            ...question.stages[0].feedback,
+            FR: { rationale: "Other." },
+          },
+        },
+      ],
+    },
+  ];
+  const context = { now: () => Date.UTC(2026, 0, 1), seed: 0 };
+  const recommendation = recommendQuestion(
+    bank,
+    [attempt("error", 0, "FR")],
+    context,
+    { slot: 1, lastQuestionId: question.id },
+  );
+  assert.equal(recommendation?.question.id, "contrast");
+  assert.equal(recommendation?.reason.kind, "misconception");
+  assert.notEqual(
+    recommendQuestion(bank, [attempt("ok", 0, "TC")], context, {
+      slot: 1,
+      lastQuestionId: question.id,
+    })?.reason.kind,
+    "misconception",
+  );
+});
+
+test("review intervals cap at thirty days and an early failure cannot postpone an overdue item", () => {
+  const history = [
+    attempt("a", 0),
+    attempt("b", 1),
+    attempt("c", 4),
+    attempt("d", 11),
+    attempt("e", 25),
+    attempt("f", 55),
+  ];
+  const context = { now: () => Date.UTC(2026, 0, 100), seed: 0 };
+  const schedule = evaluateLearning([question], history, context).reviews[0];
+  assert.equal(schedule?.intervalIndex, 4);
+  assert.equal(schedule?.dueAt, Date.UTC(2026, 0, 86));
+  const failure = evaluateLearning(
+    [question],
+    [...history, attempt("failure", 56, "FR")],
+    context,
+  ).reviews[0];
+  assert.equal(failure?.dueAt, Date.UTC(2026, 0, 58));
+  assert.equal(failure?.intervalIndex, 0);
 });

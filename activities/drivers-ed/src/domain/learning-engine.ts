@@ -1,5 +1,6 @@
 import {
   classificationOutcome,
+  matchesPracticeFocus,
   type Category,
   type ClassificationQuestion,
 } from "./classification.ts";
@@ -276,4 +277,127 @@ function accuracy(responses: readonly ClassificationEvidence[]) {
   return responses.length
     ? responses.filter((response) => response.success).length / responses.length
     : 0;
+}
+
+export type RecommendationReason = {
+  readonly kind:
+    "due-review" | "misconception" | "transfer" | "exploration" | "practice";
+  readonly text: string;
+};
+export interface SelectionOptions {
+  readonly slot: number;
+  readonly excludeIds?: readonly string[];
+  readonly lastQuestionId?: string | undefined;
+  readonly focus?: string;
+}
+
+/** Alternate review opportunities and fresh/targeted practice; never create catch-up debt. */
+export function recommendQuestion(
+  bank: readonly ClassificationQuestion[],
+  attempts: readonly LearningAttempt[],
+  context: LearningContext,
+  options: SelectionOptions,
+) {
+  const now = context.now();
+  const state = evaluateLearning(bank, attempts, {
+    ...context,
+    now: () => now,
+  });
+  let candidates = bank.filter(
+    (question) =>
+      !options.excludeIds?.includes(question.id) &&
+      (!options.focus || matchesPracticeFocus(question, options.focus)),
+  );
+  if (candidates.some(({ id }) => id !== options.lastQuestionId))
+    candidates = candidates.filter(({ id }) => id !== options.lastQuestionId);
+  const dueDates = new Map(
+    state.reviews
+      .filter(({ dueAt }) => dueAt <= now)
+      .map(({ questionId, dueAt }) => [questionId, dueAt]),
+  );
+  const seen = new Set(
+    state.evidence.initial.map(({ questionId }) => questionId),
+  );
+  const latest = new Map<string, ClassificationEvidence>();
+  for (const response of state.evidence.initial)
+    latest.set(response.questionId, response);
+  const misconceptions = new Set(
+    [...latest.values()]
+      .filter(({ success }) => !success)
+      .flatMap(({ misconceptions }) => misconceptions),
+  );
+  const due = candidates.filter(({ id }) => dueDates.has(id));
+  const contrasts = candidates.filter(({ stages }) =>
+    Object.values(stages[0].feedback).some((feedback) =>
+      feedback.misconceptions?.some((tag) => misconceptions.has(tag)),
+    ),
+  );
+  const unseen = candidates.filter(({ id }) => !seen.has(id));
+  let pool = candidates;
+  let reason: RecommendationReason = {
+    kind: "practice",
+    text: "Additional practice on a concept with less evidence.",
+  };
+  if (
+    due.length &&
+    (options.slot % 2 === 0 || (!contrasts.length && !unseen.length))
+  ) {
+    pool = due;
+    reason = {
+      kind: "due-review",
+      text: "A spaced review is due. One review checks retention, however long the gap.",
+    };
+  } else if (contrasts.length) {
+    pool = contrasts;
+    reason = {
+      kind: "misconception",
+      text: "A contrasting example addresses a misconception suggested by a recent answer.",
+    };
+  } else if (unseen.length) {
+    pool = unseen;
+    reason = {
+      kind: "transfer",
+      text: "A fresh example checks whether the distinction transfers to another situation.",
+    };
+  }
+  const exposure = new Map(
+    state.concepts.map(({ concept, distinctExamples }) => [
+      concept,
+      distinctExamples,
+    ]),
+  );
+  const coverage = (question: ClassificationQuestion) =>
+    Math.min(...question.concepts.map((concept) => exposure.get(concept) ?? 0));
+  const sorted = [...pool].sort((a, b) => {
+    const priority =
+      reason.kind === "due-review"
+        ? (dueDates.get(a.id) ?? now) - (dueDates.get(b.id) ?? now)
+        : coverage(a) - coverage(b);
+    return (
+      priority ||
+      seededRank(context.seed, options.slot, a.id) -
+        seededRank(context.seed, options.slot, b.id) ||
+      compareIds(a.id, b.id)
+    );
+  });
+  const question = sorted[0];
+  if (!question) return undefined;
+  if (reason.kind === "transfer" && coverage(question) === 0)
+    reason = {
+      kind: "exploration",
+      text: "Explore a concept with little evidence so far.",
+    };
+  return {
+    question,
+    reason,
+    algorithmVersion: state.algorithmVersion,
+    configurationVersion: state.configurationVersion,
+  };
+}
+
+function seededRank(seed: number, slot: number, id: string) {
+  let hash = (seed ^ slot) >>> 0;
+  for (const character of id)
+    hash = Math.imul(hash ^ character.charCodeAt(0), 16777619) >>> 0;
+  return hash;
 }
