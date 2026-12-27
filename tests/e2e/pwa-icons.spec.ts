@@ -13,6 +13,60 @@ const manifestSchema = z.object({
   ),
 });
 
+test("home-screen artwork reaches every edge without a border", async ({
+  page,
+  request,
+}) => {
+  await page.goto("http://127.0.0.1:4175/");
+  const manifestHref = await page
+    .locator('link[rel="manifest"]')
+    .getAttribute("href");
+  const response = await request.get(
+    new URL(manifestHref ?? "", page.url()).href,
+  );
+  const manifest = manifestSchema.parse(await response.json());
+  const appleHref = await page
+    .locator('link[rel="apple-touch-icon"]')
+    .getAttribute("href");
+  expect(appleHref).toBeTruthy();
+  const sources = [
+    ...manifest.icons
+      .filter((icon) => icon.type === "image/png")
+      .map((icon) => icon.src),
+    appleHref ?? "",
+  ];
+  for (const source of sources) {
+    const pixels = await page.evaluate(async (url) => {
+      const response = await fetch(url);
+      const bitmap = await createImageBitmap(await response.blob());
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Cannot inspect home-screen icon pixels.");
+      context.drawImage(bitmap, 0, 0);
+      const middle = Math.floor(bitmap.width / 2);
+      const last = bitmap.width - 1;
+      // This artwork's gradient fills all four edge midpoints in the source SVG.
+      const edges: readonly (readonly [number, number])[] = [
+        [middle, 0],
+        [middle, last],
+        [0, middle],
+        [last, middle],
+      ];
+      const pixels = edges.map(([x, y]) => [
+        ...context.getImageData(x, y, 1, 1).data,
+      ]);
+      bitmap.close();
+      return pixels;
+    }, new URL(source, page.url()).href);
+    for (const pixel of pixels) {
+      expect(pixel[3], `${source} has no transparent padding`).toBe(255);
+      expect(pixel.slice(0, 3), `${source} has no white padding`).not.toEqual([
+        255, 255, 255,
+      ]);
+    }
+  }
+});
+
 for (const location of ["root", "path prefix"] as const) {
   test(`home-screen PNG icons work online and offline at the ${location}`, async ({
     page,
