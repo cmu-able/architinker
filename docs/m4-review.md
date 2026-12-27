@@ -16,6 +16,17 @@ Each slice has its own stack, rooted on the preceding slice:
    session explanations, stage-aware diagnostics, content-owned configuration,
    recommendation disclosure, and milestone review.
 
+Prepared PR descriptions provide a file-by-file reading order and layer-specific
+validation:
+
+- [Evidence](reviews/m4/01-evidence.md)
+- [Mastery and review](reviews/m4/02-mastery.md)
+- [Adaptive sessions](reviews/m4/03-adaptive-sessions.md)
+- [Learner explanations](reviews/m4/04-learning-overview.md)
+
+The stacks are committed locally. Remote publication awaits explicit owner
+authorization to push code and create draft PRs in `cmu-able/architinker`.
+
 Review and merge in that order. After merging a predecessor, rebase its dependent
 stack onto `main` before merging it. These are draft review artifacts, not
 permission to start M5 or deploy.
