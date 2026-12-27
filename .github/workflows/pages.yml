@@ -32,6 +32,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+        env:
+          DRIVERS_ED_REPORT_FORM: "https://docs.google.com/forms/d/e/1FAIpQLSepEKs2DFo05LvnqNM8LJipXgFXL-Ml0ux3_ZOamRKL-emoSA/viewform?usp=pp_url&entry.1356073395=PILOT_QUESTION_REFERENCE"
 
       - uses: actions/configure-pages@v5
 
