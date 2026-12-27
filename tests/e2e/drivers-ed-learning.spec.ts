@@ -98,3 +98,40 @@ test("adaptive choices and reasons survive reload and answers retain algorithm a
     after.learning?.recommendations[after.bankOrder[1]?.id ?? ""],
   ).toBeDefined();
 });
+
+test("home and session summaries explain concept mastery without gating practice", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Concept mastery" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Recommended next: adaptive practice/),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
+  await page
+    .getByText("Concept mastery and next steps", { exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Concept mastery" }),
+  ).toBeVisible();
+  await page.getByLabel("Practice mode").selectOption("adaptive-preview");
+  await page.getByRole("button", { name: /^Start / }).click();
+  await page.getByText("Why this question?", { exact: true }).click();
+  await expect(
+    page.getByText(/Explore a concept with little evidence/),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Technical constraint", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Stop session", exact: true }).click();
+  await expect(
+    page.getByRole("region", { name: "Practice complete" }),
+  ).toContainText("Concept mastery");
+  await page.getByText("Evidence by concept", { exact: true }).click();
+  await expect(page.getByText(/1 distinct example/).first()).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Continue with/ }),
+  ).toBeEnabled();
+});

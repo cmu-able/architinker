@@ -481,3 +481,21 @@
   border: 1px solid #b99b60;
   border-radius: 0.5rem;
 }
+
+.drivers-ed-mastery {
+  margin-block-start: 1.25rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid #547291;
+}
+
+.drivers-ed-mastery li + li {
+  margin-block-start: 0.75rem;
+}
+
+.drivers-ed-recommendation {
+  font-size: 0.875rem;
+}
+
+.drivers-ed-recommendation p {
+  margin-block: 0.5rem;
+}

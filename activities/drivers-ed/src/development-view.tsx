@@ -1,3 +1,4 @@
+import { pilotLearningConfiguration } from "../../../content/drivers-ed/learning.ts";
 import {
   useEffect,
   useMemo,
@@ -28,9 +29,9 @@ import {
 import {
   learningAlgorithmVersion,
   lastAnsweredQuestionId,
-  pilotLearningConfiguration,
   recommendQuestion,
 } from "./domain/learning-engine.ts";
+import { LearningOverview } from "./progress-overview.tsx";
 import "./development-view.css";
 import { QualityGuideDialog } from "./quality-guide.tsx";
 import type { QualityGuideContent } from "./quality-guide-model.ts";
@@ -64,7 +65,7 @@ const practiceModes = [
   { id: "mixed", name: "Mixed practice" },
   { id: "focused", name: "Focused practice" },
   { id: "guided", name: "Guided practice" },
-  { id: "adaptive-preview", name: "Adaptive practice (preview)" },
+  { id: "adaptive-preview", name: "Adaptive practice" },
 ] as const;
 
 type SwipeStart = Pick<
@@ -221,7 +222,7 @@ function PracticeView({
     if (referenceSelection === null) referenceTrigger.current?.focus();
   }, [referenceSelection]);
   const [guide, setGuide] = useState(pinned?.guide ?? currentGuide);
-  const [, setHistory] = useState(initialAttempts);
+  const [history, setHistory] = useState(initialAttempts);
   const [historyStatus, setHistoryStatus] = useState<
     "available" | "unavailable" | "loading"
   >(initialHistoryUnavailable ? "unavailable" : "available");
@@ -482,7 +483,11 @@ function PracticeView({
     const selected = recommendQuestion(
       order,
       attempts,
-      { now: Date.now, seed: metadata.seed },
+      {
+        now: Date.now,
+        seed: metadata.seed,
+        configuration: pilotLearningConfiguration,
+      },
       {
         slot: position,
         excludeIds: order.slice(0, position).map(({ id }) => id),
@@ -497,6 +502,8 @@ function PracticeView({
     ]);
     setLearning({
       ...metadata,
+      algorithmVersion: selected.algorithmVersion,
+      configurationVersion: selected.configurationVersion,
       recommendations: {
         ...metadata.recommendations,
         [selected.question.id]: selected.reason,
@@ -672,8 +679,8 @@ function PracticeView({
           )}
           {mode === "adaptive-preview" && (
             <p>
-              Mixed questions. Personalized recommendations and spaced review
-              are planned.
+              Mix due reviews, misconception contrasts, and fresh examples. Long
+              gaps create no catch-up debt.
             </p>
           )}
           {mode === "focused" && (
@@ -756,6 +763,10 @@ function PracticeView({
                 : `Start ${startCount} ${startCount === 1 ? "question" : "questions"}`}
             </span>
           </button>
+          <details>
+            <summary>Concept mastery and next steps</summary>
+            <LearningOverview questions={bankOrder} attempts={history} />
+          </details>
         </section>
       )}
       {stage && (
@@ -907,6 +918,15 @@ function PracticeView({
           ))}
         </div>
       )}
+      {stage && mode === "adaptive-preview" && question && (
+        <details className="drivers-ed-recommendation" inert={resetting}>
+          <summary>Why this question?</summary>
+          <p>
+            {learning.recommendations[question.id]?.text ??
+              "This question was restored from an earlier session; its position is preserved."}
+          </p>
+        </details>
+      )}
       {phase === "complete" && (
         <section
           inert={resetting}
@@ -946,6 +966,7 @@ function PracticeView({
           <button type="button" onClick={() => chooseAnotherSession()}>
             Choose another session
           </button>
+          <LearningOverview questions={bankOrder} attempts={history} />
         </section>
       )}
       <div className="drivers-ed-resources">

@@ -1,6 +1,7 @@
 import {
   activityId,
   DriversEdDevelopmentView,
+  DriversEdProgressOverview,
   hasResumableSession,
   QualityAttributeGuide,
 } from "@architinker/drivers-ed";
@@ -188,6 +189,7 @@ export function LearnerApp() {
               <a className="entry-link" href={qualityGuideRoute}>
                 Explore quality attributes
               </a>
+              <DriversEdProgressOverview questions={__DRIVERS_ED_QUESTIONS__} />
             </section>
           </>
         ) : (

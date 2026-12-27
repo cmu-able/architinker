@@ -1,3 +1,4 @@
+import { pilotLearningConfiguration } from "../../../content/drivers-ed/learning.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -5,7 +6,6 @@ import {
   evaluateLearning,
   recommendQuestion,
   lastAnsweredQuestionId,
-  pilotLearningConfiguration,
   type LearningAttempt,
 } from "../src/domain/learning-engine.ts";
 import type { ClassificationQuestion } from "../src/domain/classification.ts";
@@ -133,6 +133,7 @@ test("due reviews advance from actual review time, retries cannot inflate or pos
     evaluateLearning([question], history, {
       now: () => Date.UTC(2026, 0, 1 + day),
       seed: 3,
+      configuration: pilotLearningConfiguration,
     });
   const history = [attempt("a", 0), attempt("retry", 0), attempt("late", 40)];
   const first = run(history, 0).reviews[0];
@@ -184,7 +185,11 @@ test("simultaneous due-review failures remain in the latest accuracy window", ()
       { questionId: q.id },
     ),
   );
-  const context = { now: () => Date.UTC(2026, 0, 10), seed: 0 };
+  const context = {
+    now: () => Date.UTC(2026, 0, 10),
+    seed: 0,
+    configuration: pilotLearningConfiguration,
+  };
   const result = evaluateLearning(bank, [...first, ...reviews], context);
   assert.equal(result.concepts[0]?.recentAccuracy, 0.6);
   assert.equal(result.concepts[0]?.level, "developing");
@@ -204,7 +209,11 @@ test("same-timestamp due successes after a failure follow the attempt-ID replay 
     masteryAttempt("review-b", 7, 1),
     masteryAttempt("review-c", 7, 2),
   ];
-  const context = { now: () => Date.UTC(2026, 0, 10), seed: 0 };
+  const context = {
+    now: () => Date.UTC(2026, 0, 10),
+    seed: 0,
+    configuration: pilotLearningConfiguration,
+  };
   const result = evaluateLearning(masteryBank, history, context);
   assert.equal(result.concepts[0]?.recentAccuracy, 0.8);
   assert.equal(result.concepts[0]?.successfulReviewQuestions, 2);
@@ -216,7 +225,11 @@ test("same-timestamp due successes after a failure follow the attempt-ID replay 
 });
 
 test("four first examples can be proficient; five require 80%; reviews establish retention across domains", () => {
-  const context = { now: () => Date.UTC(2026, 0, 10), seed: 2 };
+  const context = {
+    now: () => Date.UTC(2026, 0, 10),
+    seed: 2,
+    configuration: pilotLearningConfiguration,
+  };
   const four = evaluateLearning(
     masteryBank,
     firstExamples.slice(0, 4),
@@ -259,6 +272,7 @@ test("absence never reduces mastery; qualifying failures regress it and quick re
     evaluateLearning(masteryBank, attempts, {
       now: () => Date.UTC(2026, 0, 1 + day),
       seed: 0,
+      configuration: pilotLearningConfiguration,
     });
   assert.deepEqual(run(history, 8).concepts, run(history, 100).concepts);
   const failed = [...history, masteryAttempt("failure", 11, 0, "FR")];
@@ -276,7 +290,11 @@ test("versioned configurations recompute from history and missing domains cannot
     masteryAttempt("r0", 7, 0),
     masteryAttempt("r1", 7, 1),
   ];
-  const context = { now: () => Date.UTC(2026, 0, 20), seed: 0 };
+  const context = {
+    now: () => Date.UTC(2026, 0, 20),
+    seed: 0,
+    configuration: pilotLearningConfiguration,
+  };
   const unknownDomains = masteryBank.map((q) => ({ ...q, domain: undefined }));
   assert.equal(
     evaluateLearning(unknownDomains, history, context).concepts[0]?.level,
@@ -320,7 +338,11 @@ test("seeded adaptive selection mixes overdue and unseen items while respecting 
     { ...question, id: "fresh", concepts: ["new-concept"] },
   ];
   const history = [masteryAttempt("old", 0, 0)];
-  const context = { now: () => Date.UTC(2026, 1, 1), seed: 17 };
+  const context = {
+    now: () => Date.UTC(2026, 1, 1),
+    seed: 17,
+    configuration: pilotLearningConfiguration,
+  };
   const due = recommendQuestion(bank, history, context, { slot: 0 });
   assert.equal(due?.question.id, "example-0");
   assert.equal(due?.reason.kind, "due-review");
@@ -369,7 +391,11 @@ test("only answer-specific error tags target misconception contrasts", () => {
       ],
     },
   ];
-  const context = { now: () => Date.UTC(2026, 0, 1), seed: 0 };
+  const context = {
+    now: () => Date.UTC(2026, 0, 1),
+    seed: 0,
+    configuration: pilotLearningConfiguration,
+  };
   const recommendation = recommendQuestion(
     bank,
     [attempt("error", 0, "FR")],
@@ -396,7 +422,11 @@ test("review intervals cap at thirty days and an early failure cannot postpone a
     attempt("e", 25),
     attempt("f", 55),
   ];
-  const context = { now: () => Date.UTC(2026, 0, 100), seed: 0 };
+  const context = {
+    now: () => Date.UTC(2026, 0, 100),
+    seed: 0,
+    configuration: pilotLearningConfiguration,
+  };
   const schedule = evaluateLearning([question], history, context).reviews[0];
   assert.equal(schedule?.intervalIndex, 4);
   assert.equal(schedule?.dueAt, Date.UTC(2026, 0, 86));
@@ -407,4 +437,65 @@ test("review intervals cap at thirty days and an early failure cannot postpone a
   ).reviews[0];
   assert.equal(failure?.dueAt, Date.UTC(2026, 0, 58));
   assert.equal(failure?.intervalIndex, 0);
+});
+
+test("contextual mistakes can target practice without adding transfer or review credit", () => {
+  const contextual = question.stages[1];
+  assert.ok(contextual);
+  const bank: readonly ClassificationQuestion[] = [
+    {
+      ...question,
+      stages: [
+        question.stages[0],
+        {
+          ...contextual,
+          feedback: {
+            ...contextual.feedback,
+            QA: {
+              rationale: "Not a quality requirement.",
+              misconceptions: ["contextual-confusion"],
+            },
+          },
+        },
+      ],
+    },
+    {
+      ...question,
+      id: "context-contrast",
+      stages: [
+        {
+          ...question.stages[0],
+          feedback: {
+            ...question.stages[0].feedback,
+            FR: {
+              rationale: "Constraint.",
+              misconceptions: ["contextual-confusion"],
+            },
+          },
+        },
+      ],
+    },
+    { ...question, id: "unrelated" },
+  ];
+  const history = [
+    attempt("initial", 0),
+    attempt("context-error", 0, "QA", {
+      sessionId: "initial",
+      stageId: "context",
+    }),
+  ];
+  const context = {
+    now: () => Date.UTC(2026, 0, 1),
+    seed: 0,
+    configuration: pilotLearningConfiguration,
+  };
+  const recommendation = recommendQuestion(bank, history, context, {
+    slot: 1,
+    lastQuestionId: question.id,
+  });
+  assert.equal(recommendation?.question.id, "context-contrast");
+  assert.equal(recommendation?.reason.kind, "misconception");
+  const learning = evaluateLearning(bank, history, context);
+  assert.equal(learning.concepts[0]?.distinctExamples, 1);
+  assert.equal(learning.reviews[0]?.intervalIndex, 0);
 });

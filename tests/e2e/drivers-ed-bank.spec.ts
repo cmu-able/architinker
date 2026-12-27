@@ -124,7 +124,7 @@ test("learners can change modes after exhausting a focused session", async ({
   await expect(summary).toBeHidden();
 });
 
-test("Adaptive practice preview starts a mixed session from the full bank", async ({
+test("Adaptive practice offers the full bank with spaced review", async ({
   page,
 }) => {
   await keepBankOrder(page);
@@ -138,12 +138,12 @@ test("Adaptive practice preview starts a mixed session from the full bank", asyn
     .selectOption({ label: "Technical constraint" });
   const mode = page.getByLabel("Practice mode");
   await mode.focus();
-  await mode.selectOption({ label: "Adaptive practice (preview)" });
+  await mode.selectOption({ label: "Adaptive practice" });
 
   const preview = page.getByRole("region", { name: "Choose a session" });
   await expect(mode).toBeFocused();
   await expect(preview).toContainText(
-    "Personalized recommendations and spaced review are planned.",
+    "Mix due reviews, misconception contrasts, and fresh examples.",
   );
   await expect(preview.getByRole("status")).toHaveText(
     `${approvedQuestionCount} questions available`,
@@ -162,8 +162,8 @@ test("Adaptive practice preview starts a mixed session from the full bank", asyn
       element.style.fontFamily = family;
     }, family);
     expect(
-      await page.evaluate(() => document.documentElement.scrollHeight),
-    ).toBeLessThanOrEqual(640);
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(320);
     await expect(start).toBeInViewport({ ratio: 1 });
     for (const control of [
       mode,

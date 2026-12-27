@@ -31,7 +31,8 @@ needed (ADRs 0002 and 0003).
 
 ## Mastery and review
 
-The approved pilot defaults live in versioned domain configuration, not UI code:
+The approved pilot defaults live beside activity content and are injected into
+the domain as versioned configuration:
 
 - Unexplored: fewer than two distinct examples. Otherwise developing until
   proficiency criteria hold.
@@ -74,3 +75,30 @@ Synthetic fixtures exercise evidence, clock-controlled review and mastery,
 seeded selection, regression, version changes, and public persistence and learner
 interfaces. Each stack layer records its checks. M4 completion requires owner
 review before any M5 implementation, deployment, or live data collection.
+
+## M4 implementation notes
+
+Review schedules and mastery are derived from the existing atomically persisted
+attempts, rather than stored as a second mutable projection. Session metadata
+pins selected questions, reasons, seed, and algorithm/configuration versions;
+attempts receive version attribution. Optional additions keep legacy IndexedDB
+version-2 records readable. A small adapter cache exposes committed and pending
+answers for in-memory selection while preserving the distinction between saved
+and failed writes; committed timestamps always remain canonical.
+
+Even adaptive slots prefer due reviews, odd slots prefer misconception contrasts
+or unseen examples; empty pools fall back to available practice. Within a pool,
+favor less-explored concepts, then seeded ties (oldest due first for review).
+Selection excludes questions already in the session and avoids the last question
+when alternatives exist. Explicit focused/guided modes keep their existing pools.
+The persisted mode identifier `adaptive-preview` remains readable for compatibility,
+but the learner-facing name is now “Adaptive practice.”
+
+Contextual-stage errors can guide misconception selection without promoting
+transfer or review evidence. The latest response per question/stage supplies
+diagnostic tags. Pilot configuration is `content/drivers-ed/learning.ts`;
+the engine requires explicit configuration and cannot import content or adapters.
+
+The activity exports its home progress component through the public package root.
+It owns evidence loading and explanation; the shell continues to own navigation.
+See [the M4 review](../m4-review.md) for stack order, checks, and limitations.
