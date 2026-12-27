@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import type { DriversEdDevelopmentView } from "@architinker/drivers-ed";
+import { minimal2023Preset } from "@vite-pwa/assets-generator/config";
 import react from "@vitejs/plugin-react";
 import type { ComponentProps } from "react";
 import { defineConfig } from "vite";
@@ -119,7 +120,12 @@ export default defineConfig(({ mode, isPreview, command }) => {
         registerType: "prompt",
         injectRegister: false,
         pwaAssets: {
-          preset: "minimal-2023",
+          preset: {
+            ...minimal2023Preset,
+            transparent: { ...minimal2023Preset.transparent, padding: 0 },
+            maskable: { ...minimal2023Preset.maskable, padding: 0 },
+            apple: { ...minimal2023Preset.apple, padding: 0 },
+          },
           image: "public/icon.svg",
         },
         manifest: {

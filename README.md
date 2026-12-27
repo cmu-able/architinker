@@ -57,18 +57,27 @@ Run `pnpm content:validate` to validate the default YAML bank. The [content auth
 
 Set `DRIVERS_ED_REPORT_FORM` on `pnpm dev` or `pnpm build` for the instructor pilot. Use a Google Forms prefilled responder link with `PILOT_QUESTION_REFERENCE` in the **Question wording and reference** paragraph field. Driver’s Ed fills that field with the prompt, any context shown with that stage, and the question ID, revision, stage, bank version, and accepted classification. The feedback card shows **Report a classification issue** when the setting is present. Review responses in the form’s private linked spreadsheet.
 
+The [GitHub Pages workflow](.github/workflows/pages.yml) sets this variable on
+its build step using the pilot form's prefilled responder link. No GitHub secret,
+repository variable, or app URL parameter is needed. To change the form, replace
+that link and rebuild. Reporting is available to everyone using that build.
+Installed apps receive it after accepting the app update; saved sessions retain
+their original questions, so choose another session to use the new links.
+
 ## Static build
 
-Run `pnpm build` to write `apps/learner/dist/`. A static host can serve that directory at its root or below a path prefix with a trailing slash. Relative assets and the `#/activities/drivers-ed` route work without server rewrites. For a local production preview, run `pnpm --filter @architinker/learner preview`. S0 has no backend requirement or deployment workflow.
+Run `pnpm build` to write `apps/learner/dist/`. A static host can serve that directory at its root or below a path prefix with a trailing slash. Relative assets and the `#/activities/drivers-ed` route work without server rewrites. For a local production preview, run `pnpm --filter @architinker/learner preview`. The GitHub Pages workflow builds and deploys this directory on pushes to `main` or manual runs. The learner has no backend requirement.
 
 ### Home-screen icons
 
 Edit `apps/learner/public/icon.svg` to change the app artwork. Every build uses
 the Vite PWA assets generator's `minimal-2023` preset to generate 192×192 and
-512×512 PNG icons, a separate padded 512×512 maskable icon for Android, and a
-180×180 Apple touch icon. The preset also generates browser favicons. Apple
-and maskable icons use the preset's white background and padding. These are
-reversible presentation defaults.
+512×512 PNG icons, a separate 512×512 maskable icon for Android, and a
+180×180 Apple touch icon. The preset also generates browser favicons. All icon
+variants override the preset's padding to zero so the artwork fills the image
+without an added border. Android launchers apply their own mask and may crop
+the outer artwork. Apple and maskable icons retain an opaque white background
+behind any transparent parts of the source SVG.
 
 The build injects the manifest icons and HTML icon links and includes the generated
 assets in the offline cache. PNGs are build output; do not maintain or commit them
