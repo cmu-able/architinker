@@ -91,3 +91,48 @@ for (const pending of [false, true]) {
     await expect(question).toContainText("cancel");
   });
 }
+
+test("home retains pending evidence with an unsaved warning and clears it after recovery", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("synthetic-block-answer-writes", "yes");
+    const add = IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add = function (...args) {
+      if (
+        this.name === "attempts" &&
+        sessionStorage.getItem("synthetic-block-answer-writes")
+      )
+        throw new DOMException("Synthetic write failure", "QuotaExceededError");
+      return add.apply(this, args);
+    };
+  });
+  await page.goto("/#/activities/drivers-ed");
+  await startContinuousPractice(page);
+  await page
+    .getByRole("button", { name: "Technical constraint", exact: true })
+    .click();
+  await expect(page.getByText(/Progress could not be saved/)).toBeVisible();
+  await page.getByRole("button", { name: "Stop session", exact: true }).click();
+  await page.getByText("Evidence by concept", { exact: true }).click();
+  await expect(page.getByText(/1 distinct example/).first()).toBeVisible();
+  await page.getByRole("link", { name: "Back to activities" }).click();
+  await page.getByText("Evidence by concept", { exact: true }).click();
+  await expect(page.getByText(/1 distinct example/).first()).toBeVisible();
+  await expect(
+    page.getByText(/Includes unsaved answers held in this tab/),
+  ).toBeVisible();
+  await page.evaluate(() =>
+    sessionStorage.removeItem("synthetic-block-answer-writes"),
+  );
+  await page.getByRole("link", { name: /^(Resume|Open) Driver’s Ed$/ }).click();
+  await expect(
+    page.getByText("Progress saved on this device.", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Back to activities" }).click();
+  await page.getByText("Evidence by concept", { exact: true }).click();
+  await expect(page.getByText(/1 distinct example/).first()).toBeVisible();
+  await expect(
+    page.getByText(/Includes unsaved answers held in this tab/),
+  ).toHaveCount(0);
+});

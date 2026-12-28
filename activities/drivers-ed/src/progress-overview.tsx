@@ -5,12 +5,24 @@ import {
   evaluateLearning,
   type LearningAttempt,
 } from "./domain/learning-engine.ts";
-import { loadAttempts } from "./persistence/progress-store.ts";
+import {
+  loadAttempts,
+  currentLearningAttempts,
+} from "./persistence/progress-store.ts";
 
 function conceptLabel(concept: string) {
   const words = concept.replaceAll("-", " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
+
+type OverviewHistory =
+  | { readonly status: "loading" }
+  | { readonly status: "unavailable" }
+  | {
+      readonly status: "available";
+      readonly attempts: readonly LearningAttempt[];
+      readonly includesUnsaved: boolean;
+    };
 
 /** Activity-owned summary: the shell supplies content and retains all navigation. */
 export function DriversEdProgressOverview({
@@ -18,32 +30,50 @@ export function DriversEdProgressOverview({
 }: {
   questions: readonly ClassificationQuestion[];
 }) {
-  const [history, setHistory] = useState<
-    readonly LearningAttempt[] | "unavailable"
-  >();
+  const [history, setHistory] = useState<OverviewHistory>({
+    status: "loading",
+  });
   useEffect(() => {
     let active = true;
     loadAttempts().then(
-      (attempts) => {
-        if (active) setHistory(attempts);
+      (durable) => {
+        const attempts = currentLearningAttempts();
+        const durableIds = new Set(durable.map(({ id }) => id));
+        if (active)
+          setHistory({
+            status: "available",
+            attempts,
+            includesUnsaved: attempts.some(({ id }) => !durableIds.has(id)),
+          });
       },
       () => {
-        if (active) setHistory("unavailable");
+        if (active) setHistory({ status: "unavailable" });
       },
     );
     return () => {
       active = false;
     };
   }, []);
-  if (history === "unavailable")
+  if (history.status === "unavailable")
     return (
       <p>
         Learning evidence could not be read from this device. Practice remains
         available.
       </p>
     );
-  if (!history) return <p role="status">Loading learning evidence…</p>;
-  return <LearningOverview questions={questions} attempts={history} />;
+  if (history.status === "loading")
+    return <p role="status">Loading learning evidence…</p>;
+  return (
+    <>
+      {history.includesUnsaved && (
+        <p role="status">
+          Includes unsaved answers held in this tab. Return to Driver’s Ed to
+          retry saving before closing this page.
+        </p>
+      )}
+      <LearningOverview questions={questions} attempts={history.attempts} />
+    </>
+  );
 }
 
 export function LearningOverview({
