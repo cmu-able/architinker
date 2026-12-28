@@ -136,7 +136,7 @@ test("an update under a static prefix waits until the session is stopped", async
     ).toHaveAttribute("content", "two");
     await expect(
       page.getByRole("region", { name: "Practice complete" }),
-    ).toContainText("You classified 1 practice question.");
+    ).toContainText("You completed 1 practice question.");
   } finally {
     await server.close();
   }

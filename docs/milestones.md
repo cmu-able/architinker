@@ -25,7 +25,7 @@ Verification of all 85 lessons and drill-down navigation on 2026-12-28: `pnpm ch
 | M1 — Driver’s Ed interaction    | Approved        | Four-way swipe, buttons, keyboard, feedback and explicit advance, mobile viewport demo, and 16 approved questions                   |
 | M2 — Driver’s Ed learning modes | Approved        | Quick practice, flexible sessions, contextual stages, and guided, focused, and adaptive entry points                                |
 | M3 — Persistence/PWA            | Approved        | Saved sessions, atomic attempts, storage recovery, offline cache, and safe updates; see the M3 review guide                         |
-| M4 — Driver’s Ed adaptation     | Awaiting review | Four dependent stacks; [M4 review](m4-review.md) records evidence policy, adaptive sessions, learner explanations, and verification |
+| M4 — Driver’s Ed adaptation     | Awaiting review | Five dependent stacks; [M4 review](m4-review.md) records evidence policy, adaptive sessions, learner explanations, and verification |
 | M5–M8 — Driver’s Ed             | Deferred        | Await explicit authorization for the next milestone                                                                                 |
 
 The [suite plan](plans/ARCHITINKER-PLAN.md) governs S0. The [Driver’s Ed plan](plans/DRIVERS-ED-PLAN.md) records the activity requirements. S0 preserves both plans as supplied.
@@ -69,7 +69,8 @@ verification results, routine choices, and remaining device checks. M3 was appro
 ## M4 review gate
 
 M4 implements the owner-authorized evidence policy, intermittent-use review
-schedule, concept mastery, adaptive selection, and learner explanations. See
+schedule, concept mastery, adaptive selection, learner explanations, and
+per-category completion progress. See
 [the M4 review](m4-review.md) for stack order, verification, and limitations.
 Implementation is complete and awaits owner approval. M5–M8 remain deferred;
 no deployment or live student data collection is authorized.

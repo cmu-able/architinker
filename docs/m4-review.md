@@ -4,7 +4,8 @@
 
 ## Review order
 
-Each slice has its own stack, rooted on the preceding slice:
+Each slice has its own stack, rooted on the preceding slice. The fifth slice
+implements the owner’s 2026-12-28 category-progress addition:
 
 1. `feature/m4-evidence` → `main`: ADR 0008, compatible initial/contextual
    evidence, deduplication, and version eligibility.
@@ -15,6 +16,8 @@ Each slice has its own stack, rooted on the preceding slice:
 4. `feature/m4-learning-overview` → `feature/m4-adaptive-sessions`: home and
    session explanations, stage-aware diagnostics, content-owned configuration,
    recommendation disclosure, and milestone review.
+5. `feature/m4-category-progress` → `feature/m4-learning-overview`: per-category
+   session and overall first-response statistics on session completion and stop.
 
 Prepared PR descriptions provide a file-by-file reading order and layer-specific
 validation:
@@ -23,13 +26,16 @@ validation:
 - [Mastery and review](reviews/m4/02-mastery.md)
 - [Adaptive sessions](reviews/m4/03-adaptive-sessions.md)
 - [Learner explanations](reviews/m4/04-learning-overview.md)
+- [Category progress](reviews/m4/05-category-progress.md)
 
-The four stacks are published as draft PRs in review order:
+The original four stacks are published as draft PRs in review order:
 [#31](https://github.com/cmu-able/architinker/pull/31),
 [#32](https://github.com/cmu-able/architinker/pull/32),
 [#33](https://github.com/cmu-able/architinker/pull/33), and
 [#34](https://github.com/cmu-able/architinker/pull/34).
 Owner milestone review remains required before M5.
+The category-progress follow-up is committed in a fifth local stack; publication
+awaits explicit approval to push that additional branch and create its draft PR.
 
 Review and merge in that order. After merging a predecessor, rebase its dependent
 stack onto `main` before merging it. These are draft review artifacts, not
@@ -114,6 +120,38 @@ learner-overview tests also failed before their implementations.
 
 Automated mobile coverage uses Chromium emulation. Physical iOS/Safari touch,
 installation, and browser-eviction checks were not performed in this session.
+
+## Category-progress follow-up
+
+Session completion and early stop now show the four classification categories,
+each with this-session and overall first-response results. Correct, justifiable,
+and incorrect counts appear with success rates and distinct-example counts.
+Unpracticed categories show no percentage. The explanatory disclosure records
+accepted-label grouping, overlapping categories, partial contextual questions,
+and the overall first-response denominator. Concept mastery and next steps
+remain on the same completion screen. Unsaved answers retain an explicit warning.
+
+The pure `summarizeCategoryProgress` projection reuses compatible evidence and
+has no React/storage/HTTP dependency. The internal `CategoryProgress` component
+adds no shell exports or routes. Existing records and mastery calculations keep
+their current formats and semantics. See ADR 0007 for exact reporting rules.
+
+Follow-up verification used pinned Node 26.15.1 and pnpm 10.34.10:
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm check:architecture`, and `pnpm content:validate`: passed.
+- `pnpm test`: 34 passed, including five category-progress projection tests.
+- `pnpm test:e2e`: 248 passed across desktop/mobile Chromium. Normal and preview
+  builds plus all 14 category-progress checks passed again after the compact
+  side-by-side layout refinement.
+- `git diff --check`: passed. The missing completion statistics were reproduced
+  through the public learner interface before implementation.
+- A 320px phone viewport was visually checked without horizontal overflow.
+  Physical iOS/Safari checks remain outstanding.
+
+The final diff follows ADRs 0002 and 0003: no shell navigation change, new public
+export, shared abstraction, browser-dependent domain logic, storage migration,
+or analytics collection was introduced.
 
 ## Limits and owner review
 

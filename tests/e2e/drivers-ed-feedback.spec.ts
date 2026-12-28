@@ -273,7 +273,7 @@ test("keeps feedback visible until the learner advances", async ({ page }) => {
 
   const summary = page.getByRole("region", { name: "Practice complete" });
   await feedback.getByRole("button", { name: "Stop session" }).click();
-  await expect(summary).toContainText("You classified 1 practice question.");
+  await expect(summary).toContainText("You completed 1 practice question.");
   await summary
     .getByRole("button", { name: "Continue with 1 more question" })
     .click();
@@ -283,7 +283,7 @@ test("keeps feedback visible until the learner advances", async ({ page }) => {
   await quality.click();
   await feedback.getByRole("button", { name: "Finish" }).click();
   await expect(summary).toBeFocused();
-  await expect(summary).toContainText("You classified 2 practice questions.");
+  await expect(summary).toContainText("You completed 2 practice questions.");
   await expect(feedback).toBeHidden();
 });
 
