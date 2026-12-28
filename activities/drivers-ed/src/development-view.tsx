@@ -23,6 +23,8 @@ import {
   type SavedSession,
 } from "./persistence/progress-store.ts";
 import "./development-view.css";
+import { QualityGuideDialog } from "./quality-guide.tsx";
+import type { QualityGuideContent } from "./quality-guide-model.ts";
 
 const answerControls = [
   { category: "BC", key: "ArrowUp", direction: "up" },
@@ -93,9 +95,19 @@ type PracticeProps = {
   guide?: readonly { readonly id: string; readonly definition: string }[];
   bankVersion?: string;
   onUpdateSafetyChange?: (safe: boolean) => void;
+  reference?: QualityGuideContent;
+  initialQualityFocus?: string;
 };
 
 export function DriversEdDevelopmentView(props: PracticeProps) {
+  const [requestedQuality] = useState(props.initialQualityFocus);
+  const requestedFocus =
+    requestedQuality &&
+    (props.questions ?? []).some((question) =>
+      matchesPracticeFocus(question, `qa-subtype:${requestedQuality}`),
+    )
+      ? requestedQuality
+      : undefined;
   const [generation, setGeneration] = useState(0);
   const [loaded, setLoaded] = useState<{
     session: SavedSession | null;
@@ -119,6 +131,7 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
   return (
     <PracticeView
       {...props}
+      {...(requestedFocus ? { initialQualityFocus: requestedFocus } : {})}
       key={generation}
       focusAfterReset={generation > 0}
       onReset={async (onBlocked) => {
@@ -126,7 +139,12 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
         setLoaded({ session: null, error: false });
         setGeneration((value) => value + 1);
       }}
-      initial={loaded.session}
+      initial={
+        requestedFocus &&
+        loaded.session?.focus !== `qa-subtype:${requestedFocus}`
+          ? null
+          : loaded.session
+      }
       storageUnavailable={loaded.error || progressWritesDisabled()}
     />
   );
@@ -141,6 +159,8 @@ function PracticeView({
   onReset,
   focusAfterReset,
   onUpdateSafetyChange,
+  reference,
+  initialQualityFocus,
 }: PracticeProps & {
   initial: SavedSession | null;
   storageUnavailable: boolean;
@@ -148,6 +168,20 @@ function PracticeView({
   focusAfterReset: boolean;
 }) {
   const pinned = initial?.sessionLength != null ? initial : null;
+  const requestedFocus =
+    initialQualityFocus &&
+    questions.some((question) =>
+      matchesPracticeFocus(question, `qa-subtype:${initialQualityFocus}`),
+    )
+      ? `qa-subtype:${initialQualityFocus}`
+      : "";
+  const [referenceSelection, setReferenceSelection] = useState<string | null>(
+    null,
+  );
+  const referenceTrigger = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (referenceSelection === null) referenceTrigger.current?.focus();
+  }, [referenceSelection]);
   const [guide, setGuide] = useState(pinned?.guide ?? currentGuide);
   const [bankVersion, setBankVersion] = useState(
     pinned?.bankVersion ?? currentBankVersion,
@@ -169,12 +203,12 @@ function PracticeView({
         matchesPracticeFocus(question, initial.focus),
       )
         ? initial.focus
-        : ""),
+        : requestedFocus),
   );
   const [mode, setMode] = useState<PracticeMode>(
     !pinned && initial?.mode === "guided" && currentGuide.length === 0
       ? "mixed"
-      : (initial?.mode ?? "mixed"),
+      : (initial?.mode ?? (requestedFocus ? "focused" : "mixed")),
   );
   const [guidedIndex, setGuidedIndex] = useState(
     pinned?.guidedIndex ??
@@ -622,7 +656,31 @@ function PracticeView({
               {qualityLabels.length > 0 && (
                 <dl id="drivers-ed-quality">
                   <dt>Quality focus</dt>
-                  <dd>{qualityLabels.map(focusLabel).join(", ")}</dd>
+                  <dd>
+                    {qualityLabels.map((id, position) => {
+                      const entry = reference?.entries.find(
+                        (item) => item.id === id,
+                      );
+                      return (
+                        <span key={id}>
+                          {position > 0 && ", "}
+                          {entry ? (
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                referenceTrigger.current = event.currentTarget;
+                                setReferenceSelection(id);
+                              }}
+                            >
+                              {focusLabel(id)}
+                            </button>
+                          ) : (
+                            focusLabel(id)
+                          )}
+                        </span>
+                      );
+                    })}
+                  </dd>
                 </dl>
               )}
               <p id="drivers-ed-rationale">
@@ -760,66 +818,90 @@ function PracticeView({
           </button>
         </section>
       )}
-      {(sessionLength === undefined ||
-        phase === "complete" ||
-        storageUnavailable) && (
-        <details className="drivers-ed-local-settings">
-          <summary>Local progress</summary>
-          <p>
-            Progress stays in this browser and does not sync across devices.
-            Clearing browser data or low storage space may remove it.
-          </p>
-          {confirmReset ? (
-            <div>
-              <p>
-                Delete all saved Driver’s Ed sessions and answers on this
-                browser?
-              </p>
-              <button
-                type="button"
-                disabled={resetting}
-                onClick={async () => {
-                  setResetting(true);
-                  setResetError(false);
-                  try {
-                    await onReset(() => setResetBlocked(true));
-                  } catch {
-                    setResetError(true);
-                    setResetBlocked(false);
-                    setResetting(false);
-                  }
-                }}
-              >
-                Delete local progress
-              </button>
-              <button
-                type="button"
-                disabled={resetting}
-                onClick={() => setConfirmReset(false)}
-              >
-                Keep progress
-              </button>
-            </div>
-          ) : (
-            <button type="button" onClick={() => setConfirmReset(true)}>
-              Reset local progress
+      <div className="drivers-ed-resources">
+        {reference && (
+          <>
+            <button
+              className="drivers-ed-reference-trigger"
+              type="button"
+              onClick={(event) => {
+                referenceTrigger.current = event.currentTarget;
+                setReferenceSelection("");
+              }}
+            >
+              Quality guide
             </button>
-          )}
-          {resetting && (
-            <p role="status">
-              {resetBlocked
-                ? "Close other ArchiTinker tabs to finish deleting local progress."
-                : "Deleting local progress…"}
+            {referenceSelection !== null && (
+              <QualityGuideDialog
+                content={reference}
+                questions={questions}
+                selectedId={referenceSelection || undefined}
+                onClose={() => setReferenceSelection(null)}
+              />
+            )}
+          </>
+        )}
+        {(sessionLength === undefined ||
+          phase === "complete" ||
+          storageUnavailable) && (
+          <details className="drivers-ed-local-settings">
+            <summary>Local progress</summary>
+            <p>
+              Progress stays in this browser and does not sync across devices.
+              Clearing browser data or low storage space may remove it.
             </p>
-          )}
-          {resetError && (
-            <p role="alert">
-              Local progress could not be deleted. Try again when browser
-              storage is available.
-            </p>
-          )}
-        </details>
-      )}
+            {confirmReset ? (
+              <div>
+                <p>
+                  Delete all saved Driver’s Ed sessions and answers on this
+                  browser?
+                </p>
+                <button
+                  type="button"
+                  disabled={resetting}
+                  onClick={async () => {
+                    setResetting(true);
+                    setResetError(false);
+                    try {
+                      await onReset(() => setResetBlocked(true));
+                    } catch {
+                      setResetError(true);
+                      setResetBlocked(false);
+                      setResetting(false);
+                    }
+                  }}
+                >
+                  Delete local progress
+                </button>
+                <button
+                  type="button"
+                  disabled={resetting}
+                  onClick={() => setConfirmReset(false)}
+                >
+                  Keep progress
+                </button>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setConfirmReset(true)}>
+                Reset local progress
+              </button>
+            )}
+            {resetting && (
+              <p role="status">
+                {resetBlocked
+                  ? "Close other ArchiTinker tabs to finish deleting local progress."
+                  : "Deleting local progress…"}
+              </p>
+            )}
+            {resetError && (
+              <p role="alert">
+                Local progress could not be deleted. Try again when browser
+                storage is available.
+              </p>
+            )}
+          </details>
+        )}
+      </div>
     </div>
   );
 }

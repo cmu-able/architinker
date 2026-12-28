@@ -2,6 +2,7 @@ import {
   activityId,
   DriversEdDevelopmentView,
   hasResumableSession,
+  QualityAttributeGuide,
 } from "@architinker/drivers-ed";
 import {
   useEffect,
@@ -19,11 +20,15 @@ declare const __DRIVERS_ED_GUIDE__: NonNullable<
 >;
 
 declare const __DRIVERS_ED_BANK_VERSION__: string;
+declare const __DRIVERS_ED_REFERENCE__: ComponentProps<
+  typeof QualityAttributeGuide
+>["content"];
 
 import { useOfflineLifecycle } from "./offline-lifecycle.ts";
 
 const homeRoute = "#/";
 const driversEdRoute = `#/activities/${activityId}`;
+const qualityGuideRoute = `${driversEdRoute}/qualities`;
 
 function subscribeToRoute(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -58,7 +63,19 @@ function PracticeNavigation({ position }: { position: "top" | "bottom" }) {
 export function LearnerApp() {
   const [canResume, setCanResume] = useState(false);
   const route = useSyncExternalStore(subscribeToRoute, readRoute);
-  const isPractice = route === driversEdRoute;
+  const [path, query] = route.split("?");
+  const requestedQuality = new URLSearchParams(query).get("quality");
+  const initialQualityFocus = requestedQuality ?? undefined;
+  const isPractice = path === driversEdRoute;
+  const isReference =
+    path === qualityGuideRoute ||
+    path?.startsWith(`${qualityGuideRoute}/`) === true;
+  const selectedQuality = path?.startsWith(`${qualityGuideRoute}/`)
+    ? path.slice(qualityGuideRoute.length + 1)
+    : undefined;
+  const selectedQualityName = __DRIVERS_ED_REFERENCE__.entries.find(
+    ({ id }) => id === selectedQuality,
+  )?.name;
   const [activitySafe, setActivitySafe] = useState(false);
   const safeToReload = !isPractice || activitySafe;
   const offline = useOfflineLifecycle(safeToReload);
@@ -66,14 +83,23 @@ export function LearnerApp() {
   const previousRoute = useRef(route);
 
   useEffect(() => {
-    if (route === driversEdRoute) setActivitySafe(false);
-    document.title =
-      route === driversEdRoute ? "Driver’s Ed | ArchiTinker" : "ArchiTinker";
+    if (isPractice) setActivitySafe(false);
+    if (isPractice && requestedQuality !== null) {
+      // The activity captures this entry suggestion before the shell consumes it.
+      // Reload must resume the learner's eventual choice, including a different focus.
+      window.history.replaceState(window.history.state, "", driversEdRoute);
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    }
+    document.title = isPractice
+      ? "Driver’s Ed | ArchiTinker"
+      : isReference
+        ? `${selectedQualityName ? `${selectedQualityName} | ` : ""}Quality Attribute Guide | Driver’s Ed`
+        : "ArchiTinker";
     if (previousRoute.current !== route) {
-      main.current?.focus();
+      if (!isReference) main.current?.focus();
       previousRoute.current = route;
     }
-  }, [route]);
+  }, [route, isPractice, isReference, selectedQualityName, requestedQuality]);
 
   useEffect(() => {
     if (route !== homeRoute) return;
@@ -92,7 +118,15 @@ export function LearnerApp() {
   }, [route]);
 
   return (
-    <div className={isPractice ? "shell shell--practice" : "shell"}>
+    <div
+      className={
+        isPractice
+          ? "shell shell--practice"
+          : isReference
+            ? "shell shell--reference"
+            : "shell"
+      }
+    >
       {isPractice ? (
         <PracticeNavigation position="top" />
       ) : (
@@ -116,7 +150,29 @@ export function LearnerApp() {
             guide={__DRIVERS_ED_GUIDE__}
             bankVersion={__DRIVERS_ED_BANK_VERSION__}
             onUpdateSafetyChange={setActivitySafe}
+            reference={__DRIVERS_ED_REFERENCE__}
+            {...(initialQualityFocus ? { initialQualityFocus } : {})}
           />
+        ) : isReference ? (
+          <>
+            <a className="back-link reference-exit" href={homeRoute}>
+              Back to activities
+            </a>
+            <QualityAttributeGuide
+              content={__DRIVERS_ED_REFERENCE__}
+              questions={__DRIVERS_ED_QUESTIONS__}
+              selectedId={selectedQuality}
+              navigation={{
+                kind: "links",
+                exit: { href: homeRoute, label: "Back to activities" },
+                href: (id) =>
+                  id ? `${qualityGuideRoute}/${id}` : qualityGuideRoute,
+              }}
+              onPractice={(id) => {
+                window.location.hash = `${driversEdRoute}?quality=${encodeURIComponent(id)}`;
+              }}
+            />
+          </>
         ) : route === homeRoute ? (
           <>
             <h1>Software architecture practice</h1>
@@ -128,6 +184,9 @@ export function LearnerApp() {
               </p>
               <a className="entry-link" href={driversEdRoute}>
                 {canResume ? "Resume Driver’s Ed" : "Open Driver’s Ed"}
+              </a>
+              <a className="entry-link" href={qualityGuideRoute}>
+                Explore quality attributes
               </a>
             </section>
           </>

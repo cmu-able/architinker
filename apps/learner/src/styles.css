@@ -170,6 +170,8 @@ main:focus-visible {
 }
 
 .entry-link {
+  display: flex;
+  inline-size: fit-content;
   padding-inline: 0.875rem;
   border-radius: 0.625rem;
   background: #bcff79;
@@ -178,11 +180,28 @@ main:focus-visible {
   text-decoration: none;
 }
 
+.entry-link + .entry-link {
+  margin-block-start: 0.75rem;
+}
+
 .entry-link:hover {
   background: #d2ffa5;
 }
 
 @media (max-width: 42rem) {
+  .shell--reference {
+    padding-block-end: calc(4rem + env(safe-area-inset-bottom));
+  }
+
+  .shell--reference > header,
+  .shell--reference > main > .reference-exit {
+    display: none;
+  }
+
+  .shell--reference > main {
+    margin-block: 0.75rem 0;
+  }
+
   .shell--practice > main {
     display: flex;
     flex-direction: column;

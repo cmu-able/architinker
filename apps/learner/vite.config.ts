@@ -1,12 +1,18 @@
 import { fileURLToPath } from "node:url";
-import type { DriversEdDevelopmentView } from "@architinker/drivers-ed";
+import type {
+  DriversEdDevelopmentView,
+  QualityGuideContent,
+} from "@architinker/drivers-ed";
 import { minimal2023Preset } from "@vite-pwa/assets-generator/config";
 import react from "@vitejs/plugin-react";
 import type { ComponentProps } from "react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { guidedDistinctionsV1 } from "../../content/drivers-ed/guided-practice.ts";
+import { qualityGuideV1 } from "../../content/drivers-ed/quality-guide.ts";
 import { buildBank, loadBank } from "../../tools/content/drivers-ed.ts";
+
+const reference: QualityGuideContent = qualityGuideV1;
 
 function loadPreviewBank(bankPath: string, taxonomyPath: string) {
   const { bank, taxonomy } = loadBank(bankPath, taxonomyPath);
@@ -157,6 +163,7 @@ export default defineConfig(({ mode, isPreview, command }) => {
       __PWA_ENABLED__: JSON.stringify(command === "build"),
       __DRIVERS_ED_QUESTIONS__: JSON.stringify(questions),
       __DRIVERS_ED_GUIDE__: JSON.stringify(guide),
+      __DRIVERS_ED_REFERENCE__: JSON.stringify(reference),
       __DRIVERS_ED_BANK_VERSION__: JSON.stringify(bankVersion),
     },
   };

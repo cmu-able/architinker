@@ -5,6 +5,64 @@ import { startOfflineServer } from "./offline-server.ts";
 
 test.use({ baseURL: "http://127.0.0.1:4175" });
 
+test("the quality reference and its deep links work after an offline reload", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/#/activities/drivers-ed/qualities/grounding");
+  await expect(
+    page.getByText("Offline practice is ready on this browser.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.reload();
+  await context.setOffline(true);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Grounding", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", {
+      name: "Compare with Correctness and accuracy",
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByRole("complementary", { name: "Comparison" }),
+  ).toContainText("Correctness and accuracy");
+  await page
+    .getByRole("link", { name: "Back to Output quality", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Output quality", exact: true }),
+  ).toBeFocused();
+  await page
+    .getByRole("navigation", { name: "Subtopics" })
+    .getByRole("link", { name: "Grounding", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Grounding", exact: true }),
+  ).toBeFocused();
+  const bottomNavigation = page.getByRole("navigation", {
+    name: "Quality navigation",
+    exact: true,
+  });
+  if (await bottomNavigation.isVisible()) {
+    await page.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight),
+    );
+    const readiness = await page
+      .getByText("Offline practice is ready on this browser.", { exact: true })
+      .boundingBox();
+    const bar = await bottomNavigation.boundingBox();
+    if (!readiness || !bar)
+      throw new Error(
+        "The offline controls and bottom navigation must be visible.",
+      );
+    expect(readiness.y + readiness.height).toBeLessThanOrEqual(bar.y);
+  }
+});
+
 test("the approved app resumes feedback and continues practice after an offline reload", async ({
   page,
   context,
