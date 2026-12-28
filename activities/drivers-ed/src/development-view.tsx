@@ -600,8 +600,9 @@ function PracticeView({
           aria-label="Learning history warning"
         >
           <p role="status">
-            Learning history could not be read. Current answers can still be
-            saved; recommendations may use incomplete evidence.
+            Learning history could not be read. Recommendations may use
+            incomplete evidence. Check the save status above for current
+            answers.
           </p>
           <button
             type="button"
