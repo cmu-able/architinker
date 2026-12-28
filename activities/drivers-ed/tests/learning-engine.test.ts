@@ -165,6 +165,54 @@ const firstExamples = masteryBank.map((_, index) =>
   masteryAttempt(`first-${index}`, 0, index, index === 4 ? "FR" : "TC"),
 );
 
+test("simultaneous due-review failures remain in the latest accuracy window", () => {
+  const bank = Array.from({ length: 7 }, (_, index) => ({
+    ...question,
+    id: `simultaneous-${index}`,
+    domain: index % 2 ? "health" : "commerce",
+  }));
+  const first = bank.map((q, index) =>
+    attempt(`first-${index}`, 0, "TC", { questionId: q.id }),
+  );
+  const reviews = bank.map((q, index) =>
+    attempt(
+      `review-${String.fromCharCode(97 + index)}`,
+      7,
+      index < 5 ? "TC" : "FR",
+      { questionId: q.id },
+    ),
+  );
+  const context = { now: () => Date.UTC(2026, 0, 10), seed: 0 };
+  const result = evaluateLearning(bank, [...first, ...reviews], context);
+  assert.equal(result.concepts[0]?.recentAccuracy, 0.6);
+  assert.equal(result.concepts[0]?.level, "developing");
+  assert.deepEqual(
+    result,
+    evaluateLearning(bank, [...reviews, ...first].toReversed(), context),
+  );
+});
+
+test("same-timestamp due successes after a failure follow the attempt-ID replay order", () => {
+  const first = masteryBank.map((q, index) =>
+    attempt(`first-${index}`, 0, "TC", { questionId: q.id }),
+  );
+  const history = [
+    ...first,
+    masteryAttempt("review-a", 7, 0, "FR"),
+    masteryAttempt("review-b", 7, 1),
+    masteryAttempt("review-c", 7, 2),
+  ];
+  const context = { now: () => Date.UTC(2026, 0, 10), seed: 0 };
+  const result = evaluateLearning(masteryBank, history, context);
+  assert.equal(result.concepts[0]?.recentAccuracy, 0.8);
+  assert.equal(result.concepts[0]?.successfulReviewQuestions, 2);
+  assert.equal(result.concepts[0]?.level, "established");
+  assert.deepEqual(
+    result,
+    evaluateLearning(masteryBank, history.toReversed(), context),
+  );
+});
+
 test("four first examples can be proficient; five require 80%; reviews establish retention across domains", () => {
   const context = { now: () => Date.UTC(2026, 0, 10), seed: 2 };
   const four = evaluateLearning(

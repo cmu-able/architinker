@@ -88,6 +88,11 @@ export function deriveEvidence(
   return { initial, contextual };
 }
 
+/** The same total order used to replay simultaneous responses. */
+function compareEvidence(a: ClassificationEvidence, b: ClassificationEvidence) {
+  return a.at - b.at || compareIds(a.attemptId, b.attemptId);
+}
+
 function compareIds(a: string, b: string) {
   return a < b ? -1 : a > b ? 1 : 0;
 }
@@ -194,18 +199,19 @@ export function evaluateLearning(
       for (const response of responses)
         latest.set(response.questionId, response);
       const recent = [...latest.values()]
-        .sort((a, b) => b.at - a.at || compareIds(a.attemptId, b.attemptId))
+        .sort((a, b) => compareEvidence(b, a))
         .slice(0, configuration.accuracyWindow);
       const firstAttemptAccuracy = accuracy(
         initial.slice(-configuration.accuracyWindow),
       );
       const recentAccuracy = accuracy(recent);
-      const lastFailure =
-        responses.filter((response) => !response.success).at(-1)?.at ??
-        -Infinity;
+      const lastFailure = responses
+        .filter((response) => !response.success)
+        .at(-1);
       const reviews = successfulReviews.filter(
         (response) =>
-          response.concepts.includes(concept) && response.at > lastFailure,
+          response.concepts.includes(concept) &&
+          (!lastFailure || compareEvidence(response, lastFailure) > 0),
       );
       const successfulReviewQuestions = new Set(
         reviews.map((response) => response.questionId),
