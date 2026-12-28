@@ -28,14 +28,13 @@ validation:
 - [Learner explanations](reviews/m4/04-learning-overview.md)
 - [Category progress](reviews/m4/05-category-progress.md)
 
-The original four stacks are published as draft PRs in review order:
+The five stacks are published as draft PRs in review order:
 [#31](https://github.com/cmu-able/architinker/pull/31),
 [#32](https://github.com/cmu-able/architinker/pull/32),
-[#33](https://github.com/cmu-able/architinker/pull/33), and
-[#34](https://github.com/cmu-able/architinker/pull/34).
+[#33](https://github.com/cmu-able/architinker/pull/33),
+[#34](https://github.com/cmu-able/architinker/pull/34), and
+[#35](https://github.com/cmu-able/architinker/pull/35).
 Owner milestone review remains required before M5.
-The category-progress follow-up is committed in a fifth local stack; publication
-awaits explicit approval to push that additional branch and create its draft PR.
 
 Review and merge in that order. After merging a predecessor, rebase its dependent
 stack onto `main` before merging it. These are draft review artifacts, not
@@ -152,6 +151,28 @@ Follow-up verification used pinned Node 26.15.1 and pnpm 10.34.10:
 The final diff follows ADRs 0002 and 0003: no shell navigation change, new public
 export, shared abstraction, browser-dependent domain logic, storage migration,
 or analytics collection was introduced.
+
+## Review fixes (2026-12-28)
+
+- PR 32: recent accuracy and post-failure review counts use the full timestamp
+  and attempt-ID replay order, including simultaneous answers. Regressions
+  reproduce the reported 60% accuracy and two-review establishment cases.
+- PR 33: history availability has a separate retryable state from write status;
+  current-save reporting and update safety remain truthful after a history-only
+  read failure. A new adaptive session excludes the most recently answered
+  question from committed or pending history when alternatives exist.
+- PR 34: home merges pending evidence after loading durable answers and warns
+  explicitly when evidence is unsaved; the warning clears after recovery.
+- PR 35 is rebased onto all fixes. Reporting denominators, mastery policy, and
+  review intervals retain their agreed meanings.
+
+Each issue was reproduced through a public domain or learner interface before
+its fix. The original-layer checks passed (PR 32: 27 unit/content/architecture
+and 228 browser tests; PR 33: static checks plus 34 focused browser checks;
+PR 34: 32 unit/content/architecture and 242 browser tests).
+The final combined `pnpm check` passed formatting, lint, typecheck, architecture,
+content validation, all 37 unit/content/architecture tests, and all 256
+desktop/mobile Chromium browser tests. `git diff --check` also passed.
 
 ## Limits and owner review
 

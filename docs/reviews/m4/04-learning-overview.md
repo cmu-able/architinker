@@ -17,7 +17,7 @@ Learners can now inspect concept evidence and a recommended next practice action
 3. Inspect the setup/summary disclosures and recommendation placement in `development-view.tsx`; then review the small-phone and home-to-session browser tests.
 4. Review the content-owned configuration and stage-aware diagnostic changes in the domain alongside their synthetic tests.
 
-## Validation
+## Validation at initial submission
 
 - `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm check:architecture`, and `pnpm content:validate` passed.
 - `pnpm test`: 29 passed, including 11 synthetic engine tests.
@@ -27,6 +27,10 @@ Learners can now inspect concept evidence and a recommended next practice action
 
 ## Stack position and review gate
 
-**4 of 4**, based on `feature/m4-adaptive-sessions`. Review after the preceding three slices. M4 awaits owner milestone review; M5, deployment, and live-data collection remain deferred.
+**4 of 5**, based on `feature/m4-adaptive-sessions`. Review after the preceding three slices. M4 awaits owner milestone review; M5, deployment, and live-data collection remain deferred.
 
-Review chain: [1 — Evidence](https://github.com/cmu-able/architinker/pull/31) → [2 — Mastery/review](https://github.com/cmu-able/architinker/pull/32) → [3 — Adaptive sessions](https://github.com/cmu-able/architinker/pull/33) → [4 — Learner explanations](https://github.com/cmu-able/architinker/pull/34).
+Review chain: [1 — Evidence](https://github.com/cmu-able/architinker/pull/31) → [2 — Mastery/review](https://github.com/cmu-able/architinker/pull/32) → [3 — Adaptive sessions](https://github.com/cmu-able/architinker/pull/33) → [4 — Learner explanations](https://github.com/cmu-able/architinker/pull/34) → [5 — Category progress](https://github.com/cmu-able/architinker/pull/35).
+
+## Review follow-up
+
+The home overview now merges committed and pending learning evidence after its durable read, labels unsaved evidence explicitly, and removes the warning after recovery. A public-navigation regression covers failure, home/session consistency, and recovery. Current combined verification is recorded in `docs/m4-review.md`.

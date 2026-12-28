@@ -20,12 +20,19 @@ Session completion and early stop now show learner-facing progress for Business 
 
 - The missing summary was reproduced through the public learner interface before implementation; the pure projection also began with a failing public-interface test.
 - `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm check:architecture`, and `pnpm content:validate` pass.
-- `pnpm test`: 34 pass, including five new category-projection tests.
-- `pnpm test:e2e`: 248 pass across desktop/mobile Chromium. After the compact comparison refinement, normal/preview builds and all 14 category-progress browser checks pass again.
+- `pnpm test`: 37 pass, including five new category-projection tests.
+- `pnpm test:e2e`: 256 pass across desktop/mobile Chromium. After the compact comparison refinement, normal/preview builds and all 14 category-progress browser checks pass again.
 - The final 320px phone layout was visually inspected with no horizontal overflow. Physical iOS/Safari checks remain a device follow-up.
 
 ## Stack position and review gate
 
-This is the fifth M4 slice, based on `feature/m4-learning-overview` / [PR #34](https://github.com/cmu-able/architinker/pull/34). Review after the [original four M4 slices](https://github.com/cmu-able/architinker/pull/31).
+**5 of 5**, based on `feature/m4-learning-overview` / [PR #34](https://github.com/cmu-able/architinker/pull/34). Review after the [original four M4 slices](https://github.com/cmu-able/architinker/pull/31).
 
 M4 remains awaiting owner review. M5, deployment, and live student data collection remain deferred.
+
+## Dependency review follow-up
+
+This slice is rebased onto the PR 32–34 fixes for simultaneous evidence ordering,
+history/write status, cross-session repeats, and pending home evidence. The full
+combined pipeline is rerun after propagation; the earlier 14 layout checks remain
+part of the category-progress verification.
