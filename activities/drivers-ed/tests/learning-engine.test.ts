@@ -4,6 +4,7 @@ import {
   deriveEvidence,
   evaluateLearning,
   recommendQuestion,
+  lastAnsweredQuestionId,
   pilotLearningConfiguration,
   type LearningAttempt,
 } from "../src/domain/learning-engine.ts";
@@ -299,6 +300,18 @@ test("versioned configurations recompute from history and missing domains cannot
     ).concepts[0]?.distinctExamples,
     0,
   );
+});
+
+test("last answered question uses timestamp and attempt-ID order across history sources", () => {
+  const history = [
+    attempt("z-old", 0, "TC", { questionId: "earlier" }),
+    attempt("a-new", 1, "TC", { questionId: "second" }),
+    attempt("b-new", 1, "TC", { questionId: "last" }),
+  ];
+  assert.equal(lastAnsweredQuestionId(history), "last");
+  assert.equal(lastAnsweredQuestionId(history.toReversed()), "last");
+  assert.equal(lastAnsweredQuestionId([]), undefined);
+  assert.equal(history[0]?.id, "z-old");
 });
 
 test("seeded adaptive selection mixes overdue and unseen items while respecting filters and exclusions", () => {

@@ -16,6 +16,17 @@ export interface LearningAttempt {
   readonly selected: Category;
   readonly occurredAt: string;
 }
+/** Context for a new session, using the same timestamp/ID order as evidence replay. */
+export function lastAnsweredQuestionId(
+  attempts: readonly LearningAttempt[],
+): string | undefined {
+  return [...attempts].sort(
+    (a, b) =>
+      Date.parse(b.occurredAt) - Date.parse(a.occurredAt) ||
+      compareIds(b.id, a.id),
+  )[0]?.questionId;
+}
+
 export interface ClassificationEvidence {
   readonly attemptId: string;
   readonly questionId: string;

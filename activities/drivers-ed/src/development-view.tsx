@@ -27,6 +27,7 @@ import {
 } from "./persistence/progress-store.ts";
 import {
   learningAlgorithmVersion,
+  lastAnsweredQuestionId,
   pilotLearningConfiguration,
   recommendQuestion,
 } from "./domain/learning-engine.ts";
@@ -128,7 +129,8 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
   const [generation, setGeneration] = useState(0);
   const [loaded, setLoaded] = useState<{
     session: SavedSession | null;
-    error: boolean;
+    sessionUnavailable: boolean;
+    historyUnavailable: boolean;
     attempts: readonly SavedAttempt[];
   }>();
   useEffect(() => {
@@ -142,8 +144,8 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
               attempts.status === "fulfilled"
                 ? attempts.value
                 : currentLearningAttempts(),
-            error:
-              session.status === "rejected" || attempts.status === "rejected",
+            sessionUnavailable: session.status === "rejected",
+            historyUnavailable: attempts.status === "rejected",
           });
       },
     );
@@ -160,7 +162,12 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
       focusAfterReset={generation > 0}
       onReset={async (onBlocked) => {
         await resetProgress(onBlocked);
-        setLoaded({ session: null, attempts: [], error: false });
+        setLoaded({
+          session: null,
+          attempts: [],
+          sessionUnavailable: false,
+          historyUnavailable: false,
+        });
         setGeneration((value) => value + 1);
       }}
       initial={
@@ -171,7 +178,8 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
           : loaded.session
       }
       initialAttempts={loaded.attempts}
-      storageUnavailable={loaded.error || progressWritesDisabled()}
+      storageUnavailable={loaded.sessionUnavailable || progressWritesDisabled()}
+      initialHistoryUnavailable={loaded.historyUnavailable}
     />
   );
 }
@@ -182,6 +190,7 @@ function PracticeView({
   bankVersion: currentBankVersion = "development",
   initial,
   initialAttempts,
+  initialHistoryUnavailable,
   storageUnavailable,
   onReset,
   focusAfterReset,
@@ -191,6 +200,7 @@ function PracticeView({
 }: PracticeProps & {
   initial: SavedSession | null;
   initialAttempts: readonly SavedAttempt[];
+  initialHistoryUnavailable: boolean;
   storageUnavailable: boolean;
   onReset: (onBlocked: () => void) => Promise<void>;
   focusAfterReset: boolean;
@@ -212,6 +222,9 @@ function PracticeView({
   }, [referenceSelection]);
   const [guide, setGuide] = useState(pinned?.guide ?? currentGuide);
   const [, setHistory] = useState(initialAttempts);
+  const [historyStatus, setHistoryStatus] = useState<
+    "available" | "unavailable" | "loading"
+  >(initialHistoryUnavailable ? "unavailable" : "available");
   const [learning, setLearning] = useState(
     () => initial?.learning ?? freshLearning(),
   );
@@ -463,14 +476,17 @@ function PracticeView({
       metadata.recommendations[order[position]?.id ?? ""]
     )
       return;
+    const attempts = currentLearningAttempts();
+    const lastQuestionId =
+      position > 0 ? order[position - 1]?.id : lastAnsweredQuestionId(attempts);
     const selected = recommendQuestion(
       order,
-      currentLearningAttempts(),
+      attempts,
       { now: Date.now, seed: metadata.seed },
       {
         slot: position,
         excludeIds: order.slice(0, position).map(({ id }) => id),
-        ...(position > 0 ? { lastQuestionId: order[position - 1]?.id } : {}),
+        ...(lastQuestionId ? { lastQuestionId } : {}),
       },
     );
     if (!selected) return;
@@ -577,6 +593,35 @@ function PracticeView({
       )}
       {bankOrder.length === 0 && (
         <p role="note">Practice is unavailable in this build.</p>
+      )}
+      {historyStatus !== "available" && (
+        <aside
+          className="drivers-ed-history-warning"
+          aria-label="Learning history warning"
+        >
+          <p role="status">
+            Learning history could not be read. Current answers can still be
+            saved; recommendations may use incomplete evidence.
+          </p>
+          <button
+            type="button"
+            disabled={resetting || historyStatus === "loading"}
+            onClick={() => {
+              setHistoryStatus("loading");
+              loadAttempts().then(
+                () => {
+                  setHistory(currentLearningAttempts());
+                  setHistoryStatus("available");
+                },
+                () => setHistoryStatus("unavailable"),
+              );
+            }}
+          >
+            {historyStatus === "loading"
+              ? "Loading history…"
+              : "Retry loading history"}
+          </button>
+        </aside>
       )}
       {sessionLength === undefined && bankOrder.length > 0 && (
         <section
