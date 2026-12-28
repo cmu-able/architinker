@@ -25,3 +25,7 @@ The domain remains independent of React, storage, and HTTP, following ADRs 0002 
 ## Stack position
 
 **1 of 4**, based on `main`. Review in order: evidence → mastery/review → adaptive sessions → learner explanations. M4 requires owner milestone review before M5.
+
+Review chain: [1 — Evidence](https://github.com/cmu-able/architinker/pull/31) → [2 — Mastery/review](https://github.com/cmu-able/architinker/pull/32) → [3 — Adaptive sessions](https://github.com/cmu-able/architinker/pull/33) → [4 — Learner explanations](https://github.com/cmu-able/architinker/pull/34).
+
+Integration note: the separate `feature/quality-attribute-guide` branch also introduces an ADR numbered 0007. Reconcile ADR numbering when integrating both lines of work. This PR is based on `main` and does not include the quality-guide changes.

@@ -28,3 +28,5 @@ Other practice modes retain their existing filters and interactions. The persist
 ## Stack position
 
 **3 of 4**, based on `feature/m4-mastery`. Review after evidence and scheduling; slice 4 adds the home/session explanations and milestone review record.
+
+Review chain: [1 — Evidence](https://github.com/cmu-able/architinker/pull/31) → [2 — Mastery/review](https://github.com/cmu-able/architinker/pull/32) → [3 — Adaptive sessions](https://github.com/cmu-able/architinker/pull/33) → [4 — Learner explanations](https://github.com/cmu-able/architinker/pull/34).

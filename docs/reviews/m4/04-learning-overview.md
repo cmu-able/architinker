@@ -28,3 +28,5 @@ Learners can now inspect concept evidence and a recommended next practice action
 ## Stack position and review gate
 
 **4 of 4**, based on `feature/m4-adaptive-sessions`. Review after the preceding three slices. M4 awaits owner milestone review; M5, deployment, and live-data collection remain deferred.
+
+Review chain: [1 — Evidence](https://github.com/cmu-able/architinker/pull/31) → [2 — Mastery/review](https://github.com/cmu-able/architinker/pull/32) → [3 — Adaptive sessions](https://github.com/cmu-able/architinker/pull/33) → [4 — Learner explanations](https://github.com/cmu-able/architinker/pull/34).

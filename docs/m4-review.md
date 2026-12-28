@@ -24,8 +24,12 @@ validation:
 - [Adaptive sessions](reviews/m4/03-adaptive-sessions.md)
 - [Learner explanations](reviews/m4/04-learning-overview.md)
 
-The stacks are committed locally. Remote publication awaits explicit owner
-authorization to push code and create draft PRs in `cmu-able/architinker`.
+The four stacks are published as draft PRs in review order:
+[#31](https://github.com/cmu-able/architinker/pull/31),
+[#32](https://github.com/cmu-able/architinker/pull/32),
+[#33](https://github.com/cmu-able/architinker/pull/33), and
+[#34](https://github.com/cmu-able/architinker/pull/34).
+Owner milestone review remains required before M5.
 
 Review and merge in that order. After merging a predecessor, rebase its dependent
 stack onto `main` before merging it. These are draft review artifacts, not
@@ -122,3 +126,6 @@ bank. Complete bank release/version policy and revision tooling remain M5 work.
 
 At review, confirm the pilot behavior and learner explanations. M5–M8, deployment,
 and live student data collection remain unauthorized.
+
+Integration note: the separate quality-attribute-guide branch introduces another
+ADR numbered 0007. Reconcile ADR numbering when integrating both lines of work.
