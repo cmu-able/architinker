@@ -84,6 +84,8 @@ Use the fourth edition’s ten dedicated quality-attribute chapters as the initi
 
 ## Proposed quality attribute tree
 
+The learner’s [Quality Attribute Guide](QUALITY-GUIDE.md) makes this map and the practice vocabulary browsable. Its 85 teaching entries and additional navigation placements are an implementation draft for owner review; they do not change question classifications or practice memberships.
+
 This tree gives authors a way to move from broad qualities to more specific outcomes. The main branches draw on ISO/IEC 25010:2023. The tree also places all ten dedicated textbook qualities and adds branches for qualities that matter when AI is central to a system. The placements are a Driver’s Ed proposal. The reference models inform the tree and the coverage checks below. [ISO product quality model](https://www.iso.org/standard/78176.html), [ISO quality tree](https://docs.arc42.org/tips/1-14/), [textbook contents](https://www.pearson.com/en-us/subject-catalog/p/Bass-Software-Architecture-in-Practice-4th-Edition/P200000000111), [NIST AI trustworthiness characteristics](https://airc.nist.gov/airmf-resources/airmf/3-sec-characteristics/).
 
 ```text

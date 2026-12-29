@@ -5,62 +5,62 @@ categories:
   FR: Functional requirement that states a capability, behavior, or domain rule the system must provide.
   QA: Quality attribute that specifies a quality of the system or how it is developed, operated, or evolved.
 qa_subtypes:
-  performance: Timing, throughput, or resource use for a specified operation or workload.
-  availability: Readiness to provide the required service when needed.
-  reliability: Continued required behavior over time and under specified operating or failure conditions.
+  performance: How long an operation takes, the rate at which work is completed, or the resources used for a specified operation or workload.
+  availability: Whether the system is ready to provide the required service when it is needed.
+  reliability: The system keeps behaving as required over time, under specified operating or failure conditions.
   security: Protection against unauthorized access, modification, or disruption.
-  confidentiality: Information remains accessible only to its intended authorized audience.
-  authorization: Access to actions or resources follows the currently applicable permissions.
-  usability: Effectiveness and ease of use for intended users.
+  confidentiality: Only the intended, authorized audience can access the information.
+  authorization: People and systems can perform actions or access resources only as their current permissions allow.
+  usability: How effectively and easily the intended users can use the system.
   accessibility: Intended users, including people using assistive technology, can use the system to achieve their goals.
-  modifiability: Effort, scope, or risk involved in making a system change.
+  modifiability: How much effort a system change takes, how much of the system it affects, or how much risk it introduces.
   interoperability: Connected systems can exchange and correctly use each other’s information.
-  integrability: Effort and impact of incorporating a component and verifying the assembled system.
-  testability: Ease of controlling and observing behavior to verify it.
-  response-time: Elapsed time from a defined stimulus until the corresponding system response.
-  resource-efficiency: Resources consumed in delivering a specified amount of useful work.
-  energy-efficiency: Energy consumed in delivering a specified amount of useful work.
-  battery-endurance: Duration or useful workload a device sustains with its available battery charge.
-  recoverability: Restoration of required service or work state after an interruption.
-  fault-tolerance: Continued required behavior while a fault is present.
-  resilience: Ability to withstand disruption and restore acceptable service.
-  safety: Avoidance or limitation of harm under specified operating conditions.
-  portability: Preservation of required behavior when software moves between execution environments.
-  output-quality: Fitness of generated or computed outputs against an agreed outcome criterion.
+  integrability: How much effort it takes to add a component and verify the assembled system, and how much the integration affects the system.
+  testability: How easily people can control and observe system behavior to check that it works as required.
+  response-time: The time between a defined stimulus and the corresponding system response.
+  resource-efficiency: The resources the system uses to complete a specified amount of useful work.
+  energy-efficiency: How much energy the system consumes to complete a specified amount of useful work.
+  battery-endurance: How long a device can run, or how much useful work it can do, with its available battery charge.
+  recoverability: How well the system restores required service or work state after an interruption.
+  fault-tolerance: The system keeps behaving as required while a fault is present.
+  resilience: The system can withstand disruption and restore acceptable service.
+  safety: The system avoids or limits harm under specified operating conditions.
+  portability: Software keeps behaving as required when moved to a different execution environment.
+  output-quality: How well generated or computed outputs meet an agreed criterion for the outcome.
   functional-correctness: Results agree with the specified domain rules or reference results.
   accuracy: Results agree with an independent reference or observed condition.
   grounding: Claims are supported by the source material specified for the task.
-  confidence-calibration: Stated confidence corresponds to observed correctness on the relevant evaluation population.
+  confidence-calibration: The confidence the system reports matches how often it is correct in the relevant evaluation population.
   robustness: Required output quality or behavior stays acceptable as inputs or operating conditions degrade.
-  fairness: A defined criterion for equitable outcomes or errors holds for the affected populations.
-  error-rate-parity: Differences in a specified error rate between defined groups stay within an agreed bound.
+  fairness: Outcomes or errors meet a defined criterion for equity across the affected populations.
+  error-rate-parity: Differences in a specified error rate between defined groups stay within an agreed limit.
   interpretability: The intended audience can understand the meaning or basis of a result in its working context.
-  human-oversight: People can identify consequential system errors and exercise the intended review responsibility.
-  auditability: Records enable a reviewer to reconstruct actions, decisions, and the information used.
-  decision-traceability: A reviewer can establish who or what made a decision and the basis available at that time.
-  provenance: A reviewer can trace the inputs, versions, settings, or transformations behind an artifact.
-  privacy: Personal information is handled within agreed purposes, audiences, and use boundaries.
+  human-oversight: People can identify consequential system errors and carry out their intended review responsibilities.
+  auditability: Records let a reviewer reconstruct actions and decisions, including the information used.
+  decision-traceability: A reviewer can determine who or what made a decision and what basis was available at the time.
+  provenance: A reviewer can trace which inputs, versions, settings, or transformations produced an artifact.
+  privacy: Personal information is handled only for agreed purposes and audiences, within agreed limits on use.
   purpose-limitation: Information provided for a stated purpose stays within the agreed uses.
-  deployability: Effort, duration, or service impact of releasing a system or content update.
-  data-quality: Information has the accuracy, currentness, or agreement needed for its intended use.
-  freshness: Information reflects relevant source changes within a delay suitable for its intended use.
-  data-consistency: Representations of the same facts agree under the specified consistency and propagation conditions.
-  reproducibility: A computation can yield equivalent results again under specified inputs, methods, code, and conditions.
-  backward-compatibility: Required behavior for earlier data, interfaces, clients, or workflows is preserved through a system change.
-  observability: System outputs let operators distinguish and diagnose the operating conditions relevant to their task.
-  throughput: Amount of useful work completed within a specified time under a stated workload.
-  integrity: Authorized information or state is protected against unauthorized changes.
-  rollback: An earlier system, model, or content release can be restored with acceptable effort and service impact.
-  model-drift: Model effectiveness stays acceptable as the relevant real-world input and outcome patterns change over time.
+  deployability: How much effort and time it takes to release a system or content update, or how much the release affects service.
+  data-quality: Information is accurate, up to date, or consistent enough for its intended use.
+  freshness: Information reflects relevant changes at its source soon enough for its intended use.
+  data-consistency: Different representations of the same facts agree under the specified rules for consistency and propagation.
+  reproducibility: A computation can produce equivalent results again with specified inputs, methods, code, and conditions.
+  backward-compatibility: After a system change, earlier data, interfaces, clients, or workflows still work as required.
+  observability: System outputs help operators tell relevant operating conditions apart and diagnose them.
+  throughput: How much useful work the system completes in a specified time under a stated workload.
+  integrity: The system protects authorized information or state from unauthorized changes.
+  rollback: An earlier system, model, or content release can be restored within acceptable limits on effort and service impact.
+  model-drift: The model remains effective enough as real-world patterns in the relevant inputs and outcomes change over time.
   replaceability: A component can be replaced while preserving required behavior and limiting impact on its consumers.
   scalability: Required service levels hold as workload or system size grows.
-  coexistence: Workloads or components share an environment without detrimental interference.
-  analysability: Available evidence enables people to investigate behavior and determine the cause or impact of a problem.
-  data-minimization: Information retained or processed is limited to what is necessary for its agreed purposes.
-  deletion-effectiveness: Expired or deleted information remains inaccessible through the system paths and recovery processes in scope.
+  coexistence: Workloads or components can share an environment without harmful interference.
+  analysability: The available evidence helps people investigate system behavior and determine the cause or impact of a problem.
+  data-minimization: The system keeps or processes only the information needed for its agreed purposes.
+  deletion-effectiveness: Expired or deleted information stays inaccessible through the system paths and recovery processes covered by the requirement.
   explanation-faithfulness: An explanation reflects the factors that actually influenced the decision being explained.
-  explainability: Information about a system's decision process enables its intended audience to understand how a result was reached.
-  authenticity: Evidence establishes that an entity or message originated from its claimed source.
+  explainability: Information about how the system makes decisions helps its intended audience understand how it reached a result.
+  authenticity: Evidence establishes that an entity or message comes from the source it claims.
 misconceptions:
   implementation-as-function: Treating a prescribed implementation as a capability the system provides.
   technology-as-quality: Treating a technical mechanism as a quality target because of its motivation.

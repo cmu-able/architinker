@@ -6,6 +6,82 @@ import { join } from "node:path";
 import process from "node:process";
 import { test } from "node:test";
 import { parse, stringify } from "yaml";
+import { qualityGuideV1 } from "../../../content/drivers-ed/quality-guide.ts";
+
+test("the quality reference covers the corpus tree and exact practice vocabulary without dangling or cyclic links", () => {
+  const entries = new Map(
+    qualityGuideV1.entries.map((entry) => [entry.id, entry]),
+  );
+  assert.equal(
+    entries.size,
+    qualityGuideV1.entries.length,
+    "entry IDs are unique",
+  );
+  const taxonomy = parse(
+    readFileSync("content/drivers-ed/taxonomy.yaml", "utf8"),
+  );
+  for (const [id, definition] of Object.entries(taxonomy.qa_subtypes)) {
+    assert.equal(
+      entries.get(id)?.definition,
+      definition,
+      `shared definition for ${id}`,
+    );
+  }
+  const tree = readFileSync("content/drivers-ed/CORPUS.md", "utf8")
+    .split("```text\nQuality attributes\n")[1]
+    ?.split("```")[0];
+  assert.ok(tree, "the corpus has a navigable quality tree");
+  const names = new Set(qualityGuideV1.entries.map((entry) => entry.name));
+  for (const line of tree.trimEnd().split("\n")) {
+    const name = line.split("── ")[1];
+    assert.ok(names.has(name), `tree topic ${name} is available`);
+  }
+  for (const entry of entries.values()) {
+    assert.ok(entry.definition.trim(), `${entry.id} has a definition`);
+    for (const related of entry.related)
+      assert.ok(entries.has(related), `${entry.id} links to ${related}`);
+    const visited = new Set([entry.id]);
+    let parent = entry.parent;
+    while (parent) {
+      assert.ok(entries.has(parent), `${entry.id} has an existing parent`);
+      assert.ok(!visited.has(parent), `${entry.id} has no parent cycle`);
+      visited.add(parent);
+      parent = entries.get(parent).parent;
+    }
+  }
+});
+
+test("every quality reference entry includes a complete teaching lesson", () => {
+  for (const entry of qualityGuideV1.entries) {
+    const lesson = entry.lesson;
+    assert.ok(lesson, `${entry.id} has a teaching lesson`);
+    for (const field of [
+      "stakeholder",
+      "requirement",
+      "distinction",
+      "architecture",
+      "tradeoff",
+    ]) {
+      assert.ok(lesson[field]?.trim(), `${entry.id} includes ${field}`);
+    }
+    assert.ok(lesson.questions.length > 0, `${entry.id} asks stakeholders`);
+    for (const question of lesson.questions)
+      assert.ok(question.trim(), `${entry.id} has no empty questions`);
+    for (const field of [
+      "source",
+      "stimulus",
+      "environment",
+      "artifact",
+      "response",
+      "measure",
+    ]) {
+      assert.ok(
+        lesson.scenario[field]?.trim(),
+        `${entry.id} scenario includes ${field}`,
+      );
+    }
+  }
+});
 
 function runContent(...args) {
   return spawnSync(process.execPath, ["tools/content/drivers-ed.ts", ...args], {
