@@ -323,7 +323,7 @@ test("a session can extend through the remaining questions without repeats", asy
         .click();
     }
     await expect(summary).toContainText(
-      `You classified ${limit} practice questions.`,
+      `You completed ${limit} practice questions.`,
     );
   }
 
@@ -343,7 +343,7 @@ test("Continuous practice can stop after one answer", async ({ page }) => {
   await feedback.getByRole("button", { name: "Stop session" }).click();
 
   const summary = page.getByRole("region", { name: "Practice complete" });
-  await expect(summary).toHaveText(/You classified 1 practice question\./);
+  await expect(summary).toHaveText(/You completed 1 practice question\./);
   await expect(summary).toBeFocused();
   await expect(feedback).toBeHidden();
   await expect(
@@ -371,7 +371,7 @@ test("Extended practice finishes after twenty questions", async ({ page }) => {
   }
   await expect(
     page.getByRole("region", { name: "Practice complete" }),
-  ).toContainText("You classified 20 practice questions.");
+  ).toContainText("You completed 20 practice questions.");
 });
 
 test("Standard practice finishes after ten questions", async ({ page }) => {
@@ -392,7 +392,7 @@ test("Standard practice finishes after ten questions", async ({ page }) => {
 
   await expect(
     page.getByRole("region", { name: "Practice complete" }),
-  ).toContainText("You classified 10 practice questions.");
+  ).toContainText("You completed 10 practice questions.");
 });
 
 test("Quick practice finishes after five distinct questions", async ({
@@ -424,7 +424,7 @@ test("Quick practice finishes after five distinct questions", async ({
   }
 
   expect(questions.size).toBe(5);
-  await expect(summary).toContainText("You classified 5 practice questions.");
+  await expect(summary).toContainText("You completed 5 practice questions.");
   await expect(summary).toBeFocused();
 });
 
@@ -438,9 +438,7 @@ test("the default learner build runs the approved practice bank", async ({
   await completeExpectedSession(page, approvedQuestions);
   await expect(
     page.getByRole("region", { name: "Practice complete" }),
-  ).toContainText(
-    `You classified ${approvedQuestionCount} practice questions.`,
-  );
+  ).toContainText(`You completed ${approvedQuestionCount} practice questions.`);
 });
 
 test("a swiped statement stays clear of the answer button", async ({
@@ -552,7 +550,7 @@ for (const { subtype, questions } of subtypePools) {
     await expect(
       page.getByRole("region", { name: "Practice complete" }),
     ).toContainText(
-      `You classified ${count} practice ${count === 1 ? "question" : "questions"}.`,
+      `You completed ${count} practice ${count === 1 ? "question" : "questions"}.`,
     );
   });
 }

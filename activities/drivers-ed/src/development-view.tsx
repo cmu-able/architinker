@@ -31,6 +31,7 @@ import {
   lastAnsweredQuestionId,
   recommendQuestion,
 } from "./domain/learning-engine.ts";
+import { CategoryProgress } from "./category-progress.tsx";
 import { LearningOverview } from "./progress-overview.tsx";
 import "./development-view.css";
 import { QualityGuideDialog } from "./quality-guide.tsx";
@@ -937,9 +938,15 @@ function PracticeView({
         >
           <h2 id="drivers-ed-complete">Practice complete</h2>
           <p>
-            You classified {index} practice{" "}
+            You completed {index} practice{" "}
             {index === 1 ? "question" : "questions"}.
           </p>
+          <CategoryProgress
+            questions={bankOrder}
+            attempts={history}
+            sessionId={sessionId}
+            saveStatus={saveStatus}
+          />
           {extensionCount > 0 && (
             <button
               type="button"

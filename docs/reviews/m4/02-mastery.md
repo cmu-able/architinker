@@ -1,3 +1,5 @@
+> Owner approved M4 on 2026-12-29. This is the review record; M5 remains deferred.
+
 This slice turns eligible answer history into concept mastery and spaced-review schedules. It supports intermittent practice: returning after a long gap produces one review opportunity per question, and absence alone does not lower mastery.
 
 ## Changes
@@ -17,12 +19,16 @@ This slice turns eligible answer history into concept mastery and spaced-review 
 
 This engine is integrated into sessions in slice 3. Slice 4 moves the pilot policy beside activity content and makes configuration injection explicit.
 
-## Validation
+## Validation at initial submission
 
 `pnpm lint`, `pnpm typecheck`, `pnpm check:architecture`, and `pnpm test` passed: 25 unit/content/architecture tests at this layer. Domain compilation confirms no browser, database, or network dependencies.
 
 ## Stack position
 
-**2 of 4**, based on `feature/m4-evidence`. Review after the evidence policy; adaptive session integration follows. Thresholds and intervals are pilot policy, documented in ADR 0008.
+**2 of 5**, based on `feature/m4-evidence`. Review after the evidence policy; adaptive session integration follows. Thresholds and intervals are pilot policy, documented in ADR 0008.
 
-Review chain: [1 — Evidence](https://github.com/cmu-able/architinker/pull/31) → [2 — Mastery/review](https://github.com/cmu-able/architinker/pull/32) → [3 — Adaptive sessions](https://github.com/cmu-able/architinker/pull/33) → [4 — Learner explanations](https://github.com/cmu-able/architinker/pull/34).
+Review chain: [1 — Evidence](https://github.com/cmu-able/architinker/pull/31) → [2 — Mastery/review](https://github.com/cmu-able/architinker/pull/32) → [3 — Adaptive sessions](https://github.com/cmu-able/architinker/pull/33) → [4 — Learner explanations](https://github.com/cmu-able/architinker/pull/34) → [5 — Category progress](https://github.com/cmu-able/architinker/pull/35).
+
+## Review follow-up
+
+Recent accuracy now reverses the full timestamp/attempt-ID replay order, and successful reviews after a failure use that same total order. New clock-controlled regressions reproduce both simultaneous-evidence issues from review. Current combined verification is recorded in `docs/m4-review.md`.

@@ -499,3 +499,56 @@
 .drivers-ed-recommendation p {
   margin-block: 0.5rem;
 }
+
+.drivers-ed-category-progress {
+  margin-block: 1.25rem;
+  text-align: left;
+}
+
+.drivers-ed-category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.875rem;
+}
+
+.drivers-ed-category {
+  min-width: 0;
+  padding: 0.875rem;
+  border: 1px solid #547291;
+  border-radius: 0.75rem;
+  background: #111b30;
+}
+
+.drivers-ed-category h4 {
+  margin-block: 0 0.75rem;
+  font-size: 1rem;
+}
+
+.drivers-ed-category-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.drivers-ed-category-evidence h5 {
+  margin-block: 0 0.375rem;
+  font-size: 0.875rem;
+}
+
+.drivers-ed-category-evidence p {
+  margin-block: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.drivers-ed-category-evidence .drivers-ed-category-rate {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.drivers-ed-category-method {
+  margin-block-start: 0.875rem;
+}
+
+.drivers-ed-category-method p {
+  margin-block-start: 0.75rem;
+}

@@ -1,3 +1,5 @@
+> Owner approved M4 on 2026-12-29. This is the review record; M5 remains deferred.
+
 Adaptive sessions now use saved learning evidence to select the next question and preserve that choice across reloads. The existing preview entry point becomes operational; learner-facing explanations follow in slice 4.
 
 ## Changes
@@ -19,7 +21,7 @@ Adaptive sessions now use saved learning evidence to select the next question an
 
 Other practice modes retain their existing filters and interactions. The persisted mode identifier remains compatible.
 
-## Validation
+## Validation at initial submission
 
 - Lint, typecheck, architecture checks, and all 28 unit/content/architecture tests passed at this layer.
 - Eighteen focused browser checks passed, plus the clock-controlled timestamp regression test.
@@ -27,6 +29,24 @@ Other practice modes retain their existing filters and interactions. The persist
 
 ## Stack position
 
-**3 of 4**, based on `feature/m4-mastery`. Review after evidence and scheduling; slice 4 adds the home/session explanations and milestone review record.
+**3 of 5**, based on `feature/m4-mastery`. Review after evidence and scheduling; slice 4 adds the home/session explanations and milestone review record.
 
-Review chain: [1 — Evidence](https://github.com/cmu-able/architinker/pull/31) → [2 — Mastery/review](https://github.com/cmu-able/architinker/pull/32) → [3 — Adaptive sessions](https://github.com/cmu-able/architinker/pull/33) → [4 — Learner explanations](https://github.com/cmu-able/architinker/pull/34).
+Review chain: [1 — Evidence](https://github.com/cmu-able/architinker/pull/31) → [2 — Mastery/review](https://github.com/cmu-able/architinker/pull/32) → [3 — Adaptive sessions](https://github.com/cmu-able/architinker/pull/33) → [4 — Learner explanations](https://github.com/cmu-able/architinker/pull/34) → [5 — Category progress](https://github.com/cmu-able/architinker/pull/35).
+
+## Review follow-up
+
+History-read failures now have a separate retryable warning and cannot override successful-save reporting or update safety. Slot zero uses the latest committed or pending answer to avoid an immediate cross-session repeat; regression tests cover both sources. Current combined verification is recorded in `docs/m4-review.md`.
+
+## Standalone CI correction
+
+The approved-bank/non-repeat integration assertions now land in this slice,
+where adaptive selection first changes question order, rather than waiting for
+the learner-overview slice. The old fixed shuffled-order assertion was the sole
+cause of the two failing desktop/mobile CI cases; the corrected test retains
+approved-content and no-immediate-repeat coverage. Application behavior is
+unchanged.
+
+The failure was reproduced in isolation. `CI=1 pnpm check` on this branch passed
+all static checks, 31 unit/content/architecture tests, and 238 desktop/mobile
+Chromium checks. Dependent slices were rebased with unchanged application and
+test contents.

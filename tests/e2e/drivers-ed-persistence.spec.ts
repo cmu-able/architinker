@@ -59,7 +59,7 @@ test("reload preserves contextual stages, stop, extension, and summary", async (
   ).toHaveCount(1);
   await page.reload();
   const summary = page.getByRole("region", { name: "Practice complete" });
-  await expect(summary).toContainText("You classified 1 practice question.");
+  await expect(summary).toContainText("You completed 1 practice question.");
   await summary
     .getByRole("button", { name: "Continue with 1 more question" })
     .click();
@@ -81,7 +81,7 @@ test("reload preserves contextual stages, stop, extension, and summary", async (
     page.getByText("Progress saved on this device.", { exact: true }),
   ).toHaveCount(1);
   await page.reload();
-  await expect(summary).toContainText("You classified 2 practice questions.");
+  await expect(summary).toContainText("You completed 2 practice questions.");
   await summary.getByRole("button", { name: "Choose another session" }).click();
   await expect(
     page.getByText("Progress saved on this device.", { exact: true }),

@@ -1,6 +1,6 @@
 # ADR 0008 — Driver’s Ed learning evidence and adaptive review
 
-**Status** Accepted M4 direction; implementation pending owner milestone review.
+**Status** Accepted and implemented; owner approved M4 on 2026-12-29. No later milestone is authorized.
 
 ## Context and ownership
 
@@ -102,3 +102,34 @@ the engine requires explicit configuration and cannot import content or adapters
 The activity exports its home progress component through the public package root.
 It owns evidence loading and explanation; the shell continues to own navigation.
 See [the M4 review](../m4-review.md) for stack order, checks, and limitations.
+
+## Category progress at session completion
+
+The owner extended M4 on 2026-12-28 to show learner-facing progress for the four
+classification categories after every completed or stopped session. This adds
+a descriptive projection and leaves concept mastery and review scheduling under
+the existing evidence policy.
+
+Group responses by the question’s accepted opening-stage labels, matching the
+existing focused-practice contract. A question with several accepted labels
+appears once in each applicable category; totals can overlap. A defensible
+response is successful in the question’s group even when it uses another label.
+These are results on questions in a category, not a claim that every response
+explicitly selected that label.
+
+“This session” uses the first eligible opening response per question in the
+current session, including questions stopped before later context. “Overall
+first responses” uses the first eligible opening response per distinct question
+and evidence version across sessions. Replayed responses, later contextual
+stages, and immediate retries cannot inflate the overall count or success rate.
+Compatible editorial evidence remains eligible; incompatible or unavailable
+metadata is excluded without deleting historical answers. An empty denominator
+is displayed as “Not practiced,” never 0%.
+
+The completion view displays correct, justifiable, and incorrect counts with
+success rates and evidence counts. It labels the existing question counter as
+completed questions, so an opening response can appear in category evidence
+while its contextual question remains unfinished. In-memory answers can appear
+with an explicit unsaved warning. No new storage fields, routes, analytics, or
+shared package are needed: a pure activity-domain projection feeds an internal
+activity component on the existing completion screen.
