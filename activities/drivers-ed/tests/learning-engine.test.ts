@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   deriveEvidence,
+  evaluateLearning,
+  pilotLearningConfiguration,
   type LearningAttempt,
 } from "../src/domain/learning-engine.ts";
 import type { ClassificationQuestion } from "../src/domain/classification.ts";
@@ -121,5 +123,179 @@ test("replaying a session response cannot add evidence and input order cannot ch
   assert.deepEqual(
     result,
     deriveEvidence([question], history.toReversed(), Date.UTC(2026, 0, 5)),
+  );
+});
+
+test("due reviews advance from actual review time, retries cannot inflate or postpone evidence", () => {
+  const run = (history: LearningAttempt[], day: number) =>
+    evaluateLearning([question], history, {
+      now: () => Date.UTC(2026, 0, 1 + day),
+      seed: 3,
+    });
+  const history = [attempt("a", 0), attempt("retry", 0), attempt("late", 40)];
+  const first = run(history, 0).reviews[0];
+  assert.equal(first?.dueAt, Date.UTC(2026, 0, 2));
+  const late = run(history, 40).reviews[0];
+  assert.equal(late?.intervalIndex, 1);
+  assert.equal(late?.dueAt, Date.UTC(2026, 0, 44));
+  assert.equal(run(history, 90).reviews[0]?.intervalIndex, 1);
+  assert.equal(run(history, 90).concepts[0]?.distinctExamples, 1);
+  const failed = run(
+    [...history, attempt("failure", 41, "FR"), attempt("retry-success", 41)],
+    41,
+  ).reviews[0];
+  assert.equal(failed?.intervalIndex, 0);
+  assert.equal(failed?.dueAt, Date.UTC(2026, 0, 43));
+});
+
+const masteryBank = Array.from({ length: 5 }, (_, index) => ({
+  ...question,
+  id: `example-${index}`,
+  domain: index % 2 ? "health" : "commerce",
+}));
+function masteryAttempt(
+  id: string,
+  day: number,
+  index: number,
+  selected: LearningAttempt["selected"] = "TC",
+) {
+  return attempt(id, day, selected, { questionId: `example-${index}` });
+}
+const firstExamples = masteryBank.map((_, index) =>
+  masteryAttempt(`first-${index}`, 0, index, index === 4 ? "FR" : "TC"),
+);
+
+test("simultaneous due-review failures remain in the latest accuracy window", () => {
+  const bank = Array.from({ length: 7 }, (_, index) => ({
+    ...question,
+    id: `simultaneous-${index}`,
+    domain: index % 2 ? "health" : "commerce",
+  }));
+  const first = bank.map((q, index) =>
+    attempt(`first-${index}`, 0, "TC", { questionId: q.id }),
+  );
+  const reviews = bank.map((q, index) =>
+    attempt(
+      `review-${String.fromCharCode(97 + index)}`,
+      7,
+      index < 5 ? "TC" : "FR",
+      { questionId: q.id },
+    ),
+  );
+  const context = { now: () => Date.UTC(2026, 0, 10), seed: 0 };
+  const result = evaluateLearning(bank, [...first, ...reviews], context);
+  assert.equal(result.concepts[0]?.recentAccuracy, 0.6);
+  assert.equal(result.concepts[0]?.level, "developing");
+  assert.deepEqual(
+    result,
+    evaluateLearning(bank, [...reviews, ...first].toReversed(), context),
+  );
+});
+
+test("same-timestamp due successes after a failure follow the attempt-ID replay order", () => {
+  const first = masteryBank.map((q, index) =>
+    attempt(`first-${index}`, 0, "TC", { questionId: q.id }),
+  );
+  const history = [
+    ...first,
+    masteryAttempt("review-a", 7, 0, "FR"),
+    masteryAttempt("review-b", 7, 1),
+    masteryAttempt("review-c", 7, 2),
+  ];
+  const context = { now: () => Date.UTC(2026, 0, 10), seed: 0 };
+  const result = evaluateLearning(masteryBank, history, context);
+  assert.equal(result.concepts[0]?.recentAccuracy, 0.8);
+  assert.equal(result.concepts[0]?.successfulReviewQuestions, 2);
+  assert.equal(result.concepts[0]?.level, "established");
+  assert.deepEqual(
+    result,
+    evaluateLearning(masteryBank, history.toReversed(), context),
+  );
+});
+
+test("four first examples can be proficient; five require 80%; reviews establish retention across domains", () => {
+  const context = { now: () => Date.UTC(2026, 0, 10), seed: 2 };
+  const four = evaluateLearning(
+    masteryBank,
+    firstExamples.slice(0, 4),
+    context,
+  );
+  assert.equal(four.concepts[0]?.level, "proficient");
+  const reviews = [
+    masteryAttempt("review-0", 7, 0),
+    masteryAttempt("review-1", 7, 1),
+  ];
+  const established = evaluateLearning(
+    masteryBank,
+    [...firstExamples, ...reviews],
+    context,
+  );
+  assert.equal(established.concepts[0]?.level, "established");
+  assert.equal(established.concepts[0]?.firstAttemptAccuracy, 0.8);
+  assert.equal(established.concepts[1]?.distinctExamples, 5);
+  const oneDomain = evaluateLearning(
+    masteryBank.map((q) => ({ ...q, domain: "commerce" })),
+    [...firstExamples, ...reviews],
+    context,
+  );
+  assert.equal(oneDomain.concepts[0]?.level, "proficient");
+  const early = evaluateLearning(
+    masteryBank,
+    [...firstExamples, masteryAttempt("r0", 1, 0), masteryAttempt("r1", 1, 1)],
+    context,
+  );
+  assert.equal(early.concepts[0]?.level, "proficient");
+});
+
+test("absence never reduces mastery; qualifying failures regress it and quick retries cannot repair it", () => {
+  const history = [
+    ...firstExamples,
+    masteryAttempt("r0", 7, 0),
+    masteryAttempt("r1", 7, 1),
+  ];
+  const run = (attempts: LearningAttempt[], day: number) =>
+    evaluateLearning(masteryBank, attempts, {
+      now: () => Date.UTC(2026, 0, 1 + day),
+      seed: 0,
+    });
+  assert.deepEqual(run(history, 8).concepts, run(history, 100).concepts);
+  const failed = [...history, masteryAttempt("failure", 11, 0, "FR")];
+  assert.equal(run(failed, 12).concepts[0]?.level, "developing");
+  assert.equal(
+    run([...failed, masteryAttempt("quick-retry", 11, 0)], 12).concepts[0]
+      ?.level,
+    "developing",
+  );
+});
+
+test("versioned configurations recompute from history and missing domains cannot establish breadth", () => {
+  const history = [
+    ...firstExamples,
+    masteryAttempt("r0", 7, 0),
+    masteryAttempt("r1", 7, 1),
+  ];
+  const context = { now: () => Date.UTC(2026, 0, 20), seed: 0 };
+  const unknownDomains = masteryBank.map((q) => ({ ...q, domain: undefined }));
+  assert.equal(
+    evaluateLearning(unknownDomains, history, context).concepts[0]?.level,
+    "proficient",
+  );
+  const result = evaluateLearning(masteryBank, history, {
+    ...context,
+    configuration: {
+      ...pilotLearningConfiguration,
+      version: "synthetic-stricter/2",
+      minimumExamples: 6,
+    },
+  });
+  assert.equal(result.configurationVersion, "synthetic-stricter/2");
+  assert.equal(result.concepts[0]?.level, "developing");
+  assert.equal(
+    evaluateLearning(
+      masteryBank.map((q) => ({ ...q, evidence_version: 2 })),
+      history,
+      context,
+    ).concepts[0]?.distinctExamples,
+    0,
   );
 });
