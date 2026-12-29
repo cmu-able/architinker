@@ -81,17 +81,18 @@ main:focus-visible {
   text-decoration: none;
 }
 
-.wordmark-icon {
-  display: grid;
-  place-items: center;
+.wordmark-icon,
+.activity-icon {
+  flex: none;
   inline-size: 1.875rem;
   block-size: 1.875rem;
-  border: 1px solid #7dde58;
-  border-radius: 0.5rem;
-  background: #20352b;
-  color: #bcff79;
-  font-size: 1rem;
-  box-shadow: 0 0 1.25rem #a1ff6d24;
+}
+
+.activity-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  vertical-align: middle;
 }
 
 .back-link {
