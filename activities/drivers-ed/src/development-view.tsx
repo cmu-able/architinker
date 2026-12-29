@@ -141,7 +141,8 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
       }}
       initial={
         requestedFocus &&
-        loaded.session?.focus !== `qa-subtype:${requestedFocus}`
+        (loaded.session?.mode !== "focused" ||
+          loaded.session?.focus !== `qa-subtype:${requestedFocus}`)
           ? null
           : loaded.session
       }
