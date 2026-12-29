@@ -1,0 +1,100 @@
+import { expect, test } from "@playwright/test";
+import type { SavedSession } from "../../activities/drivers-ed/src/persistence/progress-store.ts";
+
+// Read the user-visible session through the same IndexedDB contract as the app.
+async function savedSession(page: import("@playwright/test").Page) {
+  return page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("architinker-drivers-ed", 2);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      return await new Promise<SavedSession>((resolve, reject) => {
+        const request = db
+          .transaction("sessions")
+          .objectStore("sessions")
+          .get("current");
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    } finally {
+      db.close();
+    }
+  });
+}
+
+test("adaptive choices and reasons survive reload and answers retain algorithm attribution", async ({
+  page,
+}) => {
+  await page.goto("/#/activities/drivers-ed");
+  await page.getByLabel("Practice mode").selectOption("adaptive-preview");
+  await page.getByRole("button", { name: /^Start / }).click();
+  await expect(
+    page.getByText("Progress saved on this device.", { exact: true }),
+  ).toBeVisible();
+  const before = await savedSession(page);
+  const first = before.bankOrder[0];
+  expect(first?.domain).toBeTruthy();
+  expect(before.learning?.algorithmVersion).toBe("drivers-ed-learning/1");
+  expect(before.learning?.recommendations[first?.id ?? ""]).toBeDefined();
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Question" })).toContainText(
+    first?.stages[0].statement ?? "missing",
+  );
+  expect((await savedSession(page)).learning).toEqual(before.learning);
+  await page
+    .getByRole("button", { name: "Technical constraint", exact: true })
+    .click();
+  await expect(
+    page.getByText("Progress saved on this device.", { exact: true }),
+  ).toBeVisible();
+  const attempts = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open("architinker-drivers-ed", 2);
+      request.onsuccess = () => resolve(request.result);
+    });
+    try {
+      return await new Promise<unknown[]>((resolve) => {
+        const request = db
+          .transaction("attempts")
+          .objectStore("attempts")
+          .getAll();
+        request.onsuccess = () => resolve(request.result);
+      });
+    } finally {
+      db.close();
+    }
+  });
+  expect(attempts).toEqual([
+    expect.objectContaining({
+      algorithmVersion: "drivers-ed-learning/1",
+      configurationVersion: "drivers-ed-pilot/1",
+    }),
+  ]);
+  for (const _stage of first?.stages.slice(1) ?? []) {
+    expect(_stage.id).toBeTruthy();
+    await page
+      .getByRole("button", { name: "Reveal context", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Technical constraint", exact: true })
+      .click();
+    await expect(
+      page.getByText("Progress saved on this device.", { exact: true }),
+    ).toBeVisible();
+  }
+  await page
+    .getByRole("region", { name: "Feedback" })
+    .getByRole("button", { name: /Next|Finish/, exact: true })
+    .click();
+  await expect(
+    page.getByText("Progress saved on this device.", { exact: true }),
+  ).toBeVisible();
+  const after = await savedSession(page);
+  expect(after.bankOrder[0]?.id).toBe(first?.id);
+  expect(after.bankOrder[1]?.id).not.toBe(first?.id);
+  expect(
+    after.learning?.recommendations[after.bankOrder[1]?.id ?? ""],
+  ).toBeDefined();
+});

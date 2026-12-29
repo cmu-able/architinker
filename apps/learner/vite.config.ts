@@ -78,13 +78,21 @@ export default defineConfig(({ mode, isPreview, command }) => {
     bankVersion = bundle.bank_version;
     const reportLink = instructorReportLink(process.env.DRIVERS_ED_REPORT_FORM);
     questions = bundle.questions.map((question) => {
-      const { id, revision, evidence_version, stages, concepts, qa_subtypes } =
-        question;
+      const {
+        id,
+        revision,
+        evidence_version,
+        domain,
+        stages,
+        concepts,
+        qa_subtypes,
+      } = question;
       if (!reportLink)
         return {
           id,
           revision,
           evidence_version,
+          domain,
           stages,
           concepts,
           qa_subtypes,
@@ -103,6 +111,7 @@ export default defineConfig(({ mode, isPreview, command }) => {
         id,
         revision,
         evidence_version,
+        domain,
         stages: [withReport(opening), ...later.map(withReport)],
         concepts,
         qa_subtypes,

@@ -13,7 +13,13 @@ const stage = z.object({
   assumption_explanations: z.partialRecord(category, z.string()).optional(),
   accepted: z.tuple([category], category),
   defensible: z.array(category),
-  feedback: z.record(category, z.object({ rationale: z.string() })),
+  feedback: z.record(
+    category,
+    z.object({
+      rationale: z.string(),
+      misconceptions: z.array(z.string()).optional(),
+    }),
+  ),
   takeaway: z.string(),
   instructorReportUrl: z
     .url()
@@ -24,6 +30,7 @@ const question = z.object({
   id: z.string().min(1),
   revision: z.int().positive(),
   evidence_version: z.int().positive(),
+  domain: z.string().optional(),
   concepts: z.array(z.string()),
   qa_subtypes: z.array(z.string()),
   stages: z.tuple([stage], stage),
@@ -50,6 +57,26 @@ const sessionRecordSchema = z.object({
   format: z.literal(1),
   sessionId: z.string().min(1),
   bankVersion: z.string().min(1),
+  learning: z
+    .object({
+      algorithmVersion: z.string().min(1),
+      configurationVersion: z.string().min(1),
+      seed: z.int().nonnegative(),
+      recommendations: z.record(
+        z.string(),
+        z.object({
+          kind: z.enum([
+            "due-review",
+            "misconception",
+            "transfer",
+            "exploration",
+            "practice",
+          ]),
+          text: z.string().min(1),
+        }),
+      ),
+    })
+    .optional(),
   bankOrder: z.array(question),
   guide: z.array(z.object({ id: z.string(), definition: z.string() })),
   mode: z.enum(["mixed", "focused", "guided", "adaptive-preview"]),
@@ -135,6 +162,8 @@ const attemptSchema = z.object({
   stageId: z.string().min(1),
   selected: category,
   occurredAt: z.iso.datetime(),
+  algorithmVersion: z.string().optional(),
+  configurationVersion: z.string().optional(),
 });
 export type SavedAttempt = z.infer<typeof attemptSchema>;
 
@@ -221,6 +250,7 @@ export async function loadSession(): Promise<SavedSession | null> {
 let pendingWrite: Promise<void> = Promise.resolve();
 let resetInProgress: Promise<void> | undefined;
 const unsavedAttempts = new Map<string, SavedAttempt>();
+const knownAttempts = new Map<string, SavedAttempt>();
 let unsavedSession: SavedSession | undefined;
 let writesDisabled = false;
 
@@ -250,7 +280,14 @@ export async function saveSession(value: SavedSession): Promise<void> {
         evidenceVersion: question.evidence_version,
         stageId: stage.id,
         selected: practice.answer,
-        occurredAt: new Date().toISOString(),
+        occurredAt:
+          knownAttempts.get(id)?.occurredAt ?? new Date().toISOString(),
+        ...(snapshot.learning
+          ? {
+              algorithmVersion: snapshot.learning.algorithmVersion,
+              configurationVersion: snapshot.learning.configurationVersion,
+            }
+          : {}),
       });
   }
   if (writesDisabled)
@@ -259,9 +296,10 @@ export async function saveSession(value: SavedSession): Promise<void> {
   const write = pendingWrite
     .catch(() => {})
     .then(async () => {
-      await persistSession(snapshot, attempts);
+      const committed = await persistSession(snapshot, attempts);
       if (unsavedSession === snapshot) unsavedSession = undefined;
       for (const attempt of attempts) {
+        knownAttempts.set(attempt.id, committed.get(attempt.id) ?? attempt);
         if (unsavedAttempts.get(attempt.id) === attempt)
           unsavedAttempts.delete(attempt.id);
       }
@@ -274,8 +312,9 @@ export async function saveSession(value: SavedSession): Promise<void> {
 async function persistSession(
   snapshot: SavedSession,
   attempts: readonly SavedAttempt[],
-): Promise<void> {
+): Promise<ReadonlyMap<string, SavedAttempt>> {
   const db = await openDatabase();
+  const committed = new Map(attempts.map((attempt) => [attempt.id, attempt]));
   try {
     const transaction = db.transaction(["sessions", "attempts"], "readwrite");
     const done = completed(transaction);
@@ -296,6 +335,7 @@ async function persistSession(
               saved.data.bankVersion !== attempt.bankVersion
             )
               transaction.abort();
+            else committed.set(attempt.id, saved.data);
           }
         };
       }
@@ -305,6 +345,7 @@ async function persistSession(
       throw error;
     }
     await done;
+    return committed;
   } finally {
     db.close();
   }
@@ -320,6 +361,7 @@ export function resetProgress(onBlocked?: () => void): Promise<void> {
           const request = indexedDB.deleteDatabase(databaseName);
           request.onsuccess = () => {
             unsavedAttempts.clear();
+            knownAttempts.clear();
             unsavedSession = undefined;
             writesDisabled = false;
             resolve();
@@ -346,10 +388,18 @@ export async function loadAttempts(): Promise<readonly SavedAttempt[]> {
     const request = transaction.objectStore("attempts").getAll();
     await done;
     const value: unknown = request.result;
-    return z.array(attemptSchema).parse(value);
+    const attempts = z.array(attemptSchema).parse(value);
+    knownAttempts.clear();
+    for (const attempt of attempts) knownAttempts.set(attempt.id, attempt);
+    return attempts;
   } finally {
     db.close();
   }
+}
+
+/** Undurable answers can guide this tab without being reported as saved progress. */
+export function currentLearningAttempts(): readonly SavedAttempt[] {
+  return [...new Map([...knownAttempts, ...unsavedAttempts]).values()];
 }
 
 export async function hasResumableSession(): Promise<boolean> {

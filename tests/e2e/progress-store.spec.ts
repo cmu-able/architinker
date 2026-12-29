@@ -424,3 +424,30 @@ test("another guided session uses an available distinction after a guide revisio
     page.getByText("Progress saved on this device.", { exact: true }),
   ).toBeVisible();
 });
+
+test("resaving committed feedback keeps its original evidence timestamp in memory", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00.000Z") });
+  await page.goto("/");
+  const first = await page.evaluate(
+    async ({ moduleUrl, snapshot }) => {
+      const store: typeof import("../../activities/drivers-ed/src/persistence/progress-store.ts") =
+        await import(moduleUrl);
+      await store.saveSession(snapshot);
+      return store.loadAttempts();
+    },
+    { moduleUrl, snapshot },
+  );
+  await page.clock.setFixedTime(new Date("2026-02-10T00:00:00.000Z"));
+  const again = await page.evaluate(
+    async ({ moduleUrl, snapshot }) => {
+      const store: typeof import("../../activities/drivers-ed/src/persistence/progress-store.ts") =
+        await import(moduleUrl);
+      await store.saveSession(snapshot);
+      return store.currentLearningAttempts();
+    },
+    { moduleUrl, snapshot },
+  );
+  expect(again).toEqual(first);
+});
