@@ -941,39 +941,48 @@ function PracticeView({
             You completed {index} practice{" "}
             {index === 1 ? "question" : "questions"}.
           </p>
+          <div className="drivers-ed-complete-actions">
+            <button
+              type="button"
+              className="drivers-ed-new-session"
+              onClick={() => chooseAnotherSession()}
+            >
+              Choose another session
+            </button>
+            {extensionCount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  prepareAdaptive(index);
+                  setSessionLength(index + extensionCount);
+                  setPractice({ phase: "question", index, stageIndex });
+                }}
+              >
+                Continue with {extensionCount} more{" "}
+                {extensionCount === 1 ? "question" : "questions"}
+              </button>
+            )}
+            {guided && nextGuided && (
+              <button
+                type="button"
+                onClick={() => {
+                  chooseAnotherSession(nextGuided.id);
+                }}
+              >
+                Next distinction
+              </button>
+            )}
+          </div>
           <CategoryProgress
             questions={bankOrder}
             attempts={history}
             sessionId={sessionId}
             saveStatus={saveStatus}
           />
-          {extensionCount > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                prepareAdaptive(index);
-                setSessionLength(index + extensionCount);
-                setPractice({ phase: "question", index, stageIndex });
-              }}
-            >
-              Continue with {extensionCount} more{" "}
-              {extensionCount === 1 ? "question" : "questions"}
-            </button>
-          )}
-          {guided && nextGuided && (
-            <button
-              type="button"
-              onClick={() => {
-                chooseAnotherSession(nextGuided.id);
-              }}
-            >
-              Next distinction
-            </button>
-          )}
-          <button type="button" onClick={() => chooseAnotherSession()}>
-            Choose another session
-          </button>
-          <LearningOverview questions={bankOrder} attempts={history} />
+          <details className="drivers-ed-complete-mastery">
+            <summary>Concept mastery and next steps</summary>
+            <LearningOverview questions={bankOrder} attempts={history} />
+          </details>
         </section>
       )}
       <div className="drivers-ed-resources">

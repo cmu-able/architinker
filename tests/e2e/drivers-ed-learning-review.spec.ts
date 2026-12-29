@@ -114,11 +114,24 @@ test("home retains pending evidence with an unsaved warning and clears it after 
     .click();
   await expect(page.getByText(/Progress could not be saved/)).toBeVisible();
   await page.getByRole("button", { name: "Stop session", exact: true }).click();
+  await page
+    .getByText("Concept mastery and next steps", { exact: true })
+    .click();
   await page.getByText("Evidence by concept", { exact: true }).click();
-  await expect(page.getByText(/1 distinct example/).first()).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Concept mastery" })
+      .getByText(/1 distinct example/)
+      .first(),
+  ).toBeVisible();
   await page.getByRole("link", { name: "Back to activities" }).click();
   await page.getByText("Evidence by concept", { exact: true }).click();
-  await expect(page.getByText(/1 distinct example/).first()).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Concept mastery" })
+      .getByText(/1 distinct example/)
+      .first(),
+  ).toBeVisible();
   await expect(
     page.getByText(/Includes unsaved answers held in this tab/),
   ).toBeVisible();
@@ -131,7 +144,12 @@ test("home retains pending evidence with an unsaved warning and clears it after 
   ).toBeVisible();
   await page.getByRole("link", { name: "Back to activities" }).click();
   await page.getByText("Evidence by concept", { exact: true }).click();
-  await expect(page.getByText(/1 distinct example/).first()).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Concept mastery" })
+      .getByText(/1 distinct example/)
+      .first(),
+  ).toBeVisible();
   await expect(
     page.getByText(/Includes unsaved answers held in this tab/),
   ).toHaveCount(0);

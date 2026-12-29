@@ -1,5 +1,31 @@
 # Milestone status
 
+## Compact session statistics — awaiting owner review
+
+The owner approved the graphical summary on 2026-12-29. Session actions now
+appear above four compact category rows. Each row pairs a lighter session bar
+with a darker overall bar and visible percentages. Displayed percentages above
+80% use green, 50–80% use yellow, and below 50% use red. A category without
+eligible evidence has an empty neutral track labeled **Not practiced**, keeping
+it distinct from an actual 0% result; overall history remains visible when the
+current session did not test that category.
+
+Counts and calculation explanations are available in a collapsed disclosure;
+concept mastery and next steps have their own collapsed disclosure. Unsaved
+answer warnings remain visible. Scoring, evidence eligibility, mastery,
+persistence, and activity boundaries are unchanged. These are presentation
+choices within the approved M4 scope; no later milestone is authorized.
+
+Verification on 2026-12-29: the new browser regression first failed on the
+missing meters. `pnpm check` passed formatting, lint, strict TypeScript,
+architecture boundaries, content validation, all 39 unit/content/architecture
+tests, both builds, and all 276 desktop/mobile Chromium tests. Regressions cover
+color boundaries, distinct period shades, unpracticed versus zero, saved
+overall history across sessions, expandable counts and mastery, and session
+actions above the stats. The 320- and 375-pixel screenshots were visually
+inspected. `git diff --check` passed. The existing build advisory for a chunk
+above 500 kB remains; physical-device testing is pending.
+
 ## Quality attribute reference enhancement — awaiting owner review
 
 The owner approved the reference proposal on 2026-12-28 and subsequently authorized detailed lessons for every quality. The implementation adds **Explore quality attributes** on the learner landing screen and **Quality guide** within Driver’s Ed. It includes a searchable family index and alphabetical glossary of 85 detailed teaching entries, related-quality comparisons, stable deep links, approved opening-stage worked examples, and exact-tag focused practice. The reference works offline and leaves grading and learning evidence unchanged.
