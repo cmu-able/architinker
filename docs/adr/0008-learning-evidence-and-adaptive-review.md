@@ -1,4 +1,4 @@
-# ADR 0007 — Driver’s Ed learning evidence and adaptive review
+# ADR 0008 — Driver’s Ed learning evidence and adaptive review
 
 **Status** Accepted M4 direction; implementation pending owner milestone review.
 

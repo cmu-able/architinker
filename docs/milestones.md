@@ -64,4 +64,4 @@ classification available when persistence fails.
 
 The final M3 layer uses the planned Vite PWA/Workbox cache and preserves active
 items during updates. See [the review guide](m3-review.md) for reproduction steps,
-verification results, routine choices, and remaining device checks. M3 was approved by the owner on 2026-12-23; M4 was authorized on 2026-12-27. See [ADR 0007](adr/0007-learning-evidence-and-adaptive-review.md) for the approved direction and reversible implementation choices.
+verification results, routine choices, and remaining device checks. M3 was approved by the owner on 2026-12-23; M4 was authorized on 2026-12-27. See [ADR 0008](adr/0008-learning-evidence-and-adaptive-review.md) for the approved direction and reversible implementation choices.
