@@ -129,8 +129,16 @@ test("home and session summaries explain concept mastery without gating practice
   await expect(
     page.getByRole("region", { name: "Practice complete" }),
   ).toContainText("Concept mastery");
+  await page
+    .getByText("Concept mastery and next steps", { exact: true })
+    .click();
   await page.getByText("Evidence by concept", { exact: true }).click();
-  await expect(page.getByText(/1 distinct example/).first()).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Concept mastery" })
+      .getByText(/1 distinct example/)
+      .first(),
+  ).toBeVisible();
   await expect(
     page.getByRole("button", { name: /Continue with/ }),
   ).toBeEnabled();
