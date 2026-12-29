@@ -127,5 +127,4 @@ bank. Complete bank release/version policy and revision tooling remain M5 work.
 At review, confirm the pilot behavior and learner explanations. M5–M8, deployment,
 and live student data collection remain unauthorized.
 
-Integration note: the separate quality-attribute-guide branch introduces another
-ADR numbered 0007. Reconcile ADR numbering when integrating both lines of work.
+Integration with main preserves the quality reference as ADR 0007 and uses ADR 0008 for M4 learning evidence. Both the reference navigation and learning progress views remain available.

@@ -8,7 +8,7 @@ Learners can now inspect concept evidence and a recommended next practice action
 - Rename the learner-facing entry to “Adaptive practice” while retaining the persisted `adaptive-preview` identifier.
 - Let contextual-stage mistakes target misconception practice while keeping their transfer and review credit separate; preserve stage identity in derived evidence.
 - Move versioned pilot configuration to `content/drivers-ed/learning.ts` and require explicit injection into the pure engine.
-- Record M4 verification, stack order, limitations, and the owner review gate in `docs/m4-review.md`, ADR 0007, and milestone status.
+- Record M4 verification, stack order, limitations, and the owner review gate in `docs/m4-review.md`, ADR 0008, and milestone status.
 
 ## Review guide
 

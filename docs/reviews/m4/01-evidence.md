@@ -2,7 +2,7 @@ M4 needs a consistent definition of learning evidence before adaptive practice c
 
 ## Changes
 
-- Add ADR 0007 with the agreed first-response/contextual-stage policy, pilot mastery thresholds, intermittent-use review rules, and architectural ownership.
+- Add ADR 0008 with the agreed first-response/contextual-stage policy, pilot mastery thresholds, intermittent-use review rules, and architectural ownership.
 - Add `deriveEvidence` and its structural attempt contract inside the activity domain.
 - Treat correct and defensible answers as successful classification; give each question/evidence-version one distinct initial example per associated concept.
 - Keep contextual responses separate, deduplicate replayed session responses, retain compatible editorial evidence, and exclude incompatible or unavailable metadata without deleting history.
@@ -10,7 +10,7 @@ M4 needs a consistent definition of learning evidence before adaptive practice c
 
 ## Review guide
 
-1. Read `docs/adr/0007-learning-evidence-and-adaptive-review.md` for the pedagogical and compatibility rules.
+1. Read `docs/adr/0008-learning-evidence-and-adaptive-review.md` for the pedagogical and compatibility rules.
 2. Review `activities/drivers-ed/src/domain/learning-engine.ts`, particularly eligibility, chronological ordering, and first-example deduplication.
 3. Read `activities/drivers-ed/tests/learning-engine.test.ts` as executable examples of those rules. Check that contextual stages and retries cannot become additional transfer examples.
 
@@ -28,4 +28,4 @@ The domain remains independent of React, storage, and HTTP, following ADRs 0002 
 
 Review chain: [1 — Evidence](https://github.com/cmu-able/architinker/pull/31) → [2 — Mastery/review](https://github.com/cmu-able/architinker/pull/32) → [3 — Adaptive sessions](https://github.com/cmu-able/architinker/pull/33) → [4 — Learner explanations](https://github.com/cmu-able/architinker/pull/34).
 
-Integration note: the separate `feature/quality-attribute-guide` branch also introduces an ADR numbered 0007. Reconcile ADR numbering when integrating both lines of work. This PR is based on `main` and does not include the quality-guide changes.
+Integration with main preserves the quality reference as ADR 0007 and uses ADR 0008 for M4 learning evidence. Both the reference navigation and learning progress views remain available.
