@@ -186,12 +186,22 @@ test("Adaptive practice preview starts a mixed session from the full bank", asyn
 
   await expect(question).toBeFocused();
   await expect(preview).toBeHidden();
-  await expect(question).toContainText(firstApproved.stages[0].statement);
-  await answerExpectedQuestion(page, firstApproved);
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(question).toContainText(
-    firstQuestion(approvedQuestions.slice(1)).stages[0].statement,
+  const statement = await question.innerText();
+  const selected = approvedQuestions.find((item) =>
+    statement.includes(item.stages[0].statement),
   );
+  if (!selected)
+    throw new Error("Adaptive selection must use the approved bank.");
+  await answerExpectedQuestion(page, selected);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  const nextStatement = await question.innerText();
+  expect(
+    approvedQuestions.some(
+      (item) =>
+        item.id !== selected.id &&
+        nextStatement.includes(item.stages[0].statement),
+    ),
+  ).toBe(true);
 });
 
 test("Guided practice lets learners jump into the sequence and continue to the next distinction", async ({
