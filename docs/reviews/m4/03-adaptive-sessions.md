@@ -34,3 +34,17 @@ Review chain: [1 — Evidence](https://github.com/cmu-able/architinker/pull/31) 
 ## Review follow-up
 
 History-read failures now have a separate retryable warning and cannot override successful-save reporting or update safety. Slot zero uses the latest committed or pending answer to avoid an immediate cross-session repeat; regression tests cover both sources. Current combined verification is recorded in `docs/m4-review.md`.
+
+## Standalone CI correction
+
+The approved-bank/non-repeat integration assertions now land in this slice,
+where adaptive selection first changes question order, rather than waiting for
+the learner-overview slice. The old fixed shuffled-order assertion was the sole
+cause of the two failing desktop/mobile CI cases; the corrected test retains
+approved-content and no-immediate-repeat coverage. Application behavior is
+unchanged.
+
+The failure was reproduced in isolation. `CI=1 pnpm check` on this branch passed
+all static checks, 31 unit/content/architecture tests, and 238 desktop/mobile
+Chromium checks. Dependent slices were rebased with unchanged application and
+test contents.

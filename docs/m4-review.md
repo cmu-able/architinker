@@ -174,6 +174,21 @@ The final combined `pnpm check` passed formatting, lint, typecheck, architecture
 content validation, all 37 unit/content/architecture tests, and all 256
 desktop/mobile Chromium browser tests. `git diff --check` also passed.
 
+## Standalone slice CI correction (2026-12-29)
+
+PR 33’s CI exposed an integration test that still expected a fixed shuffled
+question order after adaptive selection was introduced. The appropriate
+approved-bank and non-repeat assertions had landed in PR 34, one slice too late.
+Those assertions now land in PR 33. Application behavior is unchanged.
+
+The failure was reproduced locally before correction. `CI=1 pnpm check` on
+PR 33 in isolation passed formatting, lint, typecheck, architecture, content
+validation, 31 unit/content/architecture tests, and all 238 desktop/mobile
+Chromium checks. PRs 34 and 35 were rebased; their tracked file contents were
+identical to their previously green versions before this documentation update.
+Stack verification must cover each changed slice’s full standalone pipeline as
+well as the combined tip.
+
 ## Limits and owner review
 
 The thresholds and review intervals are configurable pilot policy, not validated
