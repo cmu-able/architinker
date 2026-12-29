@@ -18,6 +18,13 @@ Open [the learner shell](http://localhost:5173/) and follow the Driver’s Ed li
 
 VS Code Dev Containers builds the pinned container and installs dependencies using the lockfile. Run `pnpm dev --host 0.0.0.0` inside it and open forwarded port 5173.
 
+Native dependencies differ between macOS and the Linux devcontainer. When
+switching environments in the same checkout, run `pnpm install --frozen-lockfile`
+in the environment where you will run Vite. If Vite reports a missing Rolldown
+native binding, use the pinned Node version (`nvm use`) and reinstall with
+`CI=true pnpm install --frozen-lockfile` to recreate the dependency directory.
+Keep `pnpm-lock.yaml`; dependency versions do not need to change for this repair.
+
 ## Checks
 
 ```sh

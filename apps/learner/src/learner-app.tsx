@@ -55,7 +55,16 @@ function PracticeNavigation({ position }: { position: "top" | "bottom" }) {
       </a>
       <div className="practice-location">
         ArchiTinker <span aria-hidden="true">/</span>{" "}
-        <strong aria-current="page">Driver’s Ed</strong>
+        <strong className="activity-label" aria-current="page">
+          <img
+            className="activity-icon"
+            src={`${import.meta.env.BASE_URL}drivers-ed-icon.svg`}
+            alt=""
+            width="30"
+            height="30"
+          />
+          Driver’s Ed
+        </strong>
       </div>
     </nav>
   );
@@ -137,9 +146,13 @@ export function LearnerApp() {
             href={homeRoute}
             aria-current={route === homeRoute ? "page" : undefined}
           >
-            <span className="wordmark-icon" aria-hidden="true">
-              A
-            </span>
+            <img
+              className="wordmark-icon"
+              src={`${import.meta.env.BASE_URL}icon.svg`}
+              alt=""
+              width="30"
+              height="30"
+            />
             ArchiTinker
           </a>
         </header>
@@ -178,7 +191,16 @@ export function LearnerApp() {
           <>
             <h1>Software architecture practice</h1>
             <section className="activity" aria-labelledby="drivers-ed">
-              <h2 id="drivers-ed">Driver’s Ed</h2>
+              <h2 className="activity-label" id="drivers-ed">
+                <img
+                  className="activity-icon"
+                  src={`${import.meta.env.BASE_URL}drivers-ed-icon.svg`}
+                  alt=""
+                  width="30"
+                  height="30"
+                />
+                Driver’s Ed
+              </h2>
               <p>
                 Practice classifying candidate architectural drivers and
                 requirements.
