@@ -29,6 +29,7 @@ export function lastAnsweredQuestionId(
 
 export interface ClassificationEvidence {
   readonly attemptId: string;
+  readonly stageId: string;
   readonly questionId: string;
   readonly evidenceVersion: number;
   readonly concepts: readonly string[];
@@ -81,6 +82,7 @@ export function deriveEvidence(
       classificationOutcome(stage, attempt.selected) !== "Incorrect";
     const evidence: ClassificationEvidence = {
       attemptId: attempt.id,
+      stageId: attempt.stageId,
       questionId: question.id,
       evidenceVersion: attempt.evidenceVersion,
       concepts: question.concepts,
@@ -121,20 +123,10 @@ export interface LearningConfiguration {
   readonly establishedDomains: number;
   readonly establishedDays: number;
 }
-export const pilotLearningConfiguration: LearningConfiguration = {
-  version: "drivers-ed-pilot/1",
-  reviewDays: [1, 3, 7, 14, 30],
-  minimumExamples: 4,
-  accuracyWindow: 5,
-  minimumAccuracy: 0.8,
-  establishedReviewQuestions: 2,
-  establishedDomains: 2,
-  establishedDays: 7,
-};
 export interface LearningContext {
   readonly now: () => number;
   readonly seed: number;
-  readonly configuration?: LearningConfiguration;
+  readonly configuration: LearningConfiguration;
 }
 export interface ReviewSchedule {
   readonly questionId: string;
@@ -161,7 +153,7 @@ export function evaluateLearning(
   attempts: readonly LearningAttempt[],
   context: LearningContext,
 ) {
-  const configuration = context.configuration ?? pilotLearningConfiguration;
+  const configuration = context.configuration;
   const evidence = deriveEvidence(bank, attempts, context.now());
   const schedules = new Map<string, ReviewSchedule>();
   const qualifying: ClassificationEvidence[] = [];
@@ -330,8 +322,14 @@ export function recommendQuestion(
     state.evidence.initial.map(({ questionId }) => questionId),
   );
   const latest = new Map<string, ClassificationEvidence>();
-  for (const response of state.evidence.initial)
-    latest.set(response.questionId, response);
+  for (const response of [
+    ...state.evidence.initial,
+    ...state.evidence.contextual,
+  ].sort((a, b) => a.at - b.at || compareIds(a.attemptId, b.attemptId)))
+    latest.set(
+      JSON.stringify([response.questionId, response.stageId]),
+      response,
+    );
   const misconceptions = new Set(
     [...latest.values()]
       .filter(({ success }) => !success)

@@ -1,0 +1,130 @@
+# M4 — Adaptive learning review
+
+**Status:** Implemented; awaiting owner milestone review before M5.
+
+## Review order
+
+Each slice has its own stack, rooted on the preceding slice:
+
+1. `feature/m4-evidence` → `main`: ADR 0008, compatible initial/contextual
+   evidence, deduplication, and version eligibility.
+2. `feature/m4-mastery` → `feature/m4-evidence`: versioned pilot configuration,
+   concept mastery, due reviews, promotion and regression.
+3. `feature/m4-adaptive-sessions` → `feature/m4-mastery`: seeded selection,
+   pinned choices/reasons, bank metadata, and durable/in-memory history.
+4. `feature/m4-learning-overview` → `feature/m4-adaptive-sessions`: home and
+   session explanations, stage-aware diagnostics, content-owned configuration,
+   recommendation disclosure, and milestone review.
+
+Prepared PR descriptions provide a file-by-file reading order and layer-specific
+validation:
+
+- [Evidence](reviews/m4/01-evidence.md)
+- [Mastery and review](reviews/m4/02-mastery.md)
+- [Adaptive sessions](reviews/m4/03-adaptive-sessions.md)
+- [Learner explanations](reviews/m4/04-learning-overview.md)
+
+The four stacks are published as draft PRs in review order:
+[#31](https://github.com/cmu-able/architinker/pull/31),
+[#32](https://github.com/cmu-able/architinker/pull/32),
+[#33](https://github.com/cmu-able/architinker/pull/33), and
+[#34](https://github.com/cmu-able/architinker/pull/34).
+Owner milestone review remains required before M5.
+
+Review and merge in that order. After merging a predecessor, rebase its dependent
+stack onto `main` before merging it. These are draft review artifacts, not
+permission to start M5 or deploy.
+
+## Behavior and accepted pilot policy
+
+[ADR 0008](adr/0008-learning-evidence-and-adaptive-review.md) records the evidence
+policy, ownership, pilot thresholds, and reversible choices.
+
+- Initial-stage first responses supply one distinct example per associated
+  concept and question/evidence-version. Contextual stages remain separate;
+  correct and defensible answers both count as successful classification.
+- Proficiency requires four distinct examples and 80% success over the latest
+  five distinct examples (all available when four), plus current qualifying
+  accuracy. Establishment adds two successful due reviews on different
+  questions, two known successful domains, and seven elapsed days of evidence.
+- First responses start a one-day review interval. Successful due responses
+  advance through 1, 3, 7, 14, 30 days, one step at a time, measured from the
+  actual response. Failures reset to one day; early failures cannot postpone
+  the existing due date. Successful early retries do not change it.
+- Long gaps create one review opportunity per question, never accumulated debt.
+  Absence alone does not lower mastery. Qualifying failures can lower mastery;
+  successful due reviews after the latest qualifying failure must rebuild
+  establishment evidence. Immediate retries cannot erase that failure.
+- Adaptive sessions alternate due-review opportunities with misconception
+  contrasts or unseen examples, favor concepts with less evidence, respect
+  eligible pools, and avoid immediate repeats when alternatives exist. Other
+  modes remain available. No exam calendar or notifications were added.
+- Current concept evidence appears on home, in a collapsed setup disclosure,
+  and in session summaries. Adaptive questions have an accessible “Why this
+  question?” disclosure outside the swipe interaction surface.
+
+## Architecture and compatibility
+
+The domain accepts a clock, seed, attempts, and compatible bank metadata. It
+imports only activity domain code. The activity injects the typed pilot policy
+from `content/drivers-ed/learning.ts`. The activity owns learning explanations and
+exports a home-summary component through its package root; the shell owns
+navigation. No shared package, backend, new collection, or deployment is needed.
+The diff follows ADRs 0002, 0003, and 0006.
+
+Mastery and schedules are reproducible projections of immutable attempts. The
+existing atomic session/attempt transaction remains the durable source; there
+is no separately persisted projection to get out of sync. New session learning
+metadata pins the seed, algorithm/configuration versions, and selection reasons;
+new answers retain algorithm/configuration attribution. Fields are optional for
+legacy records, so the IndexedDB schema stays at version 2. Missing legacy domain
+metadata cannot establish breadth. Compatible bank metadata is now preserved
+through the learner bundle and saved snapshot.
+
+Failed answers can guide the current tab while the existing storage warning
+continues to report that they are unsaved. Re-saving committed feedback retains
+its original timestamp, including in the in-memory evidence view. Reloads retain
+selected items and explanations rather than rerunning selection for active items.
+Historical responses remain stored when a substantive evidence-version change
+makes them ineligible for the current projection.
+
+## Verification
+
+All commands used the pinned Node 26.15.1 and pnpm 10.34.10.
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, and
+  `pnpm check:architecture`: passed. Manual diff review against ADRs 0002, 0003,
+  and 0006 found no ownership or import deviations.
+- `pnpm content:validate`: passed for all 142 authored questions.
+- `pnpm test`: 29 passed, including 11 synthetic learning-engine tests plus
+  architecture, content, and existing domain checks.
+- `pnpm test:e2e`: 234 passed in desktop and mobile Chromium projects. This
+  includes offline, stale-cache/update, storage failure, migration, reset,
+  gesture, focus, version attribution, pinned-selection, and summary coverage.
+- After moving policy to content-owned configuration, `pnpm build` and
+  `pnpm build --mode drivers-ed-preview` passed, followed by eight affected
+  adaptive/mastery browser checks across desktop and mobile.
+- `git diff --check`: passed.
+
+The initial sandboxed `pnpm check` completed its non-browser checks but browser
+servers could not bind localhost (`EPERM`). Browser checks were rerun with local
+server/browser permissions. No check failure remains. The timestamp regression
+was reproduced through the public store before its fix; new evidence/engine and
+learner-overview tests also failed before their implementations.
+
+Automated mobile coverage uses Chromium emulation. Physical iOS/Safari touch,
+installation, and browser-eviction checks were not performed in this session.
+
+## Limits and owner review
+
+The thresholds and review intervals are configurable pilot policy, not validated
+claims about learning effectiveness. Pure replay of device-local history is
+appropriate for this corpus size; larger histories may eventually justify a
+versioned cache. Browser eviction still removes local learning evidence. The
+existing session snapshot pins an active bank; a new session uses the current
+bank. Complete bank release/version policy and revision tooling remain M5 work.
+
+At review, confirm the pilot behavior and learner explanations. M5–M8, deployment,
+and live student data collection remain unauthorized.
+
+Integration with main preserves the quality reference as ADR 0007 and uses ADR 0008 for M4 learning evidence. Both the reference navigation and learning progress views remain available.

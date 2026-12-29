@@ -10,15 +10,13 @@ function bounds(locator: Locator) {
   });
 }
 
-test("the two-question Adaptive preview fits on a small phone", async ({
-  page,
-}) => {
+test("Adaptive practice fits on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/#/activities/drivers-ed");
   const session = page.getByRole("region", { name: "Choose a session" });
   await session
     .getByLabel("Practice mode")
-    .selectOption({ label: "Adaptive practice (preview)" }, { timeout: 2000 });
+    .selectOption({ label: "Adaptive practice" }, { timeout: 2000 });
 
   const start = session.getByRole("button", { name: "Start 2 questions" });
   await expect(session.getByRole("radio")).toHaveCount(0);

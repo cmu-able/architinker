@@ -6,3 +6,5 @@ export {
   hasResumableSession,
   prepareForAppUpdate,
 } from "./persistence/progress-store.ts";
+
+export { DriversEdProgressOverview } from "./progress-overview.tsx";
