@@ -23,7 +23,15 @@ export interface ClassificationStage extends ClassificationAnswers {
     Readonly<Partial<Record<Category, string>>> | undefined;
   readonly accepted: readonly [Category, ...Category[]];
   readonly defensible: readonly Category[];
-  readonly feedback: Readonly<Record<Category, { readonly rationale: string }>>;
+  readonly feedback: Readonly<
+    Record<
+      Category,
+      {
+        readonly rationale: string;
+        readonly misconceptions?: readonly string[];
+      }
+    >
+  >;
   readonly takeaway: string;
 }
 
@@ -31,6 +39,8 @@ export interface ClassificationQuestion {
   readonly id: string;
   readonly revision: number;
   readonly evidence_version: number;
+  // Optional for pre-M4 saved sessions; missing domains cannot establish breadth.
+  readonly domain?: string;
   readonly stages: readonly [ClassificationStage, ...ClassificationStage[]];
   readonly concepts: readonly string[];
   readonly qa_subtypes: readonly string[];
