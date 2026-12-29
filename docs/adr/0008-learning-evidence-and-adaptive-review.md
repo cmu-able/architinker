@@ -1,6 +1,6 @@
 # ADR 0008 — Driver’s Ed learning evidence and adaptive review
 
-**Status** Accepted M4 direction; implementation pending owner milestone review.
+**Status** Accepted and implemented; owner approved M4 on 2026-12-29. No later milestone is authorized.
 
 ## Context and ownership
 

@@ -1,3 +1,5 @@
+> Owner approved M4 on 2026-12-29. This is the review record; M5 remains deferred.
+
 This slice turns eligible answer history into concept mastery and spaced-review schedules. It supports intermittent practice: returning after a long gap produces one review opportunity per question, and absence alone does not lower mastery.
 
 ## Changes

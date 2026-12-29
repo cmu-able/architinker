@@ -1,3 +1,5 @@
+> Owner approved M4 on 2026-12-29. This is the review record; M5 remains deferred.
+
 Session completion and early stop now show learner-facing progress for Business constraints, Technical constraints, Functional requirements, and Quality attributes. Each category compares this session with overall first-response performance, including success rate, distinct examples, and correct/justifiable/incorrect counts.
 
 ## Changes
@@ -7,11 +9,11 @@ Session completion and early stop now show learner-facing progress for Business 
 - Group by accepted opening-stage labels, matching focused practice. Categories can overlap; a justifiable response remains successful in the question’s category.
 - Keep overall statistics based on first responses to distinct compatible questions/evidence versions. Retries and contextual stages cannot inflate those counts or rates.
 - Include opening responses when the learner stops before later context. Clarify the existing session counter as completed questions, and preserve warnings for answers held only in memory.
-- Record the owner-authorized M4 addition in the activity plan, ADR 0007, milestone status, and M4 review guide.
+- Record the owner-authorized M4 addition in the activity plan, ADR 0008, milestone status, and M4 review guide.
 
 ## Review guide
 
-1. Read the category-progress section of ADR 0007 for grouping, denominator, overlap, and early-stop semantics. These statistics are descriptive; concept mastery continues to use its existing transfer and spaced-review evidence.
+1. Read the category-progress section of ADR 0008 for grouping, denominator, overlap, and early-stop semantics. These statistics are descriptive; concept mastery continues to use its existing transfer and spaced-review evidence.
 2. Review `activities/drivers-ed/src/domain/category-progress.ts` and its synthetic tests. In particular, compare a later session’s correct response with an earlier incorrect first response: the session changes while the overall first-response record remains accurate.
 3. Inspect `category-progress.tsx`, the completion-screen integration, and the narrowly scoped responsive CSS. The activity owns the screen; navigation, persistence schemas, and public shell exports retain their existing contracts.
 4. Review `tests/e2e/drivers-ed-category-progress.spec.ts`: completed sessions, reload, a subsequent session, partial contextual questions, unavailable storage, all four practice modes, and horizontal overflow are covered on desktop/mobile.

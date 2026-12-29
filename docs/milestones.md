@@ -18,15 +18,15 @@ Verification of all 85 lessons and drill-down navigation on 2026-12-28: `pnpm ch
 
 ## Existing milestone approvals
 
-| Milestone                       | Status          | Review scope                                                                                                                        |
-| ------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| S0 — Repository foundation      | Approved        | Workspace, development container, CI, static learner shell, non-playable Driver’s Ed preview, tests, and ADRs                       |
-| M0 — Driver’s Ed foundation     | Approved        | [Synthetic validation and bundle demo](../content/drivers-ed/README.md), taxonomy, schema, CI, and ADR                              |
-| M1 — Driver’s Ed interaction    | Approved        | Four-way swipe, buttons, keyboard, feedback and explicit advance, mobile viewport demo, and 16 approved questions                   |
-| M2 — Driver’s Ed learning modes | Approved        | Quick practice, flexible sessions, contextual stages, and guided, focused, and adaptive entry points                                |
-| M3 — Persistence/PWA            | Approved        | Saved sessions, atomic attempts, storage recovery, offline cache, and safe updates; see the M3 review guide                         |
-| M4 — Driver’s Ed adaptation     | Awaiting review | Five dependent stacks; [M4 review](m4-review.md) records evidence policy, adaptive sessions, learner explanations, and verification |
-| M5–M8 — Driver’s Ed             | Deferred        | Await explicit authorization for the next milestone                                                                                 |
+| Milestone                       | Status   | Review scope                                                                                                                                      |
+| ------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S0 — Repository foundation      | Approved | Workspace, development container, CI, static learner shell, non-playable Driver’s Ed preview, tests, and ADRs                                     |
+| M0 — Driver’s Ed foundation     | Approved | [Synthetic validation and bundle demo](../content/drivers-ed/README.md), taxonomy, schema, CI, and ADR                                            |
+| M1 — Driver’s Ed interaction    | Approved | Four-way swipe, buttons, keyboard, feedback and explicit advance, mobile viewport demo, and 16 approved questions                                 |
+| M2 — Driver’s Ed learning modes | Approved | Quick practice, flexible sessions, contextual stages, and guided, focused, and adaptive entry points                                              |
+| M3 — Persistence/PWA            | Approved | Saved sessions, atomic attempts, storage recovery, offline cache, and safe updates; see the M3 review guide                                       |
+| M4 — Driver’s Ed adaptation     | Approved | Owner approved 2026-12-29; five PRs; [M4 review](m4-review.md) records evidence policy, adaptive sessions, learner explanations, and verification |
+| M5–M8 — Driver’s Ed             | Deferred | Await explicit authorization for the next milestone                                                                                               |
 
 The [suite plan](plans/ARCHITINKER-PLAN.md) governs S0. The [Driver’s Ed plan](plans/DRIVERS-ED-PLAN.md) records the activity requirements. S0 preserves both plans as supplied.
 
@@ -72,5 +72,4 @@ M4 implements the owner-authorized evidence policy, intermittent-use review
 schedule, concept mastery, adaptive selection, learner explanations, and
 per-category completion progress. See
 [the M4 review](m4-review.md) for stack order, verification, and limitations.
-Implementation is complete and awaits owner approval. M5–M8 remain deferred;
-no deployment or live student data collection is authorized.
+The owner approved M4 on 2026-12-29. M5–M8 remain deferred. The merge uses the existing CI/Pages workflow; live student data collection remains unauthorized.

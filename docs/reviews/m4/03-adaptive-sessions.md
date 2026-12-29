@@ -1,3 +1,5 @@
+> Owner approved M4 on 2026-12-29. This is the review record; M5 remains deferred.
+
 Adaptive sessions now use saved learning evidence to select the next question and preserve that choice across reloads. The existing preview entry point becomes operational; learner-facing explanations follow in slice 4.
 
 ## Changes

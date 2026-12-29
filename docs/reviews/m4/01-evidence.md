@@ -1,3 +1,5 @@
+> Owner approved M4 on 2026-12-29. This is the review record; M5 remains deferred.
+
 M4 needs a consistent definition of learning evidence before adaptive practice can make decisions. This first slice records the policy and adds a deterministic evidence projection over saved answers.
 
 ## Changes

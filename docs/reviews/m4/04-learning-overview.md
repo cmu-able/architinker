@@ -1,3 +1,5 @@
+> Owner approved M4 on 2026-12-29. This is the review record; M5 remains deferred.
+
 Learners can now inspect concept evidence and a recommended next practice action on home, during setup, and in session summaries. Adaptive questions explain their selection through an accessible disclosure outside the swipe interaction.
 
 ## Changes

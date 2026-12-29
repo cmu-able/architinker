@@ -1,6 +1,6 @@
 # M4 — Adaptive learning review
 
-**Status:** Implemented; awaiting owner milestone review before M5.
+**Status:** Owner approved M4 on 2026-12-29. M4 is complete; M5 requires separate authorization.
 
 ## Review order
 
@@ -36,9 +36,7 @@ The five stacks are published as draft PRs in review order:
 [#35](https://github.com/cmu-able/architinker/pull/35).
 Owner milestone review remains required before M5.
 
-Review and merge in that order. After merging a predecessor, rebase its dependent
-stack onto `main` before merging it. These are draft review artifacts, not
-permission to start M5 or deploy.
+Merge in review order with merge commits. Once a predecessor’s exact tree is on main, retarget the next PR to main while preserving its already-checked head and dependency ancestry. Rebase and revalidate if main contains additional changes. The owner approved M4; no later milestone is authorized.
 
 ## Behavior and accepted pilot policy
 
@@ -133,7 +131,7 @@ remain on the same completion screen. Unsaved answers retain an explicit warning
 The pure `summarizeCategoryProgress` projection reuses compatible evidence and
 has no React/storage/HTTP dependency. The internal `CategoryProgress` component
 adds no shell exports or routes. Existing records and mastery calculations keep
-their current formats and semantics. See ADR 0007 for exact reporting rules.
+their current formats and semantics. See ADR 0008 for exact reporting rules.
 
 Follow-up verification used pinned Node 26.15.1 and pnpm 10.34.10:
 
@@ -189,6 +187,18 @@ identical to their previously green versions before this documentation update.
 Stack verification must cover each changed slice’s full standalone pipeline as
 well as the combined tip.
 
+## Main integration and owner acceptance (2026-12-29)
+
+The owner approved merging M4. Integration with current main preserves the
+quality-attribute reference, compact mobile navigation, and focused-practice
+handoff alongside adaptive sessions and progress summaries. The quality reference
+keeps ADR 0007; learning evidence is ADR 0008.
+
+`CI=1 pnpm check` on the integrated tip passed formatting, lint, typecheck,
+architecture, content validation, 39 unit/content tests, and all 272
+desktop/mobile Chromium browser tests. Slice-specific CI is also required before
+merging. M4 is complete; M5 remains deferred pending separate authorization.
+
 ## Limits and owner review
 
 The thresholds and review intervals are configurable pilot policy, not validated
@@ -198,7 +208,6 @@ versioned cache. Browser eviction still removes local learning evidence. The
 existing session snapshot pins an active bank; a new session uses the current
 bank. Complete bank release/version policy and revision tooling remain M5 work.
 
-At review, confirm the pilot behavior and learner explanations. M5–M8, deployment,
-and live student data collection remain unauthorized.
+The owner approved the pilot behavior and learner explanations on 2026-12-29. M5–M8 and live student data collection remain unauthorized. Merging uses the repository’s existing CI/Pages workflow without changing deployment settings.
 
 Integration with main preserves the quality reference as ADR 0007 and uses ADR 0008 for M4 learning evidence. Both the reference navigation and learning progress views remain available.
