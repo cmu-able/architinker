@@ -1,3 +1,7 @@
+import {
+  waitForProgressSaved,
+  expectProgressSaveFailure,
+} from "./learner-ui.ts";
 import { expect, test } from "@playwright/test";
 import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
@@ -12,9 +16,7 @@ test("reload restores committed feedback and the remaining session order", async
   await expect(feedback).toContainText(
     "The statement names a technology and gives no quality target.",
   );
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await page.reload();
   await expect(feedback).toContainText(
     "The statement names a technology and gives no quality target.",
@@ -33,17 +35,13 @@ test("reload preserves contextual stages, stop, extension, and summary", async (
   await startContinuousPractice(page);
   const question = page.getByRole("region", { name: "Question" });
   const feedback = page.getByRole("region", { name: "Feedback" });
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await page.reload();
   await expect(question).toContainText("PostgreSQL");
   await page.getByRole("button", { name: "Technical constraint" }).click();
   await feedback.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Functional requirement" }).click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await page.reload();
   await expect(
     feedback.getByRole("button", { name: "Reveal context" }),
@@ -54,38 +52,28 @@ test("reload preserves contextual stages, stop, extension, and summary", async (
     ),
   ).toBeHidden();
   await feedback.getByRole("button", { name: "Stop session" }).click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await page.reload();
   const summary = page.getByRole("region", { name: "Practice complete" });
   await expect(summary).toContainText("You completed 1 practice question.");
   await summary
     .getByRole("button", { name: "Continue with 1 more question" })
     .click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await page.reload();
   await expect(question).toContainText(
     "The system must confirm a cancellation within two seconds.",
   );
   await page.getByRole("button", { name: "Functional requirement" }).click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await page.reload();
   await expect(feedback).toContainText("Justifiable");
   await feedback.getByRole("button", { name: "Finish" }).click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await page.reload();
   await expect(summary).toContainText("You completed 2 practice questions.");
   await summary.getByRole("button", { name: "Choose another session" }).click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await page.reload();
   await expect(
     page.getByRole("region", { name: "Choose a session" }),
@@ -122,9 +110,7 @@ test("a storage failure is visible and practice continues until retry succeeds",
   await keepBankOrder(page);
   await page.goto("/#/activities/drivers-ed");
   await startContinuousPractice(page);
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await page.evaluate(() => {
     sessionStorage.setItem("synthetic-storage-failure", "true");
     const original = IDBDatabase.prototype.transaction;
@@ -142,10 +128,7 @@ test("a storage failure is visible and practice continues until retry succeeds",
     };
   });
   await page.getByRole("button", { name: "Technical constraint" }).click();
-  await expect(page.getByText(/Progress could not be saved/)).toBeVisible();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(0);
+  await expectProgressSaveFailure(page);
   await page.getByRole("link", { name: "Back to activities" }).click();
   await page.getByRole("link", { name: "Resume Driver’s Ed" }).click();
   await expect(page.getByRole("region", { name: "Feedback" })).toBeVisible();
@@ -158,9 +141,7 @@ test("a storage failure is visible and practice continues until retry succeeds",
     sessionStorage.removeItem("synthetic-storage-failure"),
   );
   await page.getByRole("button", { name: "Retry save" }).click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await page.reload();
   await expect(page.getByRole("region", { name: "Question" })).toContainText(
     "cancel a booking",
@@ -177,22 +158,20 @@ test("unavailable browser storage leaves classification playable with a warning"
   });
   await page.goto("/#/activities/drivers-ed");
   await startContinuousPractice(page);
-  await expect(page.getByText(/Progress could not be saved/)).toBeVisible();
+  await expectProgressSaveFailure(page);
   await page.getByRole("button", { name: "Quality attribute" }).click();
   await expect(page.getByRole("region", { name: "Feedback" })).toBeVisible();
   await page.getByRole("link", { name: "Back to activities" }).click();
   await page.getByRole("link", { name: /(?:Open|Resume) Driver’s Ed/ }).click();
   await expect(page.getByRole("region", { name: "Feedback" })).toBeVisible();
-  await expect(page.getByText(/Progress could not be saved/)).toBeVisible();
+  await expectProgressSaveFailure(page);
 });
 
 test("home offers to resume a saved Driver’s Ed session", async ({ page }) => {
   await page.goto("/#/activities/drivers-ed");
   await startContinuousPractice(page);
   await page.getByRole("button", { name: "Quality attribute" }).click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await page.getByRole("link", { name: "Back to activities" }).click();
   await page
     .getByRole("link", { name: "Resume Driver’s Ed" })
@@ -207,9 +186,7 @@ test("a blocked reset explains how to finish and cannot be canceled", async ({
   await startContinuousPractice(page);
   await page.getByRole("button", { name: "Technical constraint" }).click();
   await page.getByRole("button", { name: "Stop session" }).click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toBeVisible();
+  await waitForProgressSaved(page);
   const blocker = await page.evaluateHandle(
     () =>
       new Promise<IDBDatabase>((resolve, reject) => {
@@ -250,9 +227,7 @@ test("reload during a drag restores the unanswered question", async ({
   await keepBankOrder(page);
   await page.goto("/#/activities/drivers-ed");
   await startContinuousPractice(page);
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   const question = page.getByRole("region", { name: "Question" });
   const box = await question.boundingBox();
   if (!box) throw new Error("The question must have a visible card.");
@@ -278,9 +253,7 @@ test("focused choices and session length survive reload", async ({ page }) => {
   await page
     .getByLabel("Focused practice", { exact: true })
     .selectOption("classification:QA");
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await page.reload();
   await expect(page.getByLabel("Practice mode")).toHaveValue("focused");
   await expect(
@@ -293,9 +266,7 @@ test("focused choices and session length survive reload", async ({ page }) => {
     .selectOption("classification:QA");
   await startContinuousPractice(page);
   await page.getByRole("button", { name: "Quality attribute" }).click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await page.reload();
   await expect(page.getByRole("region", { name: "Feedback" })).toContainText(
     "Correct",

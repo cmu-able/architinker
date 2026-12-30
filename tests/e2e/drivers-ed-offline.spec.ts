@@ -1,3 +1,9 @@
+import {
+  questionStatement,
+  waitForProgressSaved,
+  offlineAvailability,
+  waitForOfflineReady,
+} from "./learner-ui.ts";
 import { expect, test } from "@playwright/test";
 import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
@@ -10,10 +16,16 @@ test("the quality reference and its deep links work after an offline reload", as
   context,
 }) => {
   await page.goto("/#/activities/drivers-ed/qualities/grounding");
+  await waitForOfflineReady(page);
+  const readiness = offlineAvailability(page);
+  await expect(readiness).toBeHidden();
   await expect(
-    page.getByText("Offline practice is ready on this browser.", {
-      exact: true,
-    }),
+    page.getByRole("button", { name: "Check for updates" }),
+  ).toBeHidden();
+  await page.getByText("App & offline settings", { exact: true }).click();
+  await expect(readiness).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Check for updates" }),
   ).toBeVisible();
   await page.reload();
   await context.setOffline(true);
@@ -52,7 +64,7 @@ test("the quality reference and its deep links work after an offline reload", as
       window.scrollTo(0, document.documentElement.scrollHeight),
     );
     const readiness = await page
-      .getByText("Offline practice is ready on this browser.", { exact: true })
+      .getByText("App & offline settings", { exact: true })
       .boundingBox();
     const bar = await bottomNavigation.boundingBox();
     if (!readiness || !bar)
@@ -69,26 +81,20 @@ test("the approved app resumes feedback and continues practice after an offline 
 }) => {
   await keepBankOrder(page);
   await page.goto("/#/activities/drivers-ed");
-  await expect(
-    page.getByText("Offline practice is ready on this browser.", {
-      exact: true,
-    }),
-  ).toBeVisible({ timeout: 2000 });
+  await waitForOfflineReady(page);
   await startContinuousPractice(page);
   const question = page.getByRole("region", { name: "Question" });
-  const originalQuestion = await question.innerText();
+  const originalQuestion = await questionStatement(page).innerText();
   await page.getByRole("button", { name: "Quality attribute" }).click();
   const feedback = page.getByRole("region", { name: "Feedback" });
   const originalFeedback = await feedback.innerText();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await context.setOffline(true);
   await page.reload();
   await expect(feedback).toHaveText(originalFeedback, { useInnerText: true });
   await feedback.getByRole("button", { name: "Next", exact: true }).click();
   await expect(question).toBeVisible();
-  await expect(question).not.toHaveText(originalQuestion, {
+  await expect(questionStatement(page)).not.toHaveText(originalQuestion, {
     useInnerText: true,
   });
   await page.getByRole("button", { name: "Technical constraint" }).click();
@@ -102,15 +108,10 @@ test("an update under a static prefix waits until the session is stopped", async
   try {
     await keepBankOrder(page);
     await page.goto(`${server.url}#/activities/drivers-ed`);
-    await expect(
-      page.getByText("Offline practice is ready on this browser.", {
-        exact: true,
-      }),
-    ).toBeVisible();
+    await waitForOfflineReady(page);
     await page.reload(); // The first installed worker controls this navigation.
     await startContinuousPractice(page);
-    const question = page.getByRole("region", { name: "Question" });
-    const statement = await question.innerText();
+    const statement = await questionStatement(page).innerText();
     server.upgrade();
     await page.evaluate(async () => {
       await (await navigator.serviceWorker.getRegistration())?.update();
@@ -118,7 +119,9 @@ test("an update under a static prefix waits until the session is stopped", async
     await page.waitForFunction(async () =>
       Boolean((await navigator.serviceWorker.getRegistration())?.waiting),
     );
-    await expect(question).toHaveText(statement, { useInnerText: true });
+    await expect(questionStatement(page)).toHaveText(statement, {
+      useInnerText: true,
+    });
     await expect(
       page.getByRole("button", { name: "Update app", exact: true }),
     ).toBeHidden();
@@ -149,16 +152,10 @@ test("a failed update keeps the previous cached app available offline", async ({
   const server = await startOfflineServer();
   try {
     await page.goto(`${server.url}#/activities/drivers-ed`);
-    await expect(
-      page.getByText("Offline practice is ready on this browser.", {
-        exact: true,
-      }),
-    ).toBeVisible();
+    await waitForOfflineReady(page);
     await page.reload();
     server.upgrade(true);
-    await page
-      .getByText("Offline practice is ready on this browser.", { exact: true })
-      .click();
+    await page.getByText("App & offline settings", { exact: true }).click();
     await page.getByRole("button", { name: "Check for updates" }).click();
     await expect(page.getByText(/Update could not be completed/)).toBeVisible();
     await expect(
@@ -186,11 +183,7 @@ test("updating another tab leaves an active contextual item untouched", async ({
   try {
     await keepBankOrder(page);
     await page.goto(`${server.url}#/activities/drivers-ed`);
-    await expect(
-      page.getByText("Offline practice is ready on this browser.", {
-        exact: true,
-      }),
-    ).toBeVisible();
+    await waitForOfflineReady(page);
     await page.reload();
     await startContinuousPractice(page);
     await page.getByRole("button", { name: "Technical constraint" }).click();
@@ -198,15 +191,9 @@ test("updating another tab leaves an active contextual item untouched", async ({
     await page.getByRole("button", { name: "Functional requirement" }).click();
     const other = await context.newPage();
     await other.goto(server.url);
-    await expect(
-      other.getByText("Offline practice is ready on this browser.", {
-        exact: true,
-      }),
-    ).toBeVisible();
+    await waitForOfflineReady(other);
     server.upgrade();
-    await other
-      .getByText("Offline practice is ready on this browser.", { exact: true })
-      .click();
+    await other.getByText("App & offline settings", { exact: true }).click();
     await other.getByRole("button", { name: "Check for updates" }).click();
     await other
       .getByRole("button", { name: "Update app", exact: true })
@@ -236,11 +223,7 @@ test("an uncontrolled first-visit tab reloads after explicitly activating a wait
   const server = await startOfflineServer();
   try {
     await page.goto(server.url);
-    await expect(
-      page.getByText("Offline practice is ready on this browser.", {
-        exact: true,
-      }),
-    ).toBeVisible();
+    await waitForOfflineReady(page);
     expect(
       await page.evaluate(() => navigator.serviceWorker.controller === null),
     ).toBe(true);
@@ -252,9 +235,7 @@ test("an uncontrolled first-visit tab reloads after explicitly activating a wait
       ),
     ).toBe(true);
     server.upgrade();
-    await page
-      .getByText("Offline practice is ready on this browser.", { exact: true })
-      .click();
+    await page.getByText("App & offline settings", { exact: true }).click();
     await page.getByRole("button", { name: "Check for updates" }).click();
     await page.getByRole("button", { name: "Update app", exact: true }).click();
     await expect(

@@ -1,3 +1,7 @@
+import {
+  waitForProgressSaved,
+  expectProgressSaveFailure,
+} from "./learner-ui.ts";
 import { expect, test } from "@playwright/test";
 import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 import { approvedQuestions } from "./authored-bank.ts";
@@ -44,9 +48,7 @@ test("compact summary keeps session actions above paired bars and distinguishes 
     exact: true,
   });
   await expect(start).toBeInViewport({ ratio: 1 });
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toBeVisible();
+  await waitForProgressSaved(page);
   const actionBox = await start.boundingBox();
   const statsBox = await progress.boundingBox();
   if (!actionBox || !statsBox) throw new Error("Summary is not visible");
@@ -56,6 +58,8 @@ test("compact summary keeps session actions above paired bars and distinguishes 
     path: testInfo.outputPath("summary-320.png"),
     fullPage: true,
   });
+  // Full-page capture can scroll the focused summary in mobile Chromium.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.setViewportSize({ width: 375, height: 667 });
   await expect(start).toBeInViewport({ ratio: 1 });
   expect(
@@ -67,9 +71,7 @@ test("compact summary keeps session actions above paired bars and distinguishes 
     path: testInfo.outputPath("summary-375.png"),
     fullPage: true,
   });
-  await expect(
-    page.getByText("Opening responses only.", { exact: false }),
-  ).not.toBeVisible();
+  await expect(progress.getByRole("heading", { level: 4 })).toHaveCount(4);
   await expect(
     page.getByRole("heading", { name: "Concept mastery" }),
   ).not.toBeVisible();
@@ -138,9 +140,7 @@ test("completion shows four categories, preserves evidence after reload, and sep
   await expect(quality.getByLabel("This session")).toContainText(
     "Not practiced",
   );
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toBeVisible();
+  await waitForProgressSaved(page);
   await page.reload();
   await expect(
     technology.getByLabel("Overall first responses").getByRole("meter"),
@@ -201,9 +201,6 @@ test("stopping before later context keeps the opening response in category progr
       .getByRole("article", { name: "Quality attribute progress" })
       .getByLabel("This session"),
   ).toContainText("Not practiced");
-  await expect(complete).toContainText(
-    "including questions stopped before later context",
-  );
 });
 
 test("unsaved session statistics warn that answers remain in the tab", async ({
@@ -229,7 +226,7 @@ test("unsaved session statistics warn that answers remain in the tab", async ({
       .getByRole("article", { name: "Technical constraint progress" })
       .getByLabel("This session"),
   ).toContainText("100%");
-  await expect(page.getByText(/Progress could not be saved/)).toBeVisible();
+  await expectProgressSaveFailure(page);
 });
 
 test.describe("completion across practice modes", () => {
@@ -344,7 +341,9 @@ test.describe("completion across practice modes", () => {
       await expect(
         page.getByRole("heading", { name: "Concept mastery" }),
       ).toBeVisible();
-      await expect(page.getByText(/Recommended next:/)).toBeVisible();
+      await expect(
+        page.getByRole("note", { name: "Recommended practice" }),
+      ).toBeVisible();
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

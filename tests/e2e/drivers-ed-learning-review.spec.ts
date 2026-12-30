@@ -1,3 +1,7 @@
+import {
+  waitForProgressSaved,
+  expectProgressSaveFailure,
+} from "./learner-ui.ts";
 import { expect, test } from "@playwright/test";
 import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
@@ -21,13 +25,10 @@ test("a transient history-read failure preserves truthful save status and can be
     };
   });
   await page.goto("/#/activities/drivers-ed");
+  await waitForProgressSaved(page);
   await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
+    page.getByRole("complementary", { name: "Learning history warning" }),
   ).toBeVisible();
-  await expect(
-    page.getByText(/Learning history could not be read/),
-  ).toBeVisible();
-  await expect(page.getByText(/Progress could not be saved/)).toHaveCount(0);
   await startContinuousPractice(page);
   await page
     .getByRole("button", { name: "Technical constraint", exact: true })
@@ -36,18 +37,14 @@ test("a transient history-read failure preserves truthful save status and can be
   await expect(
     page.getByRole("region", { name: "Practice complete" }),
   ).toBeVisible();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toBeVisible();
+  await waitForProgressSaved(page);
   await page
     .getByRole("button", { name: "Retry loading history", exact: true })
     .click();
   await expect(
-    page.getByText(/Learning history could not be read/),
+    page.getByRole("complementary", { name: "Learning history warning" }),
   ).toHaveCount(0);
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toBeVisible();
+  await waitForProgressSaved(page);
 });
 
 for (const pending of [false, true]) {
@@ -73,12 +70,8 @@ for (const pending of [false, true]) {
     await page
       .getByRole("button", { name: "Quality attribute", exact: true })
       .click();
-    if (pending)
-      await expect(page.getByText(/Progress could not be saved/)).toBeVisible();
-    else
-      await expect(
-        page.getByText("Progress saved on this device.", { exact: true }),
-      ).toBeVisible();
+    if (pending) await expectProgressSaveFailure(page);
+    else await waitForProgressSaved(page);
     await page
       .getByRole("button", { name: "Stop session", exact: true })
       .click();
@@ -112,7 +105,7 @@ test("home retains pending evidence with an unsaved warning and clears it after 
   await page
     .getByRole("button", { name: "Technical constraint", exact: true })
     .click();
-  await expect(page.getByText(/Progress could not be saved/)).toBeVisible();
+  await expectProgressSaveFailure(page);
   await page.getByRole("button", { name: "Stop session", exact: true }).click();
   await page
     .getByText("Concept mastery and next steps", { exact: true })
@@ -133,15 +126,13 @@ test("home retains pending evidence with an unsaved warning and clears it after 
       .first(),
   ).toBeVisible();
   await expect(
-    page.getByText(/Includes unsaved answers held in this tab/),
+    page.getByRole("status", { name: "Unsaved answers" }),
   ).toBeVisible();
   await page.evaluate(() =>
     sessionStorage.removeItem("synthetic-block-answer-writes"),
   );
   await page.getByRole("link", { name: /^(Resume|Open) Driver’s Ed$/ }).click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toBeVisible();
+  await waitForProgressSaved(page);
   await page.getByRole("link", { name: "Back to activities" }).click();
   await page.getByText("Evidence by concept", { exact: true }).click();
   await expect(
@@ -151,6 +142,6 @@ test("home retains pending evidence with an unsaved warning and clears it after 
       .first(),
   ).toBeVisible();
   await expect(
-    page.getByText(/Includes unsaved answers held in this tab/),
+    page.getByRole("status", { name: "Unsaved answers" }),
   ).toHaveCount(0);
 });

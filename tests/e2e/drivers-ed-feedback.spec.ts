@@ -1,3 +1,4 @@
+import { waitForProgressSaved } from "./learner-ui.ts";
 import { expect, test, type Locator } from "@playwright/test";
 import { authoredBank } from "./authored-bank.ts";
 import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
@@ -101,9 +102,7 @@ test("contextual feedback explains a defensible alternative", async ({
   await expect(
     feedback.getByText("Performance", { exact: true }),
   ).toBeVisible();
-  await expect(feedback).toContainText(
-    "When details are unclear, ask stakeholders what quality is needed and how to verify it. Their answers help guide architectural decisions.",
-  );
+  await expect(feedback).not.toContainText("When details are unclear");
   await expect(
     feedback.getByText("Quality attribute", { exact: true }),
   ).toHaveCount(0);
@@ -334,9 +333,7 @@ test("arrow keys commit the classification in the matching direction", async ({
     await expect(explanation).toBeVisible();
     await feedback.getByRole("button", { name: "Stop session" }).click();
     await page.getByRole("button", { name: "Choose another session" }).click();
-    await expect(
-      page.getByText("Progress saved on this device.", { exact: true }),
-    ).toHaveCount(1);
+    await waitForProgressSaved(page);
   }
 });
 

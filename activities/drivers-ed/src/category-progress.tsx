@@ -32,8 +32,8 @@ export function CategoryProgress({
       {saveStatus !== "saved" && (
         <p>
           {saveStatus === "failed"
-            ? "Some answers are not saved. These results include answers held in this tab; retry saving before leaving."
-            : "Saving your progress. These results include answers held in this tab."}
+            ? "Some answers are not saved. These results include them. Keep this tab open and retry saving before you leave."
+            : "Saving progress… These results include answers still being saved."}
         </p>
       )}
       <div className="drivers-ed-category-grid">
@@ -70,32 +70,28 @@ export function CategoryProgress({
         </div>
         <p>
           Opening responses only. Correct and justifiable answers count as
-          successful. Overall shows first responses on distinct examples.
+          successful, even when a justifiable answer uses a different category.
+          Session results use your first answer to each question in this
+          session, including questions you stopped before later context
+          appeared.
         </p>
         <p>
-          Categories follow the accepted labels on each question’s opening
-          stage, just like focused practice. Questions with several accepted
-          labels appear in each applicable category, so category counts can
-          overlap.
+          Overall results use your first answer to each distinct example across
+          sessions. Later stages and repeat attempts do not change this rate. A
+          substantially revised question counts as a new example. Answers to
+          changed or unavailable questions stay saved but may no longer count.
         </p>
         <p>
-          This session uses your first opening response to each question in this
-          session, including questions stopped before later context. Overall
-          uses the first response to each distinct compatible question and
-          evidence version across sessions. Later contextual stages and repeat
-          attempts do not add distinct examples or improve the overall
-          first-response rate.
+          Questions appear under their accepted opening categories, as in
+          focused practice. A question with several accepted categories counts
+          in each, so the counts can overlap. “Not practiced” means there are no
+          examples to count; 0% means you tried examples without a successful
+          answer.
         </p>
         <p>
-          A justifiable answer is successful within the question’s category even
-          when the answer uses another label. No examples means “Not practiced,”
-          rather than a zero score. Historical answers remain stored when
-          changed or unavailable question metadata makes them ineligible here.
-        </p>
-        <p>
-          Green: above 80%. Yellow: 50–80%. Red: below 50%. Colors follow the
-          displayed percentage. These descriptive rates are separate from
-          concept mastery.
+          Green means above 80%, yellow means 50 to 80%, and red means below
+          50%, using the displayed percentage. These rates describe your
+          answers; concept mastery also considers performance over time.
         </p>
       </details>
     </section>

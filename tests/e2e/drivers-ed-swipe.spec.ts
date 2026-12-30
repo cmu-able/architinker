@@ -1,3 +1,4 @@
+import { waitForProgressSaved } from "./learner-ui.ts";
 import { expect, test, type Locator } from "@playwright/test";
 import { authoredBank } from "./authored-bank.ts";
 import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
@@ -64,9 +65,7 @@ test("previews clear swipes and commits only when the learner releases", async (
     await expect(explanation).toBeVisible();
     await feedback.getByRole("button", { name: "Stop session" }).click();
     await page.getByRole("button", { name: "Choose another session" }).click();
-    await expect(
-      page.getByText("Progress saved on this device.", { exact: true }),
-    ).toHaveCount(1);
+    await waitForProgressSaved(page);
   }
 });
 

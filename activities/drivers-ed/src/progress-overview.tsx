@@ -56,19 +56,16 @@ export function DriversEdProgressOverview({
   }, []);
   if (history.status === "unavailable")
     return (
-      <p>
-        Learning evidence could not be read from this device. Practice remains
-        available.
-      </p>
+      <p>Your saved progress could not be loaded. You can still practice.</p>
     );
   if (history.status === "loading")
-    return <p role="status">Loading learning evidence…</p>;
+    return <p role="status">Loading progress…</p>;
   return (
     <>
       {history.includesUnsaved && (
-        <p role="status">
-          Includes unsaved answers held in this tab. Return to Driver’s Ed to
-          retry saving before closing this page.
+        <p role="status" aria-label="Unsaved answers">
+          Some answers are not saved. Return to Driver’s Ed and retry saving
+          before you close it.
         </p>
       )}
       <LearningOverview questions={questions} attempts={history.attempts} />
@@ -94,10 +91,10 @@ export function LearningOverview({
   const hasDue = state.reviews.some(({ dueAt }) => dueAt <= now);
   const developing = state.concepts.find(({ level }) => level === "developing");
   const recommendation = hasDue
-    ? "Recommended next: adaptive practice. Spaced reviews are available; mix them with fresh examples. There is no catch-up debt."
+    ? "Try adaptive practice to review earlier questions alongside new examples."
     : developing
-      ? `Recommended next: focused practice on ${conceptLabel(developing.concept)}. Build consistent evidence with fresh examples.`
-      : "Recommended next: adaptive practice. Build breadth with fresh examples and contrasts; spaced reviews become available over time.";
+      ? `Try focused practice on ${conceptLabel(developing.concept)} with new examples.`
+      : "Try adaptive practice for new examples. It will add review questions over time.";
   const configuration = pilotLearningConfiguration;
   return (
     <section className="drivers-ed-mastery" aria-label="Concept mastery">
@@ -106,7 +103,9 @@ export function LearningOverview({
         {count("unexplored")} unexplored · {count("developing")} developing ·{" "}
         {count("proficient")} proficient · {count("established")} established
       </p>
-      <p>{recommendation}</p>
+      <p role="note" aria-label="Recommended practice">
+        {recommendation}
+      </p>
       <details>
         <summary>Evidence by concept</summary>
         <ul>
@@ -121,18 +120,20 @@ export function LearningOverview({
           ))}
         </ul>
         <p>
-          Proficiency needs {configuration.minimumExamples} distinct examples
-          and at least {configuration.minimumAccuracy * 100}% success in the
-          recent evidence window. Established mastery adds successful due
-          reviews on {configuration.establishedReviewQuestions} different
-          questions, {configuration.establishedDomains} domains, and at least{" "}
-          {configuration.establishedDays} days of evidence.
+          To reach proficient, try at least {configuration.minimumExamples}{" "}
+          different examples and reach {configuration.minimumAccuracy * 100}%
+          success in both recent first answers and recent practice. Established
+          also needs successful scheduled reviews on{" "}
+          {configuration.establishedReviewQuestions} different questions and
+          successful answers in {configuration.establishedDomains} domains. At
+          least {configuration.establishedDays} days must pass between your
+          first example and a successful review.
         </p>
         <p>
-          Correct and justifiable responses both count. Contextual stages and
-          immediate retries do not add distinct examples. Long gaps alone do not
-          lower mastery. These labels guide practice; every mode stays
-          available.
+          Correct and justifiable answers both count as successful. Later stages
+          of a question and immediate retries do not count as new examples. You
+          can use any practice mode at any mastery level. Time away does not
+          lower your mastery.
         </p>
       </details>
     </section>

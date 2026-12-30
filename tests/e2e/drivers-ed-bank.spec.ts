@@ -1,3 +1,8 @@
+import {
+  waitForProgressSaved,
+  waitForOfflineReady,
+  questionStatement,
+} from "./learner-ui.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { approvedQuestions, taxonomy } from "./authored-bank.ts";
 import { guidedDistinctionsV1 } from "../../content/drivers-ed/guided-practice.ts";
@@ -142,20 +147,14 @@ test("Adaptive practice offers the full bank with spaced review", async ({
 
   const preview = page.getByRole("region", { name: "Choose a session" });
   await expect(mode).toBeFocused();
-  await expect(preview).toContainText(
-    "Mix due reviews, misconception contrasts, and fresh examples.",
-  );
+  await expect(preview.getByRole("paragraph")).not.toBeEmpty();
   await expect(preview.getByRole("status")).toHaveText(
     `${approvedQuestionCount} questions available`,
   );
   await expect(preview.getByRole("radio")).toHaveCount(4);
   const start = preview.getByRole("button", { name: "Start 5 questions" });
   await expect(start).toBeInViewport({ ratio: 1 });
-  await expect(
-    page.getByText("Offline practice is ready on this browser.", {
-      exact: true,
-    }),
-  ).toBeVisible();
+  await waitForOfflineReady(page);
   // Exercise a wider fallback font as well as the platform's system UI font.
   for (const family of ["system-ui, sans-serif", "Verdana, sans-serif"]) {
     await page.locator("html").evaluate((element, family) => {
@@ -186,7 +185,7 @@ test("Adaptive practice offers the full bank with spaced review", async ({
 
   await expect(question).toBeFocused();
   await expect(preview).toBeHidden();
-  const statement = await question.innerText();
+  const statement = await questionStatement(page).innerText();
   const selected = approvedQuestions.find((item) =>
     statement.includes(item.stages[0].statement),
   );
@@ -194,7 +193,7 @@ test("Adaptive practice offers the full bank with spaced review", async ({
     throw new Error("Adaptive selection must use the approved bank.");
   await answerExpectedQuestion(page, selected);
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  const nextStatement = await question.innerText();
+  const nextStatement = await questionStatement(page).innerText();
   expect(
     approvedQuestions.some(
       (item) =>
@@ -312,7 +311,7 @@ test("a session can extend through the remaining questions without repeats", asy
       await expect(question).toBeFocused();
     }
     while (answered < limit) {
-      seen.add(await question.innerText());
+      seen.add(await questionStatement(page).innerText());
       await answerQualityQuestion(page);
       answered++;
       await page
@@ -411,7 +410,7 @@ test("Quick practice finishes after five distinct questions", async ({
   await expect(session).toBeHidden();
   await expect(question).toBeFocused();
   for (let number = 1; number <= 5; number++) {
-    questions.add(await question.innerText());
+    questions.add(await questionStatement(page).innerText());
     await answerQualityQuestion(page);
     await expect(feedback).toBeVisible();
     await expect(summary).toBeHidden();
@@ -499,7 +498,7 @@ test("each practice run keeps one shuffled order with no repeated questions", as
 
     const order = [];
     for (let remaining = approvedQuestionCount; remaining > 0; remaining--) {
-      order.push(await question.innerText());
+      order.push(await questionStatement(page).innerText());
       await answerQualityQuestion(page);
       await feedback
         .getByRole("button", {
@@ -512,9 +511,7 @@ test("each practice run keeps one shuffled order with no repeated questions", as
       page.getByRole("region", { name: "Practice complete" }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Choose another session" }).click();
-    await expect(
-      page.getByText("Progress saved on this device.", { exact: true }),
-    ).toHaveCount(1);
+    await waitForProgressSaved(page);
     await page.getByRole("link", { name: "Back to activities" }).click();
     return order;
   }

@@ -1,3 +1,4 @@
+import { waitForProgressSaved } from "./learner-ui.ts";
 import { expect, test } from "@playwright/test";
 import { authoredBank, approvedQuestions } from "./authored-bank.ts";
 import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
@@ -89,9 +90,7 @@ test("opens the Driver’s Ed preview and returns to the activities", async ({
   else expect(navPosition).toBeLessThan(questionPosition);
   await expect(description).toBeHidden();
 
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   await page.reload();
   await expect(question).toBeVisible();
 
