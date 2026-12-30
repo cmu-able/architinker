@@ -1,13 +1,19 @@
-# Next drills from the remaining contrasts
+# Shortlist and inclusion decisions
 
-Status: draft shortlist for owner review. No bank IDs have been allocated, and
-none of these proposals enters the learner bundle. The approved bank remains
-at 165 questions, with two synthetic draft fixtures. The next available bank
-ID remains `ar-166`.
+The owner approved all sixteen inclusion recommendations: the eight priority
+items below and eight further inventory examples. They are saved as `ar-166`
+through `ar-181`. The [thirteen revised candidates](CONTRAST-REVISIONS.md) are
+saved as drafts `ar-182` through `ar-194` and await review. The learner bank now
+contains 181 approved questions and fifteen drafts: thirteen revised candidates
+and the two synthetic fixtures. The next available ID is `ar-195`.
+
+The inventory results below describe the earlier 165-question mining snapshot.
+They are retained as the provenance for the recommendations. Approval outcomes
+and final or revised wording are recorded separately in the inventory.
 
 ## Inventory result
 
-The current `corpus-165-mined-reviewed` bank contains 382 contrast instances
+The `corpus-165-mined-reviewed` snapshot contained 382 contrast instances
 from the full feedback pass. After case, punctuation, and apostrophe
 normalization, these produce 378 distinct wordings paired with their intended
 classification. Only four occurrences are exact repetitions of another
@@ -17,7 +23,7 @@ eleven of those are the mined drills just approved as `ar-155` through
 
 The extraction covers the quoted contrasts added to `ar-001` through `ar-154`,
 including their contextual stages and the subsequently clarified examples.
-All 165 approved questions and their stages are comparison targets. The later
+All 165 approved questions and their stages were comparison targets. The later
 drills’ own feedback is outside this 382-instance inventory.
 
 [The complete inventory](CONTRAST-INVENTORY.csv) records every distinct wording,
@@ -44,8 +50,8 @@ Unselected examples remain available in feedback and in the inventory.
 ## Inclusion recommendations
 
 The inventory now has `include_recommendation` and `recommendation_reason`
-columns. These record the assistant’s current assessment of adding a standalone
-drill; they do not record owner approval. The earlier `disposition` column
+columns. These record the assistant’s assessment of adding a standalone drill; they do
+not record owner approval. The earlier `disposition` column
 preserves the mining result and shortlist priority.
 
 | Recommendation | Meaning                                                                                            | Rows |
@@ -54,43 +60,42 @@ preserves the mining result and shortlist priority.
 | `revise`       | Clarify the wording, classification, or architectural connection before deciding.                  |   13 |
 | `skip`         | Keep as feedback, reuse the existing drill, or respect the recorded rejection.                     |  349 |
 
-The sixteen recommendations include the eight priority drafts below and eight
+The sixteen recommendations include the eight priority items below and eight
 further examples. The additional cases cover dependency-response replay,
 automatic request assignment, gateway propagation time, confidentiality in
 diagnostic logs, payment interoperability, outage-alert timeliness, measurement
 under voltage variation, and recognition of worn labels. Each has its own
-reason in the inventory. They are not additional approved bank records.
+reason in the inventory. They are now included in the sixteen approved additions.
 
 An `include` recommendation does not establish independent transfer. A `skip`
 recommendation applies to the current wording and coverage; it does not make
-the example invalid as feedback. Keep owner decisions in a separate
-`owner_review` column. For S1 through S8, review the refined statements below because
+the example invalid as feedback. Owner decisions are recorded in the separate `owner_review` column. For S1 through S8, review the refined statements below because
 the inventory preserves their original feedback wording.
 
-## Priorities
+## Priorities at selection
 
-The bank has 26 TC, 27 BC, 38 FR, and 74 QA questions by first accepted opening
-label. The proposed batch has two per category. Selection favors a different
+At selection, the bank had 26 TC, 27 BC, 38 FR, and 74 QA questions by first
+accepted opening label. The priority shortlist had two per category. Selection favors a different
 boundary or outcome over another named-service mandate, supplier restriction,
 or delivery deadline. Architectural significance is stated separately from
-classification. All eight remain paired candidates; independent evidence has
-not been established by this mining pass.
+classification. These eight are approved paired examples; independent evidence
+was not established by the mining pass.
 
 The most direct quality opportunity is authorization after identity has been
-verified. Authorization currently has one selectable opening-stage example.
+verified. Authorization had one selectable opening-stage example before these approvals.
 The starvation proposal adds a progress outcome not expressed by the existing
 throughput and quota questions. Calibration and rollback each have one
 selectable QA example, but their TC and FR counterparts below would not add
-QA coverage themselves. No claim is made that these drafts fill every sparse
-quality pool. Freshness, provenance, testability, and other thin pools still
+QA coverage themselves. These additions do not fill every sparse quality pool. Freshness, provenance, testability, and other thin pools still
 need independent scenarios.
 
-## Draft questions
+## Approved priority questions
 
 ### S1. A retired reader with a valid identity
 
-Status: draft. Proposed classification: QA. Inventory: cx-214.
+Status: approved. Classification: QA. Inventory: cx-214.
 Sources: `ar-138.initial`.
+Bank ID: `ar-172`.
 
 > A retired reader must remain unable to contribute new accepted entry events, even when it can still produce signatures that verify against its previously enrolled public key.
 
@@ -104,12 +109,13 @@ Architectural consequence: Enrollment state, credential verification, event inge
 
 Nearest approved examples: ar-095 (expired pantry membership), ar-137 (event authenticity), ar-138 (reader lifecycle operations), ar-140 (occupancy-report correctness), ar-165 (required signing mechanism).
 
-Before approval: QA is the proposed outcome reading. FR may be defensible if this is read as an event-rejection rule. Agree on the retirement cutoff and the authority for event time.
+Further specification: QA is accepted. FR is defensible if this is read as an event-rejection rule. Agree on the retirement cutoff and the authority for event time.
 
 ### S2. Progress under a continuing queue of large jobs
 
-Status: draft. Proposed classification: QA. Inventory: cx-261.
+Status: approved. Classification: QA. Inventory: cx-261.
 Sources: `ar-133.initial`.
+Bank ID: `ar-174`.
 
 > Small simulation jobs should not wait indefinitely while newly submitted large jobs keep starting.
 
@@ -123,12 +129,13 @@ Architectural consequence: Scheduling discipline, admission control, capacity re
 
 Nearest approved examples: ar-101 (batch throughput), ar-118 (coexistence), ar-131 (scratch quotas), ar-134 (organizational allocation).
 
-Before approval: Define small jobs, the arrival conditions, and acceptable waiting. QA is proposed; a specific scheduling rule could supply an FR or TC contrast. Scheduler fairness should not be confused with parity of model error rates across human groups.
+Further specification: Define small jobs, the arrival conditions, and acceptable waiting. QA is accepted; a specific scheduling rule could supply an FR or TC contrast. Scheduler fairness should not be confused with parity of model error rates across human groups.
 
 ### S3. No additional identity-service subscription
 
-Status: draft. Proposed classification: BC. Inventory: cx-069.
+Status: approved. Classification: BC. Inventory: cx-069.
 Sources: `ar-017.initial`.
+Bank ID: `ar-167`.
 
 > The university will not fund another identity-provider subscription.
 
@@ -142,12 +149,13 @@ Architectural consequence: Identity integration alternatives must fit the purcha
 
 Nearest approved examples: ar-017 (required identity provider), ar-006 (development budget), ar-162 (sign-in usability).
 
-Before approval: Clarify whose budget and which period are covered. A solution without another paid subscription is not excluded by this wording.
+Further specification: Clarify whose budget and which period are covered. A solution without another paid subscription is not excluded by this wording.
 
 ### S4. Funding for one shared computing platform
 
-Status: draft. Proposed classification: BC. Inventory: cx-059.
+Status: approved. Classification: BC. Inventory: cx-059.
 Sources: `ar-118.initial`.
+Bank ID: `ar-166`.
 
 > The plant has approved funding for one shared computing platform this year.
 
@@ -161,12 +169,13 @@ Architectural consequence: Platform capacity, isolation, hosting, and scheduling
 
 Nearest approved examples: ar-118 (coexistence), ar-022 (operating budget), ar-023 (workload resource efficiency).
 
-Before approval: Clarify what counts as one platform and which costs the funding covers. Avoid silently turning the allowance into a requirement that every workload share one host.
+Further specification: Clarify what counts as one platform and which costs the funding covers. Avoid silently turning the allowance into a requirement that every workload share one host.
 
 ### S5. Granting another team access to a dataset
 
-Status: draft. Proposed classification: FR. Inventory: cx-110.
+Status: approved. Classification: FR. Inventory: cx-110.
 Sources: `ar-132.initial`.
+Bank ID: `ar-169`.
 
 > Dataset owners must be able to grant another research team read-only access to a selected input dataset.
 
@@ -180,12 +189,13 @@ Architectural consequence: The grant must be represented and enforced consistent
 
 Nearest approved examples: ar-132 (input integrity), ar-138 (reader administration), ar-135 (allocation workflow).
 
-Before approval: Confirm who owns the dataset and whether grants apply to existing jobs. The action is functional even though it serves security.
+Further specification: Confirm who owns the dataset and whether grants apply to existing jobs. The action is functional even though it serves security.
 
 ### S6. Selecting and activating a prior fraud model
 
-Status: draft. Proposed classification: FR. Inventory: cx-148.
+Status: approved. Classification: FR. Inventory: cx-148.
 Sources: `ar-103.initial`.
+Bank ID: `ar-170`.
 
 > The operations console must let an operator select and activate a previously deployed fraud model.
 
@@ -199,12 +209,13 @@ Architectural consequence: Model version retention, serving configuration, deplo
 
 Nearest approved examples: ar-103 (rollback with service continuity), ar-100 (maintenance controls), ar-125 (mandated rules engine).
 
-Before approval: Define activation scope and which version serves in-flight claims. The prompt specifies the operation and promises no restoration time or continuity target.
+Further specification: Define activation scope and which version serves in-flight claims. The prompt specifies the operation and promises no restoration time or continuity target.
 
 ### S7. A specified confidence-calibration method
 
-Status: draft. Proposed classification: TC. Inventory: cx-295.
+Status: approved. Classification: TC. Inventory: cx-295.
 Sources: `ar-059.initial`.
+Bank ID: `ar-180`.
 
 > Before reporting confidence, the permit assistant must apply temperature scaling, a method that rescales model scores using a single fitted parameter.
 
@@ -218,12 +229,13 @@ Architectural consequence: The inference pipeline must carry a fitted calibratio
 
 Nearest approved examples: ar-059 (calibration outcome), ar-142 (required calculation representation), ar-046 (inference-platform mandate).
 
-Before approval: Confirm that this level of ML terminology is appropriate. Prescribing the method does not guarantee calibration on every later population.
+Further specification: Confirm that this level of ML terminology is appropriate. Prescribing the method does not guarantee calibration on every later population.
 
 ### S8. A separate controller for shutdown warnings
 
-Status: draft. Proposed classification: TC. Inventory: cx-343.
+Status: approved. Classification: TC. Inventory: cx-343.
 Sources: `ar-115.initial`.
+Bank ID: `ar-181`.
 
 > The shutdown-warning service must execute on a controller separate from the controller that drives the main control screen.
 
@@ -237,7 +249,7 @@ Architectural consequence: The constraint fixes a deployment boundary and affect
 
 Nearest approved examples: ar-115 (warning fault tolerance), ar-021 (required replicas), ar-025 (required safety hardware).
 
-Before approval: Clarify whether separate means separate hardware, failure domain, or both. The proposed wording requires separate controllers but states no warning-delivery or safety target.
+Further specification: Clarify whether separate means separate hardware, failure domain, or both. The proposed wording requires separate controllers but states no warning-delivery or safety target.
 
 ## Statements held for context
 
@@ -263,10 +275,23 @@ The rejected wording is retained in the inventory with its rejection recorded.
 
 `pnpm content:validate` passed for 167 bank records, and
 `pnpm --silent content:build` produced a bundle byte-identical to the prior
-165-question bundle during the mining pass. The inclusion-column update
-preserves every prior inventory field, all 378 rows, and all 382 source
-occurrences. Every row has a recommendation and reason. The bank file is
-unchanged. Markdown formatting and `git diff --check` passed. No
+165-question bundle during the mining pass. The inclusion-column update preserved every prior inventory field, all 378
+rows, and all 382 source occurrences. Every row received a recommendation and
+reason. That update left the bank file unchanged. Markdown formatting and `git diff --check` passed. No
 application or browser suite was run for these authoring documents. The one-off
 extraction and reconciliation scripts remain outside the repository; this
 change adds review records rather than authoring software.
+
+## Bulk approval and revision review
+
+The sixteen approvals now have full approved bank records. The thirteen
+requested revisions have full draft records and are available in
+[CONTRAST-REVISIONS.md](CONTRAST-REVISIONS.md), including their original wording
+and the proposed replacement. They remain excluded from the learner bundle.
+
+In the inventory, `owner_review` records `approved` for the sixteen additions
+and `pending_revision_review` for the thirteen revisions. `bank_question_id`,
+`review_statement`, `review_category`, and `revision_note` identify the reviewed
+version. Original source statements, source categories, recommendations, and
+mining dispositions remain intact. Approve a revision using its new wording and
+category, rather than its historical source label.

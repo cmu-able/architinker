@@ -198,7 +198,8 @@ were omitted under the owner’s content-only verification preference.
 
 ## Candidate review outcome
 
-The approved learner bank now contains 165 questions. The only bank drafts are
+At the end of the first candidate review, the learner bank contained 165
+approved questions. Its only drafts were
 the two synthetic fixtures. Both revised TC questions have approval metadata.
 The rejected video-readability candidate has no bank ID and is excluded from
 the approved total. The next available ID is `ar-166`.
@@ -218,3 +219,16 @@ The [next draft shortlist](CONTRAST-SHORTLIST.md) and
 feedback examples after this review. They distinguish exact matches, overlapping
 credited readings, and candidates with a different learning boundary. Eight
 proposals remain drafts without bank IDs. The approved bank is unchanged.
+
+## Bulk inclusion review
+
+The owner approved the sixteen inclusion recommendations and requested revised
+wording for the thirteen candidates marked `revise`. The approvals are saved
+as `ar-166` through `ar-181`; the revisions are drafts `ar-182` through `ar-194`.
+[The revised candidate document](CONTRAST-REVISIONS.md) preserves original and
+proposed wording, including the retention example’s proposed change from BC
+to QA. The inventory records owner decisions separately from recommendations.
+
+The approved total is now 181. Thirteen new candidate drafts and two synthetic
+fixtures are excluded from the learner bundle. The rejected video-readability
+drill remains excluded. The next available ID is `ar-195`.

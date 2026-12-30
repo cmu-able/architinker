@@ -1,6 +1,6 @@
-# Quality mappings for the 165-question corpus
+# Quality mappings for the 181-question corpus
 
-Bank version `corpus-165-mined-reviewed` uses taxonomy version 4. All 165 approved questions were reviewed. The 83 questions with an accepted or defensible QA reading have tags, and the other 82 have an empty quality-tag list. A technology mandate motivated by security or a feature supporting auditability remains classified and tagged according to what its requirement expresses.
+Bank version `corpus-181-contrast-approved` uses taxonomy version 4. All 181 approved questions were reviewed. The 91 questions with an accepted or defensible QA reading have tags, and the other 90 have an empty quality-tag list. A technology mandate motivated by security or a feature supporting auditability remains classified and tagged according to what its requirement expresses.
 
 ## Mapping rules
 
@@ -183,6 +183,22 @@ Questions `ar-039`, `ar-050`, `ar-051`, and `ar-148` have a QA reading only in a
 | `ar-163` | initial (accepted)                             | `robustness`, `accuracy`                                                        |
 | `ar-164` | —                                              | —                                                                               |
 | `ar-165` | —                                              | —                                                                               |
+| `ar-166` | —                                              | —                                                                               |
+| `ar-167` | —                                              | —                                                                               |
+| `ar-168` | —                                              | —                                                                               |
+| `ar-169` | —                                              | —                                                                               |
+| `ar-170` | —                                              | —                                                                               |
+| `ar-171` | —                                              | —                                                                               |
+| `ar-172` | initial (accepted)                             | `authorization`, `security`                                                     |
+| `ar-173` | initial (accepted)                             | `response-time`, `performance`                                                  |
+| `ar-174` | initial (accepted)                             | `performance`, `response-time`                                                  |
+| `ar-175` | initial (accepted)                             | `confidentiality`, `security`                                                   |
+| `ar-176` | initial (accepted)                             | `interoperability`                                                              |
+| `ar-177` | initial (accepted)                             | `response-time`, `performance`                                                  |
+| `ar-178` | initial (accepted)                             | `robustness`, `accuracy`                                                        |
+| `ar-179` | initial (accepted)                             | `robustness`, `accuracy`                                                        |
+| `ar-180` | —                                              | —                                                                               |
+| `ar-181` | —                                              | —                                                                               |
 
 ## Vocabulary and focused-practice coverage
 
@@ -190,19 +206,19 @@ The counts below are questions selectable by each tag under the current opening-
 
 | Tag                        | Definition                                                                                                          | Selectable questions |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------: |
-| `performance`              | Timing, throughput, or resource use for a specified operation or workload.                                          |                   11 |
+| `performance`              | Timing, throughput, or resource use for a specified operation or workload.                                          |                   14 |
 | `availability`             | Readiness to provide the required service when needed.                                                              |                    4 |
 | `reliability`              | Continued required behavior over time and under specified operating or failure conditions.                          |                    8 |
-| `security`                 | Protection against unauthorized access, modification, or disruption.                                                |                    9 |
-| `confidentiality`          | Information remains accessible only to its intended authorized audience.                                            |                    5 |
-| `authorization`            | Access to actions or resources follows the currently applicable permissions.                                        |                    1 |
+| `security`                 | Protection against unauthorized access, modification, or disruption.                                                |                   11 |
+| `confidentiality`          | Information remains accessible only to its intended authorized audience.                                            |                    6 |
+| `authorization`            | Access to actions or resources follows the currently applicable permissions.                                        |                    2 |
 | `usability`                | Effectiveness and ease of use for intended users.                                                                   |                    6 |
 | `accessibility`            | Intended users, including people using assistive technology, can use the system to achieve their goals.             |                    2 |
 | `modifiability`            | Effort, scope, or risk involved in making a system change.                                                          |                    5 |
-| `interoperability`         | Connected systems can exchange and correctly use each other’s information.                                          |                    3 |
+| `interoperability`         | Connected systems can exchange and correctly use each other’s information.                                          |                    4 |
 | `integrability`            | Effort and impact of incorporating a component and verifying the assembled system.                                  |                    2 |
 | `testability`              | Ease of controlling and observing behavior to verify it.                                                            |                    1 |
-| `response-time`            | Elapsed time from a defined stimulus until the corresponding system response.                                       |                    4 |
+| `response-time`            | Elapsed time from a defined stimulus until the corresponding system response.                                       |                    7 |
 | `resource-efficiency`      | Resources consumed in delivering a specified amount of useful work.                                                 |                    4 |
 | `energy-efficiency`        | Energy consumed in delivering a specified amount of useful work.                                                    |                    2 |
 | `battery-endurance`        | Duration or useful workload a device sustains with its available battery charge.                                    |                    1 |
@@ -213,10 +229,10 @@ The counts below are questions selectable by each tag under the current opening-
 | `portability`              | Preservation of required behavior when software moves between execution environments.                               |                    2 |
 | `output-quality`           | Fitness of generated or computed outputs against an agreed outcome criterion.                                       |                    7 |
 | `functional-correctness`   | Results agree with the specified domain rules or reference results.                                                 |                    4 |
-| `accuracy`                 | Results agree with an independent reference or observed condition.                                                  |                    6 |
+| `accuracy`                 | Results agree with an independent reference or observed condition.                                                  |                    8 |
 | `grounding`                | Claims are supported by the source material specified for the task.                                                 |                    4 |
 | `confidence-calibration`   | Stated confidence corresponds to observed correctness on the relevant evaluation population.                        |                    1 |
-| `robustness`               | Required output quality or behavior stays acceptable as inputs or operating conditions degrade.                     |                    4 |
+| `robustness`               | Required output quality or behavior stays acceptable as inputs or operating conditions degrade.                     |                    6 |
 | `fairness`                 | A defined criterion for equitable outcomes or errors holds for the affected populations.                            |                    2 |
 | `error-rate-parity`        | Differences in a specified error rate between defined groups stay within an agreed bound.                           |                    2 |
 | `interpretability`         | The intended audience can understand the meaning or basis of a result in its working context.                       |                    1 |

@@ -1,4 +1,4 @@
-bank_version: corpus-165-mined-reviewed
+bank_version: corpus-181-contrast-approved
 questions:
   - id: synthetic-storage
     revision: 1
@@ -6529,3 +6529,1094 @@ questions:
         related_questions:
           - ar-137
         architectural_significance: The mechanism affects reader firmware, event representation, key enrollment, and verification at the receiving service; a relay must preserve the signed event.
+  - id: ar-166
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: interpretation
+    domain: manufacturing
+    concepts:
+      - business-vs-technical-constraints
+      - budget-vs-resource-efficiency
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The plant has approved funding for one shared computing platform this year.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: Funding limits what the plant can purchase. Requiring a named container platform would instead prescribe technology.
+            misconceptions: []
+          BC:
+            rationale: The capital allowance covers one shared platform. It leaves the platform and workload arrangement open.
+            misconceptions: []
+          FR:
+            rationale: The sentence assigns no software operation. A functional version would let an operator start the overnight analytics job.
+            misconceptions: []
+          QA:
+            rationale: The funding limit gives no service target. Requiring alarm forwarding to retain its response time during analytics would express coexistence.
+            misconceptions: []
+        takeaway: A funding allowance constrains organizational resources; it does not by itself prescribe a deployment topology.
+        related_questions:
+          - ar-118
+        architectural_significance: The allowance affects platform capacity and isolation choices. It does not require every workload to share one host.
+        improved_specification: Agree what counts as a platform and which purchase, hosting, and support costs the allowance covers.
+  - id: ar-167
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: education
+    concepts:
+      - business-vs-technical-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The university will not fund another identity-provider subscription.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The restriction is financial. Requiring the existing university identity provider would be a technical mandate.
+            misconceptions: []
+          BC:
+            rationale: The university rules out funding another subscription, leaving alternatives that fit that restriction.
+            misconceptions: []
+          FR:
+            rationale: The sentence specifies no sign-in operation. Providing a university-account sign-in option would be functional.
+            misconceptions: []
+          QA:
+            rationale: A funding restriction gives no sign-in quality target. Avoiding repeated entry of verified information would express usability.
+            misconceptions: []
+        takeaway: A restriction on purchasing an identity service does not necessarily mandate a particular provider.
+        related_questions:
+          - ar-017
+        architectural_significance: Federation and identity-service choices must fit the purchasing restriction while satisfying the application’s access requirements.
+        improved_specification: Clarify the funding period, whose spending is covered, and whether any existing subscription may be reused.
+  - id: ar-168
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: commerce
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The checkout test tool must let an engineer replay a saved payment-provider response.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The replay implementation remains open. Requiring a specified payment-provider simulator would prescribe technology.
+            misconceptions: []
+          BC:
+            rationale: This is an engineer-facing operation. Limiting the engineers available for investigations would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Replaying a saved dependency response is a capability the test tool must provide.
+            misconceptions: []
+          QA:
+            rationale: The feature can support testability. Reproducing an observed checkout failure within an agreed effort would specify its quality.
+            misconceptions: []
+        takeaway: A diagnostic operation is functional even when its purpose is to improve testability.
+        related_questions:
+          - ar-035
+        architectural_significance: The checkout integration needs a way to substitute a recorded provider response and preserve the relevant request-response association.
+        improved_specification: Define which provider responses can be replayed and how the replay is kept separate from live payment processing.
+  - id: ar-169
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: interpretation
+    domain: scientific-computing
+    concepts:
+      - function-vs-quality
+      - business-rules-vs-business-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Dataset owners must be able to grant another research team read-only access to a selected input dataset.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The permission mechanism remains open. Requiring a particular storage authorization service would be a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: Dataset owners are the actors using the capability. A contract restricting which organizations may receive datasets would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Owners must be able to grant a particular form of access to another team.
+            misconceptions: []
+          QA:
+            rationale: The grant operation supports security. Requiring other teams to remain unable to alter protected inputs would express an integrity outcome.
+            misconceptions: []
+        takeaway: An access-administration capability is functional; protection achieved by the resulting permissions is a quality concern.
+        related_questions:
+          - ar-132
+        architectural_significance: Dataset storage, job execution, and authorization checks must apply the grant consistently.
+        improved_specification: Agree who owns each dataset, how grants are revoked, and whether they apply to jobs already running.
+  - id: ar-170
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: insurance
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The operations console must let an operator select and activate a previously deployed fraud model.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The model-registry and activation mechanisms remain open. Requiring a named release platform would be a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: The operator uses a software capability. A restriction on which supplier may provide models would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Selecting and activating an earlier model are operations the console must provide.
+            misconceptions: []
+          QA:
+            rationale: This specifies the rollback control. Preserving access to pending claims during rollback would express availability and deployability outcomes.
+            misconceptions: []
+        takeaway: The presence of a rollback operation does not establish how safely or smoothly a rollback works.
+        related_questions:
+          - ar-103
+        architectural_significance: The model registry and serving configuration must support selecting retained versions. In-flight work needs an agreed model-version policy.
+        improved_specification: Define activation scope and what happens to claims already being processed.
+  - id: ar-171
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: transport
+    concepts:
+      - function-vs-quality
+      - business-rules-vs-business-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The service must assign incoming support requests to available operators automatically.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The assignment mechanism remains open. Requiring a particular dispatch engine would prescribe technology.
+            misconceptions: []
+          BC:
+            rationale: A staffing cap may motivate automation. Requiring the service to make assignments specifies software behavior.
+            misconceptions: []
+          FR:
+            rationale: The service must assign requests using operator availability.
+            misconceptions: []
+          QA:
+            rationale: The statement specifies the assignment behavior. A target for assignment delay or workload balance would express a quality.
+            misconceptions: []
+        takeaway: A required automated task is functional; an organizational staffing limit is a business constraint.
+        related_questions:
+          - ar-014
+        architectural_significance: Request intake, availability records, and assignment state must support the allocation workflow.
+        improved_specification: Define operator availability and what happens when no operator is available.
+  - id: ar-172
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: interpretation
+    domain: building-operations
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - authorization
+      - security
+    stages:
+      - id: initial
+        statement: A retired reader must remain unable to contribute new accepted entry events, even when it can still produce signatures that verify against its previously enrolled public key.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        assumption_explanations:
+          QA: The focus is whether current authorization prevents a retired source from contributing events despite a verifiable identity.
+          FR: The sentence can be read as a rejection rule the event-ingestion service must enforce after retirement.
+        feedback:
+          TC:
+            rationale: Verifiable signatures define the condition. A requirement to use Ed25519 would prescribe a technical mechanism.
+            misconceptions: []
+          BC:
+            rationale: Retirement is an operating condition for access checks. An agreement limiting eligible installers would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: FR is defensible as an event-rejection rule. A capability-only version would let an operator retire a reader in the device registry.
+            misconceptions: []
+          QA:
+            rationale: "This is authorization: a verifiable source identity does not establish current permission to contribute events."
+            misconceptions: []
+        takeaway: Distinguish who produced an event from whether that source is still allowed to contribute it.
+        related_questions:
+          - ar-138
+        architectural_significance: Enrollment, credential verification, event ingestion, and cached permissions must agree about retirement.
+        improved_specification: Define the retirement cutoff, the authority for event timestamps, and the treatment of legitimate events generated before retirement but delivered later.
+  - id: ar-173
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: utilities
+    concepts:
+      - function-vs-quality
+      - delivery-vs-response-time
+    qa_subtypes:
+      - response-time
+      - performance
+    stages:
+      - id: initial
+        statement: Each accepted meter reading should reach the correct account promptly after the gateway submits it.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        assumption_explanations:
+          QA: The concern is the propagation time from accepted gateway submission to availability on the correct account.
+          FR: The sentence can also define the delivery and account-assignment rule for each accepted reading.
+        feedback:
+          TC:
+            rationale: The statement leaves transport and account-update mechanisms open. A mandated metering message protocol would be a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: The timing applies while the platform operates. A deadline to deliver the metering project would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: FR is defensible as a delivery and assignment rule. A clear functional version would require the platform to attach each submitted reading to its service account.
+            misconceptions: []
+          QA:
+            rationale: Prompt propagation is an operational response-time goal. Agree when the account is considered updated and which delays are acceptable.
+            misconceptions: []
+        takeaway: Separate the rule assigning a reading to an account from how promptly that assignment becomes available.
+        related_questions:
+          - ar-051
+        architectural_significance: Gateway ingestion, processing queues, account updates, and account-facing views contribute to the propagation delay.
+        improved_specification: Specify the workload, the acceptance event, the visibility endpoint, and the maximum acceptable propagation delay.
+  - id: ar-174
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: interpretation
+    domain: scientific-computing
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - performance
+      - response-time
+    stages:
+      - id: initial
+        statement: Small simulation jobs should not wait indefinitely while newly submitted large jobs keep starting.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The scheduling discipline remains open. Requiring a named scheduling algorithm would be a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: The arrivals describe the operating workload. A quarterly accelerator-hour grant would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Submitting and starting jobs are capabilities. The statement asks whether one class of jobs continues making progress under load.
+            misconceptions: []
+          QA:
+            rationale: Avoiding indefinite waiting concerns queuing delay and progress. High aggregate throughput can coexist with starvation of some jobs.
+            misconceptions: []
+        takeaway: Overall throughput alone does not establish that every relevant class of work makes progress.
+        related_questions:
+          - ar-133
+        architectural_significance: Scheduling priorities, admission control, and capacity reservations determine whether smaller jobs can start under continuing arrivals.
+        improved_specification: Define small jobs, the arrival conditions, and an acceptable waiting bound. Distinguish scheduler fairness from parity of model error rates across human populations.
+  - id: ar-175
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: interpretation
+    domain: public-libraries
+    concepts:
+      - function-vs-quality
+      - technology-vs-quality
+    qa_subtypes:
+      - confidentiality
+      - security
+    stages:
+      - id: initial
+        statement: Spoken requests should remain unavailable to anyone outside the library’s authorized audience, including in diagnostic logs.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The protection mechanisms remain open. Requiring recognition to run on each kiosk would fix a technical placement choice.
+            misconceptions: []
+          BC:
+            rationale: The authorized audience defines the protection boundary. A contract restricting speech-service suppliers would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Logging is a capability. This statement requires protection across access paths; a functional version would let an administrator configure which diagnostic fields are recorded.
+            misconceptions: []
+          QA:
+            rationale: This is confidentiality across diagnostic paths as well as ordinary interfaces. Local processing alone does not establish that logs protect the requests.
+            misconceptions: []
+        takeaway: Trace the protection boundary through diagnostic outputs as well as the main user interaction.
+        related_questions:
+          - ar-150
+        architectural_significance: Kiosk processing, transcript handling, diagnostic export, and support access can expose the same request.
+        improved_specification: Define the authorized audience and whether recordings, transcripts, and diagnostic excerpts are all covered.
+  - id: ar-176
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: insurance
+    concepts:
+      - function-vs-quality
+      - technology-vs-quality
+    qa_subtypes:
+      - interoperability
+    stages:
+      - id: initial
+        statement: The bank must interpret each approved amount and recipient exactly as the claims platform intended.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        assumption_explanations:
+          QA: The concern is semantic agreement between the claims platform and the bank, rather than a particular exchange representation.
+          FR: The sentence can define mapping rules for the amount and recipient fields in payment instructions.
+        feedback:
+          TC:
+            rationale: The exchange format remains open. Requiring the bank’s batch-file layout would impose a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: The approved values are reference outcomes. Restricting payments to approved bank suppliers would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: FR is defensible as a field-mapping rule. A capability-only version would require the platform to generate a batch of approved payment instructions.
+            misconceptions: []
+          QA:
+            rationale: "This is interoperability: both systems must assign the same meaning to the exchanged values. Protection against unauthorized alteration is a separate integrity concern."
+            misconceptions: []
+        takeaway: Distinguish an exchange format, the meaning preserved in the exchange, and protection against tampering.
+        related_questions:
+          - ar-105
+        architectural_significance: Field mapping, amount precision, recipient identifiers, and bank import semantics must agree across the interface.
+        improved_specification: Agree the amount units and precision, recipient identifier semantics, and representative acceptance cases.
+  - id: ar-177
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: interpretation
+    domain: public-services
+    concepts:
+      - function-vs-quality
+      - delivery-vs-response-time
+    qa_subtypes:
+      - response-time
+      - performance
+    stages:
+      - id: initial
+        statement: The on-call clerk should receive an outage alert promptly enough to act before the next intake period.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The monitoring and paging mechanisms remain open. Mandating the city’s existing paging platform would impose a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: The intake period is an operational reference point. A project launch date would constrain delivery instead.
+            misconceptions: []
+          FR:
+            rationale: Sending an outage alert is a capability. The requirement asks whether it reaches the clerk in time to act.
+            misconceptions: []
+          QA:
+            rationale: This is an end-to-end timeliness outcome from outage detection to receipt by the on-call clerk.
+            misconceptions: []
+        takeaway: An operational decision window can define a response-time need without becoming a project deadline.
+        related_questions:
+          - ar-054
+        architectural_significance: Outage detection, alert queues, paging delivery, and the support interface contribute to the elapsed time.
+        improved_specification: Agree when the clock starts, what counts as receipt, and how much time the clerk needs before intake begins.
+  - id: ar-178
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: interpretation
+    domain: agriculture
+    concepts:
+      - function-vs-quality
+      - technology-vs-quality
+    qa_subtypes:
+      - robustness
+      - accuracy
+    stages:
+      - id: initial
+        statement: The station’s readings should remain accurate when its supply voltage fluctuates.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves power conditioning and measurement methods open. Mandating a solar-controller model would be a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: Voltage fluctuation is an operating condition. A purchasing allowance for power equipment would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Recording a reading is a capability. The statement concerns its accuracy under a changed physical condition.
+            misconceptions: []
+          QA:
+            rationale: Maintaining accuracy during supply variation is robustness. The reference reading and voltage range need agreement.
+            misconceptions: []
+        takeaway: A physical operating condition can define robustness just as degraded software inputs can.
+        related_questions:
+          - ar-050
+        architectural_significance: Power regulation, sensor interfaces, calibration, and reading validation contribute to measurement quality.
+        improved_specification: Define the supported voltage range, reference measurements, sensor workload, and acceptable error.
+  - id: ar-179
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: food-distribution
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - robustness
+      - accuracy
+    stages:
+      - id: initial
+        statement: Volunteers should be able to scan a supplier’s lot identifier successfully when a label is slightly worn.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: Scanner and decoder choices remain open. A mandated barcode encoding would constrain the technical interface.
+            misconceptions: []
+          BC:
+            rationale: The worn label describes input conditions. Restricting donations to contracted suppliers would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Accepting a supplier’s lot identifier is a capability. Successful recognition under label wear is the quality concern.
+            misconceptions: []
+          QA:
+            rationale: This is robustness of recognition under degraded physical input. Define success as the correct identifier, not merely any decoded value.
+            misconceptions: []
+        takeaway: Accepting an identifier and recognizing it correctly under degraded input are different requirements.
+        related_questions:
+          - ar-093
+        architectural_significance: Capture hardware, decoding, validation, and manual fallback affect results across the inventory-entry path.
+        improved_specification: Agree representative wear, lighting, label types, and acceptable false acceptance and failed-scan rates.
+  - id: ar-180
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: interpretation
+    domain: public-services
+    concepts:
+      - technology-vs-quality
+      - tactics-vs-requirements
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Before reporting confidence, the permit assistant must apply temperature scaling, a method that rescales model scores using a single fitted parameter.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement fixes a confidence-calibration method in the inference pipeline.
+            misconceptions: []
+          BC:
+            rationale: The agency supplies the method but the restriction is technical. A limit on the staff available to prepare calibration data would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Displaying confidence is a capability. This statement prescribes a method applied before display.
+            misconceptions: []
+          QA:
+            rationale: The method may serve calibration quality. Requiring 80%-confidence recommendations to be correct about eight times out of ten would specify an outcome.
+            misconceptions: []
+        takeaway: A required calibration method is a technical constraint; agreement between confidence and correctness is a quality outcome.
+        related_questions:
+          - ar-059
+        architectural_significance: The fitted calibration parameter must stay associated with a compatible model and be applied at the correct pipeline stage.
+        improved_specification: Specify the compatible score representation and the model and calibration versions deployed together.
+  - id: ar-181
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: manufacturing
+    concepts:
+      - technology-vs-quality
+      - tactics-vs-requirements
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The shutdown-warning service must execute on a controller separate from the controller that drives the main control screen.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: Separate controllers fix a deployment boundary for the warning service.
+            misconceptions: []
+          BC:
+            rationale: The statement prescribes deployment structure. A funding limit covering one controller would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Displaying equipment motion is a capability. This statement fixes where the warning service executes relative to another service.
+            misconceptions: []
+          QA:
+            rationale: Separation can support fault tolerance, but the outcome would require warnings to remain useful after a defined failure.
+            misconceptions: []
+        takeaway: A prescribed deployment separation is a technical constraint, not proof that a fault-tolerance goal is met.
+        related_questions:
+          - ar-115
+        architectural_significance: The boundary affects power, communication, and shared failures. Separate controllers do not by themselves establish independence from all faults.
+        improved_specification: Clarify whether separate means distinct hardware, failure domains, or both, and evaluate shared power and communication dependencies.
+  - id: ar-182
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: food-distribution
+    concepts:
+      - business-rules-vs-business-constraints
+      - context-and-intent
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The food bank’s participation agreement reserves decisions to release donations without a recorded use-by date for its designated safety officer.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The agreement leaves implementation open. A required inventory platform would impose a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: The agreement assigns release authority to an organizational role.
+            misconceptions: []
+          FR:
+            rationale: A rule requiring the inventory system to reject release by other users would assign enforcement to software.
+            misconceptions: []
+          QA:
+            rationale: A safety outcome could require unsafe donations to remain unavailable under defined faults; this sentence allocates authority.
+            misconceptions: []
+        takeaway: Organizational decision authority and software enforcement are distinct requirements.
+        related_questions:
+          - ar-091
+  - id: ar-183
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: workplace-support
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - availability
+      - recoverability
+      - reliability
+    stages:
+      - id: initial
+        statement: For the agreed retention period, settled receipts must remain retrievable by authorized auditors after an archive restore.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        assumption_explanations:
+          QA: The focus is retained access after restoring the archive.
+          FR: If treated as a rule about which retained records a restored archive must expose, the statement also specifies behavior.
+        feedback:
+          TC:
+            rationale: The archive and recovery technology remain open. A prescribed backup platform would be a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: The retention period is an operating condition, not a project funding limit.
+            misconceptions: []
+          FR:
+            rationale: FR is defensible as a rule for records exposed by a restored archive. A capability-only version would let an auditor retrieve a selected receipt.
+            misconceptions: []
+          QA:
+            rationale: The outcome is continued access to eligible retained data after recovery. The accounting source alone would not determine the classification.
+            misconceptions: []
+        takeaway: Classify a retention requirement by the outcome or rule it expresses, not merely by the agreement that requires it.
+        related_questions:
+          - ar-122
+        architectural_significance: Archive storage, retention state, indexing, and recovery must preserve access to eligible records without restoring expired access.
+        improved_specification: Agree the retention cutoff, records that must survive restoration, and the acceptable time to restore access.
+  - id: ar-184
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: logistics
+    concepts:
+      - business-rules-vs-business-constraints
+      - context-and-intent
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The warehouse’s operating agreement allows only the duty safety supervisor to authorize reopening a closed loading bay.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The agreement leaves control and authorization technologies open.
+            misconceptions: []
+          BC:
+            rationale: The operating agreement limits who may authorize reopening.
+            misconceptions: []
+          FR:
+            rationale: Requiring the planner to reject reopening commands from other roles would specify software enforcement.
+            misconceptions: []
+          QA:
+            rationale: Safe routing through open bays would be a safety outcome. This sentence allocates decision authority.
+            misconceptions: []
+        takeaway: Authority assigned by an operating agreement is distinct from a safety outcome or software check.
+        related_questions:
+          - ar-043
+  - id: ar-185
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: transport
+    concepts:
+      - business-rules-vs-business-constraints
+      - context-and-intent
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Under its distribution agreement, the ticket retailer may sell only the partner’s nonrefundable fares.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The agreement leaves ticket formats and sales technology open.
+            misconceptions: []
+          BC:
+            rationale: The agreement restricts which commercial products the retailer may offer.
+            misconceptions: []
+          FR:
+            rationale: Requiring the ticketing service to reject a refundable fare would assign enforcement to software.
+            misconceptions: []
+          QA:
+            rationale: Refund-processing speed or correctness would be a quality concern. This sentence restricts commercial scope.
+            misconceptions: []
+        takeaway: A limit on commercial offerings is a business constraint; software enforcement of that limit is functional.
+        related_questions:
+          - ar-016
+  - id: ar-186
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: manufacturing
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The alert service must emit a shutdown tone when a shutdown event arrives and a maintenance tone when a maintenance event arrives.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement leaves the tone waveform and sounder-command protocol open.
+            misconceptions: []
+          BC:
+            rationale: The event triggers system behavior. It imposes no staffing or procurement restriction.
+            misconceptions: []
+          FR:
+            rationale: The service must produce a particular kind of output for each event kind.
+            misconceptions: []
+          QA:
+            rationale: Requiring operators to distinguish alerts without seeing a display would express usability and accessibility.
+            misconceptions: []
+        takeaway: Producing alert outputs is functional; successful interpretation by operators is a quality outcome.
+        related_questions:
+          - ar-116
+        architectural_significance: Event producers, the alert service, and sounders need compatible event meanings and routing.
+  - id: ar-187
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: workplace-support
+    concepts:
+      - business-rules-vs-business-constraints
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The portfolio service must let a project manager submit a revised development budget for finance approval, while keeping the currently approved budget active until finance accepts the revision.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The workflow and storage mechanisms remain open.
+            misconceptions: []
+          BC:
+            rationale: The statement gives the service a workflow. A cap on project spending would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Submission, finance approval, and the active-version rule specify required behavior.
+            misconceptions: []
+          QA:
+            rationale: A quality requirement could bound approval-notification delay or require consistent budget views during concurrent updates.
+            misconceptions: []
+        takeaway: A workflow about budgets is functional even though budgets themselves can constrain a project.
+        related_questions:
+          - ar-006
+        architectural_significance: Portfolio records, finance approval, and downstream spending checks must distinguish proposed and approved budget versions.
+  - id: ar-188
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: logistics
+    concepts:
+      - budget-vs-resource-efficiency
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The tracking platform must let its administrator set a monthly spending threshold and send the on-call owner an alert when accrued infrastructure charges cross it.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The billing feed and notification technology remain open.
+            misconceptions: []
+          BC:
+            rationale: The threshold is application data. A company-wide spending cap would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: The platform must store a configured threshold and send an alert under a stated condition.
+            misconceptions: []
+          QA:
+            rationale: Alert timeliness would be a quality target. This statement specifies the alert behavior.
+            misconceptions: []
+        takeaway: A spending-triggered software action is functional; the organization’s spending allowance is a business constraint.
+        related_questions:
+          - ar-022
+        architectural_significance: Charge ingestion, aggregation, configuration, and notification need a shared definition of the monthly threshold crossing.
+  - id: ar-189
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: insurance
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - interpretability
+      - usability
+    stages:
+      - id: initial
+        statement: When a bank adapter rejects a claim payment, the claims processor should be able to tell from the platform’s explanation which supplier restriction prevented submission.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        assumption_explanations:
+          QA: The focus is whether the processor can interpret the reason for rejection.
+          FR: The statement can also specify policy information that the platform must present for a rejection.
+        feedback:
+          TC:
+            rationale: The error and explanation representation remain open. A mandated error schema would prescribe a technical format.
+            misconceptions: []
+          BC:
+            rationale: The restriction is being explained during operation. An agreement limiting eligible bank suppliers would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: FR is defensible as a requirement to show the rejecting policy. An explicit feature would display its identifier beside the payment.
+            misconceptions: []
+          QA:
+            rationale: The user must understand which restriction caused the rejection. That is interpretability, supported by usability.
+            misconceptions: []
+        takeaway: Displaying a policy reference and helping a user interpret the rejection are distinct concerns.
+        related_questions:
+          - ar-107
+        architectural_significance: The adapter, payment workflow, policy versions, and interface must preserve a usable explanation of the actual rejection basis.
+  - id: ar-190
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: public-services
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - data-consistency
+      - data-quality
+      - functional-correctness
+    stages:
+      - id: initial
+        statement: For inquiries whose final labels have been approved by policy reviewers, the annotation platform’s training-data export must preserve those approved labels, even when annotators continue revising their working copies.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        assumption_explanations:
+          QA: The focus is export correctness under concurrent changes to working labels.
+          FR: The statement can define a selection rule requiring the exporter to use approved label versions.
+        feedback:
+          TC:
+            rationale: The annotation and export technologies remain open. A mandated export schema would impose a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: Reviewer approval identifies the reference state. A budget for annotation work would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: FR is defensible as the rule selecting approved label versions. A capability-only version would let a reviewer export a selected dataset.
+            misconceptions: []
+          QA:
+            rationale: The export must agree with the approved state despite later edits, a data-consistency and correctness outcome.
+            misconceptions: []
+        takeaway: Distinguish the approved reference state from a working copy when evaluating export correctness.
+        related_questions:
+          - ar-047
+        architectural_significance: Annotation editing, review approval, dataset versioning, and export need compatible snapshot semantics.
+  - id: ar-191
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: manufacturing
+    concepts:
+      - technology-vs-quality
+      - business-vs-technical-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The alert service must encode sounder commands using the plant’s AlarmLink-2 binary message protocol.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The named protocol fixes the command representation used at the sounder interface.
+            misconceptions: []
+          BC:
+            rationale: The plant supplies the protocol mandate, but its direct restriction is technical.
+            misconceptions: []
+          FR:
+            rationale: Emitting a shutdown tone in response to a shutdown event would specify behavior.
+            misconceptions: []
+          QA:
+            rationale: Operators’ ability to distinguish alerts would be a quality outcome. The protocol does not establish it.
+            misconceptions: []
+        takeaway: A required machine interface is a technical constraint; audible behavior and its effectiveness are separate concerns.
+        related_questions:
+          - ar-116
+        architectural_significance: The alert service and sounder controller must implement the same binary interface.
+  - id: ar-192
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: environmental-research
+    concepts:
+      - technology-vs-quality
+      - business-vs-technical-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The research platform must write each reading-exclusion record in the archive’s ExclusionRecord-v1 JSON schema, including the reading identifier, exclusion code, and reviewer identifier.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The named JSON schema fixes the machine-readable representation.
+            misconceptions: []
+          BC:
+            rationale: The archive is the source of the mandate. A deadline to deposit records would constrain the team’s delivery instead.
+            misconceptions: []
+          FR:
+            rationale: Recording exclusion information is a capability. The schema clause fixes how it is represented.
+            misconceptions: []
+          QA:
+            rationale: A reviewer’s ability to reconstruct exclusions would express auditability; the schema alone does not establish that outcome.
+            misconceptions: []
+        takeaway: Required metadata content and a required encoding are distinct; a prescribed exchange schema constrains the technical solution.
+        related_questions:
+          - ar-080
+        architectural_significance: Exclusion capture, publication metadata, and archive ingestion share the prescribed record contract.
+  - id: ar-193
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: environmental-research
+    concepts:
+      - technology-vs-quality
+      - tactics-vs-requirements
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The algae-analysis pipeline must replace an isolated missing satellite reading with a linear interpolation of the two surrounding valid readings.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: Linear interpolation fixes a calculation method for replacing a missing input.
+            misconceptions: []
+          BC:
+            rationale: The missing reading describes an operating condition. It is not a resource allowance.
+            misconceptions: []
+          FR:
+            rationale: Producing an algae estimate is a capability. The statement prescribes a preprocessing method.
+            misconceptions: []
+          QA:
+            rationale: Keeping estimates sufficiently accurate when observations are missing would express robustness. Interpolation does not guarantee that quality.
+            misconceptions: []
+        takeaway: A required missing-data method is a technical constraint; acceptable results under missing data are a quality outcome.
+        related_questions:
+          - ar-077
+        architectural_significance: The preprocessing stage must identify isolated gaps and retain the surrounding observations needed by the method.
+  - id: ar-194
+    revision: 1
+    evidence_version: 1
+    status: draft
+    change_kind: initial
+    difficulty: interpretation
+    domain: public-services
+    concepts:
+      - technology-vs-quality
+      - tactics-vs-requirements
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The inquiry assistant must render recommendation explanations through the agency’s existing Mustache template engine.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The existing template engine is a required technical dependency.
+            misconceptions: []
+          BC:
+            rationale: The agency supplies the engine, but the restriction is on rendering technology.
+            misconceptions: []
+          FR:
+            rationale: Displaying a reason beside a recommendation would be functional.
+            misconceptions: []
+          QA:
+            rationale: A reviewer’s ability to understand the reason, or its faithfulness to the decision, would express a quality.
+            misconceptions: []
+        takeaway: A required explanation-rendering engine is technical; explanation content and quality need separate requirements.
+        related_questions:
+          - ar-039
+        architectural_significance: The explanation payload, templates, and presentation pipeline must fit the required renderer.
