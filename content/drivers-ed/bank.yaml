@@ -1,4 +1,4 @@
-bank_version: corpus-154-contrast-feedback
+bank_version: corpus-165-mined-reviewed
 questions:
   - id: synthetic-storage
     revision: 1
@@ -552,7 +552,7 @@ questions:
             misconceptions:
               - implementation-as-function
           QA:
-            rationale: No visual quality, bitrate or encoding performance target is stated. A quality requirement could say, “Viewers should be able to read small on-screen labels after the video has been encoded.”
+            rationale: No visual quality, bitrate or encoding performance target is stated. A quality requirement could say, “Viewers should be able to read small on-screen labels after the video has been encoded.” The readability example illustrates a quality; its architectural significance is not established by that sentence alone.
             misconceptions: []
         takeaway: A contract can impose a technical constraint by mandating an interface or output format.
         related_questions: []
@@ -3137,7 +3137,7 @@ questions:
           - FR
         feedback:
           TC:
-            rationale: The requirement leaves citation and generation methods open. A technical constraint could say, “Field reports must use the institute’s prescribed citation format.”
+            rationale: The requirement leaves citation and generation methods open. A technical constraint could say, “The research platform must export field-report citation metadata in CSL-JSON, a machine-readable citation data format required by the institute’s archive.”
             misconceptions: []
           BC:
             rationale: The concern describes the quality of reports generated during use.
@@ -5473,7 +5473,7 @@ questions:
         defensible: []
         feedback:
           TC:
-            rationale: The requirement leaves source-verification mechanisms open. A technical constraint could say, “Reader events must use the building’s prescribed source-authentication mechanism.”
+            rationale: The requirement leaves source-verification mechanisms open. A technical constraint could say, “Each entry event must carry an Ed25519 signature produced by its reader, which the access-control service verifies using that reader’s enrolled public key.”
             misconceptions: []
           BC:
             rationale: The shared relay is the condition in which source identity must remain verifiable.
@@ -6124,3 +6124,408 @@ questions:
         takeaway: Developer-facing tools have functional requirements. Their contribution to testing does not by itself make those requirements quality attributes.
         contrasting_example: Developers should be able to reproduce conversion failures easily using synthetic case files. This expresses testability even without a numeric measure. Removing a time bound alone does not turn a quality requirement into a functional requirement.
         related_questions: [ar-148]
+  - id: ar-155
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: banking
+    concepts:
+      - business-rules-vs-business-constraints
+      - context-and-intent
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The product must let a compliance officer export the evidence needed for a regulatory submission.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The export mechanism and format remain open. A technical constraint could require the regulator’s prescribed exchange schema.
+            misconceptions: []
+          BC:
+            rationale: The product must provide an export operation. By contrast, requiring regulatory approval before launch places a condition on the organization.
+            misconceptions: []
+          FR:
+            rationale: Exporting submission evidence is a capability for a compliance officer.
+            misconceptions: []
+          QA:
+            rationale: The statement requires an export feature. A quality requirement could ask whether an independent reviewer can reconstruct a decision from the exported evidence.
+            misconceptions: []
+        takeaway: A capability supporting regulatory work is functional; approval as a condition on launch is a business constraint.
+        related_questions:
+          - ar-010
+  - id: ar-156
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: workplace-support
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The assistant must display a policy citation beside each factual claim in its answer.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The citation representation remains open. Requiring citation metadata in a named machine-readable format would impose a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: The statement describes output the assistant must provide. An agreement limiting the organization to approved policy publishers would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Displaying a citation beside a claim is a required feature.
+            misconceptions: []
+          QA:
+            rationale: A displayed citation can fail to support the claim. Requiring each claim to be supported by its cited passage would express grounding.
+            misconceptions: []
+        takeaway: Citation display is functional; support for the cited claim concerns grounding.
+        related_questions:
+          - ar-048
+        architectural_significance: When citations pass through retrieval, answer generation, and presentation, those components need compatible claim-to-source references. A citation on screen alone does not establish that its source supports the claim.
+  - id: ar-157
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: building-operations
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The event viewer must display the reader identifier supplied with each entry event.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The display and event format remain open. A requirement to use a named event-message schema would prescribe a technical representation.
+            misconceptions: []
+          BC:
+            rationale: The statement requires information on a screen. Limiting installation work to approved maintenance companies would restrict organizational choices.
+            misconceptions: []
+          FR:
+            rationale: Showing the supplied identifier is a capability of the event viewer.
+            misconceptions: []
+          QA:
+            rationale: A supplied identifier can be false. Requiring staff to verify which enrolled reader actually originated an event would express authenticity.
+            misconceptions: []
+        takeaway: Displaying a claimed identity does not establish that the claim is authentic.
+        related_questions:
+          - ar-137
+  - id: ar-158
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: transport
+    concepts:
+      - technology-vs-quality
+      - business-vs-technical-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Every timetable adapter must use the operator’s existing integration framework.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement fixes a framework that each adapter must use.
+            misconceptions: []
+          BC:
+            rationale: The operator supplies the mandate, but it restricts implementation technology. Limiting the engineers available for integration would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Importing a timetable is a capability. This statement prescribes the framework used to implement adapters.
+            misconceptions: []
+          QA:
+            rationale: A common framework may help integration. Requiring an engineer to add a partner feed with limited effort would express integrability.
+            misconceptions: []
+        takeaway: A required integration framework is a technical constraint; integration effort is a quality concern.
+        related_questions:
+          - ar-015
+        architectural_significance: The framework requirement constrains adapter interfaces, lifecycle, and dependencies across partner integrations.
+  - id: ar-159
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: transport
+    concepts:
+      - business-vs-technical-constraints
+      - context-and-intent
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Only one engineer is available for the next partner integration.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The available staffing is fixed; the integration technology remains open. Requiring every adapter to use a named framework would be a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: The statement limits the people available for the next integration.
+            misconceptions: []
+          FR:
+            rationale: It assigns no behavior to the ticketing system. Letting an engineer register a new feed would specify a capability.
+            misconceptions: []
+          QA:
+            rationale: One available engineer describes staffing. Requiring a familiar engineer to complete a defined integration in two engineer-days would measure integrability.
+            misconceptions: []
+        takeaway: Distinguish resources available for a change from the effort the system requires to make it.
+        related_questions:
+          - ar-015
+  - id: ar-160
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: environmental-research
+    concepts:
+      - budget-vs-resource-efficiency
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The fieldwork budget covers only one replacement battery per station.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The allowance leaves battery models and power-management mechanisms open. Requiring a particular battery model would be a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: The fieldwork budget limits replacement purchases.
+            misconceptions: []
+          FR:
+            rationale: The statement assigns no station behavior. Reporting the remaining battery charge would be a feature.
+            misconceptions: []
+          QA:
+            rationale: The count is a purchasing allowance. Requiring enough remaining charge for overnight sampling would express battery endurance.
+            misconceptions: []
+        takeaway: A limit on battery purchases is a business constraint; battery endurance concerns useful operation with available charge.
+        related_questions:
+          - ar-079
+  - id: ar-161
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: interpretation
+    domain: legal-services
+    concepts:
+      - business-rules-vs-business-constraints
+      - business-vs-technical-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The court may exchange records only with organizations covered by its data-sharing agreement.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The agreement limits eligible organizations and leaves the exchange protocol open. Requiring CSL-JSON for citation metadata would prescribe a technical format.
+            misconceptions: []
+          BC:
+            rationale: The agreement restricts the organizations with which the court may exchange records.
+            misconceptions: []
+          FR:
+            rationale: The sentence establishes organizational eligibility. Requiring the transfer service to reject a recipient outside the agreement would specify software enforcement.
+            misconceptions: []
+          QA:
+            rationale: The agreement does not specify the quality of record exchange. Preserving all case dates and party identities during a transfer would express an interoperability outcome.
+            misconceptions: []
+        takeaway: Organizational eligibility is a business constraint; a software rule enforcing it is functional.
+        related_questions:
+          - ar-146
+  - id: ar-162
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: interpretation
+    domain: education
+    concepts:
+      - function-vs-quality
+      - technology-vs-quality
+    qa_subtypes:
+      - usability
+    stages:
+      - id: initial
+        statement: Learners should be able to sign in without repeatedly entering information the university has already verified.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement leaves the identity provider and authentication protocol open. Requiring the university’s existing single sign-on provider would impose a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: The university supplies the verified information. The requirement concerns the learner’s experience; prohibiting another identity-service subscription would constrain spending.
+            misconceptions: []
+          FR:
+            rationale: Signing in is the capability. The concern is avoiding repeated effort during that task. A functional version would require the sign-in screen to provide a university-account sign-in option.
+            misconceptions: []
+          QA:
+            rationale: Avoiding repeated entry of verified information expresses usability. Clarify which information can be reused and when a new check is necessary.
+            misconceptions: []
+        takeaway: A desired sign-in experience is a quality requirement even when no identity provider or numeric target is specified.
+        related_questions:
+          - ar-017
+        architectural_significance: Meeting this across the university identity provider, application sign-in, and local session handling requires decisions about exchanging verified attributes, reusing sessions, and requesting fresh verification. A screen change alone may not control those interactions.
+        improved_specification: Agree which attributes the university has verified, when the application can rely on them, and which events require fresh verification. Evaluate repeated entry across representative sign-in and session-expiry cases.
+  - id: ar-163
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: interpretation
+    domain: media
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - robustness
+      - accuracy
+    stages:
+      - id: initial
+        statement: Country detection should correctly recognize entitled viewers even when they change networks during playback.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The detection and session mechanisms remain open. Requiring the operator’s named country-detection service would impose a technical constraint.
+            misconceptions: []
+          BC:
+            rationale: The network change is an operating condition. Limiting commercial distribution to countries covered by a license would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Determining eligibility is the capability. The statement concerns correct outcomes when network signals change. A functional version would let a viewer resume playback after reconnecting.
+            misconceptions: []
+          QA:
+            rationale: This concerns accuracy under changed network conditions, so robustness is relevant. Define the reference entitlement before deciding whether a changed country indication is an error.
+            misconceptions: []
+        takeaway: Evaluate detection against an agreed entitlement reference; a network change alone does not establish that a viewer’s rights changed.
+        related_questions:
+          - ar-032
+        architectural_significance: Network changes affect the signals used by country detection while playback and licensing decisions may retain earlier state. Preserving correct decisions requires coordination among detection, entitlement checks, session state, and playback continuity.
+        improved_specification: Define the reference country and licensing entitlement, including legitimate travel and network-provider changes. Specify which network transitions must preserve playback, when re-evaluation is required, and how false denials are judged.
+  - id: ar-164
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: environmental-research
+    concepts:
+      - technology-vs-quality
+      - business-vs-technical-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The research platform must export field-report citation metadata in CSL-JSON, a machine-readable citation data format required by the institute’s archive.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: CSL-JSON fixes the machine-readable representation used to exchange citation metadata with the archive.
+            misconceptions: []
+          BC:
+            rationale: The archive supplies the mandate. Its direct effect is on the export format; a deposit deadline would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Exporting citation metadata is a capability. The named representation constrains how the export is encoded. A functional version could say, “Researchers must be able to export citation metadata for a selected field report.”
+            misconceptions: []
+          QA:
+            rationale: A machine-readable citation format does not ensure that a source supports a claim. Support for the claim would concern grounding.
+            misconceptions: []
+        takeaway: A required machine-readable exchange format constrains the technical solution.
+        related_questions:
+          - ar-078
+        architectural_significance: The export contract couples the report generator, citation metadata model, and archive interface to a specified representation.
+  - id: ar-165
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: building-operations
+    concepts:
+      - technology-vs-quality
+      - tactics-vs-requirements
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Each entry event must carry an Ed25519 signature produced by its reader, which the access-control service verifies using that reader’s enrolled public key.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement fixes a signature algorithm and how the verifier obtains the reader’s verification key.
+            misconceptions: []
+          BC:
+            rationale: It specifies a technical mechanism. Restricting reader installation to approved technicians would be a business constraint.
+            misconceptions: []
+          FR:
+            rationale: Signing and checking events are supporting operations, and this statement prescribes their cryptographic mechanism. An event viewer displaying a supplied reader identifier would be a functional requirement.
+            misconceptions: []
+          QA:
+            rationale: The mechanism serves authenticity. Requiring staff to establish the actual originating reader despite a relay would express the desired quality outcome.
+            misconceptions: []
+        takeaway: A required authentication mechanism is a technical constraint; trustworthy source identity is the quality it can serve.
+        related_questions:
+          - ar-137
+        architectural_significance: The mechanism affects reader firmware, event representation, key enrollment, and verification at the receiving service; a relay must preserve the signed event.
