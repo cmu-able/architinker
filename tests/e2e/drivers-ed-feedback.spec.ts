@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { authoredBank } from "./authored-bank.ts";
 import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
 test.beforeEach(({ page }) => keepBankOrder(page));
@@ -292,20 +293,16 @@ test("arrow keys commit the classification in the matching direction", async ({
 }) => {
   const feedback = page.getByRole("region", { name: "Feedback" });
 
-  for (const [key, rationale] of [
-    [
-      "ArrowUp",
-      "The mandate directly restricts the implementation technology.",
-    ],
-    ["ArrowDown", "The statement mandates a particular storage technology."],
-    [
-      "ArrowLeft",
-      "The statement prescribes a technology for storing bookings.",
-    ],
-    [
-      "ArrowRight",
-      "The statement names a technology and gives no quality target.",
-    ],
+  const stage = authoredBank.questions.find(
+    (question) => question.id === "synthetic-storage",
+  )?.stages[0];
+  if (!stage) throw new Error("Missing synthetic-storage opening stage.");
+
+  for (const [key, classification] of [
+    ["ArrowUp", "BC"],
+    ["ArrowDown", "TC"],
+    ["ArrowLeft", "FR"],
+    ["ArrowRight", "QA"],
   ] as const) {
     await page.goto("/");
     await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
@@ -321,10 +318,15 @@ test("arrow keys commit the classification in the matching direction", async ({
       page.getByRole("button", { name: "Start 2 questions" }),
     ).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("region", { name: "Question" })).toBeFocused();
+    const question = page.getByRole("region", { name: "Question" });
+    await expect(question).toBeFocused();
+    await expect(question).toContainText(stage.statement);
     await page.keyboard.press(key);
 
-    const explanation = feedback.getByText(rationale, { exact: true });
+    const explanation = feedback.getByText(
+      stage.feedback[classification].rationale,
+      { exact: true },
+    );
     await expect(explanation).toBeVisible();
     await expect(feedback).toBeFocused();
 
