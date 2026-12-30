@@ -210,3 +210,11 @@ three intended source-feedback clarifications. All previous assessed statements,
 credited answers, assumptions, evidence versions, and taxonomy are preserved.
 The six edited files were formatted with Prettier, and `git diff --check` passed.
 No application or browser suite was run for this content-only follow-up.
+
+## Further mining
+
+The [next draft shortlist](CONTRAST-SHORTLIST.md) and
+[complete contrast inventory](CONTRAST-INVENTORY.csv) cover the remaining
+feedback examples after this review. They distinguish exact matches, overlapping
+credited readings, and candidates with a different learning boundary. Eight
+proposals remain drafts without bank IDs. The approved bank is unchanged.

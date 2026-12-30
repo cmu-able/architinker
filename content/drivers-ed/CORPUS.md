@@ -147,6 +147,32 @@ clarifications, with prior assessed content, evidence, and taxonomy preserved.
 Prettier and `git diff --check` passed. The owner’s content-only verification
 choice continues through commit and PR preparation.
 
+## Remaining contrast shortlist: 2026-12-30
+
+The owner requested deduplication and a shortlist from the remaining feedback
+contrasts. The pass inventoried all 382 instances in the current bank. They
+produce 378 distinct wordings after case and punctuation normalization. Sixteen
+match assessed statements exactly, including the eleven mined drills already
+approved. Another 63 overlap operations, rules, or credited readings in existing
+questions; that count includes narrower variants and does not assert equivalent
+meaning. Sixteen overlap groups help compare related wordings.
+
+The [complete inventory](CONTRAST-INVENTORY.csv) retains each wording, its source
+stages, intended category, and disposition. The [draft shortlist](CONTRAST-SHORTLIST.md)
+contains eight proposals, two per classification, with explicit learning value,
+architectural consequences, nearest approved examples, and unresolved details.
+The selection includes authorization after identity verification and progress
+under continuing job arrivals. Four policy statements require classification
+context before they can become standalone drills. The previously rejected
+readability candidate remains excluded.
+
+No learner content, approval status, evidence, taxonomy, or pool membership
+changes in this mining pass. All eight proposals are drafts in the review
+document, with no bank IDs. The approved total remains 165, the only bank drafts
+remain the two synthetic fixtures, and the next available ID remains `ar-166`.
+The proposals are paired teaching candidates; independent transfer is not
+established by their inclusion in the shortlist.
+
 ## Target mix
 
 Aim for 400 approved questions, with around 200 requiring a meaningful judgment about context or competing characterizations. The existing difficulty targets still provide a starting allocation. Plan for 80 recognition, 120 discrimination, 120 interpretation, and 80 contextual-reasoning questions. The 80 contextual items and about 120 single-stage items could meet the nuance target. Count nuance independently of difficulty and count a multi-stage question once.
