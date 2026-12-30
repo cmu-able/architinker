@@ -85,6 +85,30 @@ bundle. Comparison with the 140-question baseline confirmed exactly fourteen
 additions, with all prior questions and the taxonomy preserved. The five edited
 files were formatted with Prettier, and `git diff --check` passed.
 
+## Feedback contrast review: 2026-12-30
+
+The owner requested a review of all approved questions so response-specific
+feedback shows concrete nearby requirements for plausible category confusions.
+Bank version `corpus-154-contrast-feedback` adds 382 contrasts across all
+154 questions and 163 stages. Examples distinguish capabilities from quality
+outcomes, required technologies from their motivations, and organizational
+restrictions from rules enforced by software. A defensible answer remains
+credited; its feedback explains the reading and gives a clearer example where
+useful. Initial feedback avoids revealing its own question’s later prompt.
+
+The original 140 questions receive editorial revision increments, preserving
+their evidence versions. The fourteen new questions in the open PR retain their
+initial revisions. Statements, accepted and defensible labels, assumptions,
+misconceptions, quality tags, related-question links, and stage order are
+unchanged. The bank still contains 154 approved questions and two synthetic
+draft fixtures; practice-pool counts are unchanged.
+
+The [contrast review and draft drill shortlist](CONTRAST-REVIEW.md) records
+twelve candidates mined from the feedback. They require owner review, have no
+bank IDs, and are excluded from learner bundles and approved counts. They
+serve as possible paired examples; independent transfer value has not been
+established.
+
 ## Target mix
 
 Aim for 400 approved questions, with around 200 requiring a meaningful judgment about context or competing characterizations. The existing difficulty targets still provide a starting allocation. Plan for 80 recognition, 120 discrimination, 120 interpretation, and 80 contextual-reasoning questions. The 80 contextual items and about 120 single-stage items could meet the nuance target. Count nuance independently of difficulty and count a multi-stage question once.

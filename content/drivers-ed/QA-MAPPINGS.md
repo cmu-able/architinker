@@ -1,6 +1,6 @@
 # Quality mappings for the 154-question corpus
 
-Bank version `corpus-154-reviewed` uses taxonomy version 4. All 154 approved questions were reviewed. The 81 questions with an accepted or defensible QA reading have tags, and the other 73 have an empty quality-tag list. A technology mandate motivated by security or a feature supporting auditability remains classified and tagged according to what its requirement expresses.
+Bank version `corpus-154-contrast-feedback` uses taxonomy version 4. All 154 approved questions were reviewed. The 81 questions with an accepted or defensible QA reading have tags, and the other 73 have an empty quality-tag list. A technology mandate motivated by security or a feature supporting auditability remains classified and tagged according to what its requirement expresses.
 
 ## Mapping rules
 
