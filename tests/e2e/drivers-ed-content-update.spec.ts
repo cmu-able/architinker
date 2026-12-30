@@ -1,3 +1,4 @@
+import { waitForProgressSaved } from "./learner-ui.ts";
 import { expect, test } from "@playwright/test";
 import { authoredBank } from "./authored-bank.ts";
 import { fileURLToPath } from "node:url";
@@ -70,9 +71,7 @@ test("a saved chooser uses the current bank and remaps its distinction by ID", a
     page.getByRole("region", { name: "Question" }),
   ).not.toContainText("Synthetic old storage mandate.");
   await page.getByRole("button", { name: "Technical constraint" }).click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toHaveCount(1);
+  await waitForProgressSaved(page);
   const version = await page.evaluate(async (moduleUrl) => {
     const store: typeof import("../../activities/drivers-ed/src/persistence/progress-store.ts") =
       await import(moduleUrl);

@@ -432,7 +432,7 @@
   text-align: center;
 }
 
-.drivers-ed-save-status[data-failed="true"] {
+.drivers-ed-save-status[data-save-state="failed"] {
   color: #ffd3a5;
   text-align: start;
 }
@@ -461,6 +461,7 @@
 
 .drivers-ed-resources {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.5rem;
   margin-block-start: 0.75rem;
@@ -636,4 +637,14 @@
 
 .drivers-ed-category-method p {
   margin-block-start: 0.75rem;
+}
+
+.drivers-ed-answer-help {
+  flex-basis: 100%;
+  order: 2;
+}
+
+.drivers-ed-answer-help summary {
+  min-block-size: 2.75rem;
+  cursor: pointer;
 }

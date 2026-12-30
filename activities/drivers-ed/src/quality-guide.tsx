@@ -155,10 +155,9 @@ export function QualityAttributeGuide({
         </div>
       )}
       <header>
-        <p className="eyebrow">Driver’s Ed · Reference</p>
         <h1 ref={heading} tabIndex={-1}>
           {selected?.name ??
-            (selectedId ? "Entry unavailable" : "Quality Attribute Guide")}
+            (selectedId ? "Entry unavailable" : "Quality attribute guide")}
         </h1>
         {!selectedId && (
           <p>
@@ -189,7 +188,6 @@ export function QualityAttributeGuide({
                 ))}
               </ul>
               <h2>A measurable scenario</h2>
-              <p>Synthetic example; agree targets with stakeholders.</p>
               <dl className="quality-scenario">
                 {Object.entries(lesson.scenario).map(([name, value]) => (
                   <div key={name}>
@@ -245,11 +243,10 @@ export function QualityAttributeGuide({
               <h2>Examples and practice</h2>
               {practiceCount > 0 ? (
                 <>
-                  <p>
+                  <p role="status" aria-label="Practice availability">
                     {practiceCount} practice{" "}
                     {practiceCount === 1 ? "question" : "questions"} available.
-                    Practice covers this specific concern; related topics have
-                    their own sets.
+                    Related topics have separate practice questions.
                   </p>
                   <button type="button" onClick={() => onPractice(selected.id)}>
                     Practise {selected.name}
@@ -264,9 +261,9 @@ export function QualityAttributeGuide({
                         ),
                       )
                       .slice(0, 3)
-                      .map((question) => (
+                      .map((question, index) => (
                         <section key={question.id}>
-                          <h3>Example {question.id}</h3>
+                          <h3>Example {index + 1}</h3>
                           <p>{question.stages[0].statement}</p>
                           <p>{question.stages[0].feedback.QA.rationale}</p>
                           <p>{question.stages[0].takeaway}</p>
@@ -275,9 +272,9 @@ export function QualityAttributeGuide({
                   </details>
                 </>
               ) : (
-                <p>
-                  No focused practice is available for this topic yet. It may
-                  still appear in mixed practice or later in a scenario.
+                <p role="status" aria-label="Practice availability">
+                  There are no focused questions for this topic yet. You may
+                  encounter it in mixed practice or as a scenario unfolds.
                 </p>
               )}
             </section>
@@ -319,10 +316,9 @@ export function QualityAttributeGuide({
           <details className="quality-guide-note">
             <summary>About this guide</summary>
             <p>
-              This is Driver’s Ed’s synthesis, informed by ISO/IEC 25010:2023,
-              Software Architecture in Practice, and NIST AI guidance.
-              Placements help navigation; they are not universal parent–child
-              relationships or an official reproduction of any one model.
+              This guide draws on ISO/IEC 25010:2023, Software Architecture in
+              Practice, and NIST AI guidance. Topics are grouped for browsing;
+              the groups do not reproduce any one standard or model.
             </p>
             <p>
               A vague quality concern is still a quality concern. Classifying a
@@ -331,10 +327,9 @@ export function QualityAttributeGuide({
               system decisions.
             </p>
             <p>
-              Choose the most specific concern the statement supports. Some
-              concerns span families depending on the scenario. Practice uses
-              explicitly authored tags and does not infer membership from this
-              map. Reading the guide earns no mastery credit.
+              Choose the most specific concern the statement supports. A concern
+              can belong to several families. Each topic’s practice questions
+              cover that concern; they do not include all its subtopics.
             </p>
             <ul>
               {content.sources.map((source) => (
@@ -346,9 +341,8 @@ export function QualityAttributeGuide({
               ))}
             </ul>
             <p>
-              Content version: {content.version}. Teaching scenarios are
-              synthetic illustrations; their numerical targets are examples, not
-              recommended defaults.
+              The scenarios are teaching examples. Agree measurable targets with
+              stakeholders for your own system.
             </p>
           </details>
         </>
@@ -414,7 +408,7 @@ export function QualityGuideDialog({
     <dialog
       ref={dialog}
       className="quality-guide-dialog"
-      aria-label="Quality Attribute Guide"
+      aria-label="Quality attribute guide"
       onCancel={onClose}
     >
       <button type="button" onClick={onClose} autoFocus>

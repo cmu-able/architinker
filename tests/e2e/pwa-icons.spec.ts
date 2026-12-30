@@ -1,3 +1,4 @@
+import { waitForOfflineReady } from "./learner-ui.ts";
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
 import { startOfflineServer } from "./offline-server.ts";
@@ -111,11 +112,7 @@ for (const location of ["root", "path prefix"] as const) {
       expect(appleUrl.startsWith(url)).toBe(true);
       icons.push({ url: appleUrl, size: 180 });
 
-      await expect(
-        page.getByText("Offline practice is ready on this browser.", {
-          exact: true,
-        }),
-      ).toBeVisible();
+      await waitForOfflineReady(page);
       await page.reload(); // Let the installed worker control this page.
 
       for (const offline of [false, true]) {

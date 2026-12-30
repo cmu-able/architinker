@@ -1,3 +1,4 @@
+import { waitForProgressSaved } from "./learner-ui.ts";
 import { expect, test } from "@playwright/test";
 import type { SavedSession } from "../../activities/drivers-ed/src/persistence/progress-store.ts";
 
@@ -30,9 +31,7 @@ test("adaptive choices and reasons survive reload and answers retain algorithm a
   await page.goto("/#/activities/drivers-ed");
   await page.getByLabel("Practice mode").selectOption("adaptive-preview");
   await page.getByRole("button", { name: /^Start / }).click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toBeVisible();
+  await waitForProgressSaved(page);
   const before = await savedSession(page);
   const first = before.bankOrder[0];
   expect(first?.domain).toBeTruthy();
@@ -46,9 +45,7 @@ test("adaptive choices and reasons survive reload and answers retain algorithm a
   await page
     .getByRole("button", { name: "Technical constraint", exact: true })
     .click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toBeVisible();
+  await waitForProgressSaved(page);
   const attempts = await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve) => {
       const request = indexedDB.open("architinker-drivers-ed", 2);
@@ -80,17 +77,13 @@ test("adaptive choices and reasons survive reload and answers retain algorithm a
     await page
       .getByRole("button", { name: "Technical constraint", exact: true })
       .click();
-    await expect(
-      page.getByText("Progress saved on this device.", { exact: true }),
-    ).toBeVisible();
+    await waitForProgressSaved(page);
   }
   await page
     .getByRole("region", { name: "Feedback" })
     .getByRole("button", { name: /Next|Finish/, exact: true })
     .click();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toBeVisible();
+  await waitForProgressSaved(page);
   const after = await savedSession(page);
   expect(after.bankOrder[0]?.id).toBe(first?.id);
   expect(after.bankOrder[1]?.id).not.toBe(first?.id);
@@ -107,8 +100,8 @@ test("home and session summaries explain concept mastery without gating practice
     page.getByRole("heading", { name: "Concept mastery" }),
   ).toBeVisible();
   await expect(
-    page.getByText(/Recommended next: adaptive practice/),
-  ).toBeVisible();
+    page.getByRole("note", { name: "Recommended practice" }),
+  ).toContainText(/adaptive practice/i);
   await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
   await page
     .getByText("Concept mastery and next steps", { exact: true })
@@ -120,7 +113,10 @@ test("home and session summaries explain concept mastery without gating practice
   await page.getByRole("button", { name: /^Start / }).click();
   await page.getByText("Why this question?", { exact: true }).click();
   await expect(
-    page.getByText(/Explore a concept with little evidence/),
+    page
+      .getByRole("group")
+      .filter({ has: page.getByText("Why this question?", { exact: true }) })
+      .getByRole("paragraph"),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Technical constraint", exact: true })

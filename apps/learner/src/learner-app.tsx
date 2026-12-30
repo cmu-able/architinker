@@ -103,7 +103,7 @@ export function LearnerApp() {
     document.title = isPractice
       ? "Driver’s Ed | ArchiTinker"
       : isReference
-        ? `${selectedQualityName ? `${selectedQualityName} | ` : ""}Quality Attribute Guide | Driver’s Ed`
+        ? `${selectedQualityName ? `${selectedQualityName} | ` : ""}Quality attribute guide | Driver’s Ed`
         : "ArchiTinker";
     if (previousRoute.current !== route) {
       if (!isReference) main.current?.focus();
@@ -234,14 +234,27 @@ export function LearnerApp() {
           }
         >
           <summary>
-            <span role="status">
-              {offline.offlineReady
-                ? "Offline practice is ready on this browser."
-                : offline.offlineError
-                  ? "Offline copy unavailable. Keep this page open to continue practicing."
-                  : "Preparing offline practice…"}
-            </span>
+            {offline.updateAvailable
+              ? "App update available"
+              : "App & offline settings"}
           </summary>
+          <p
+            role="status"
+            aria-label="Offline availability"
+            data-offline-state={
+              offline.offlineReady
+                ? "ready"
+                : offline.offlineError
+                  ? "unavailable"
+                  : "preparing"
+            }
+          >
+            {offline.offlineReady
+              ? "You can practice offline in this browser."
+              : offline.offlineError
+                ? "Offline practice is unavailable. Keep this page open to continue."
+                : "Preparing offline practice…"}
+          </p>
           {offline.updateAvailable ? (
             <button
               type="button"
@@ -262,8 +275,8 @@ export function LearnerApp() {
           )}
           {offline.updateError && (
             <p role="status">
-              Update could not be completed. Your current copy remains
-              available; check local saves and try again when online.
+              Update could not be completed. You can keep using this copy. Check
+              that your progress is saved, then try again when online.
             </p>
           )}
         </details>

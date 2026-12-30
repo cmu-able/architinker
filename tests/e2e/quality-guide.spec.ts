@@ -1,3 +1,4 @@
+import { waitForProgressSaved } from "./learner-ui.ts";
 import { expect, test } from "@playwright/test";
 import { approvedQuestions } from "./authored-bank.ts";
 import { keepBankOrder } from "./practice-order.ts";
@@ -172,9 +173,7 @@ test("drills through quality pages with keyboard, parent links, and browser hist
     page.getByRole("heading", { name: "Recoverability", exact: true }),
   ).toBeFocused();
   await page.reload();
-  await expect(page).toHaveTitle(
-    "Recoverability | Quality Attribute Guide | Driver’s Ed",
-  );
+  await expect(page).toHaveTitle(/Recoverability.*Driver’s Ed/);
   await expect(
     page.getByRole("heading", { name: "Recoverability", exact: true }),
   ).toBeFocused();
@@ -193,7 +192,10 @@ test("explores the quality map and compares neighboring concerns", async ({
   await page.goto("/");
   await page.getByRole("link", { name: "Explore quality attributes" }).click();
   await expect(
-    page.getByRole("heading", { name: "Quality Attribute Guide", exact: true }),
+    page.getByRole("heading", {
+      name: /quality attribute guide/i,
+      exact: true,
+    }),
   ).toBeVisible();
   await page
     .getByRole("searchbox", { name: "Find a quality" })
@@ -276,7 +278,7 @@ test("starts exact-tag practice and returns from the guide to the same feedback"
   });
   await trigger.click();
   const dialog = page.getByRole("dialog", {
-    name: "Quality Attribute Guide",
+    name: /quality attribute guide/i,
     exact: true,
   });
   await expect(
@@ -306,9 +308,7 @@ test("starts exact-tag practice and returns from the guide to the same feedback"
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
   await expect(feedback).toHaveText(originalFeedback, { useInnerText: true });
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toBeVisible();
+  await waitForProgressSaved(page);
   await page.reload();
   await expect(feedback).toHaveText(originalFeedback, { useInnerText: true });
   await trigger.click();
@@ -324,7 +324,7 @@ test("supports glossary search and clearly unavailable practice pools on a narro
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/#/activities/drivers-ed/qualities/functional-suitability");
   await expect(
-    page.getByText(/No focused practice is available for this topic yet/),
+    page.getByRole("status", { name: "Practice availability" }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /^Practise / })).toHaveCount(0);
   await page
@@ -376,9 +376,7 @@ test("changing the suggested quality keeps the chosen session after reload", asy
     .click();
   const feedback = page.getByRole("region", { name: "Feedback" });
   const original = await feedback.innerText();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toBeVisible();
+  await waitForProgressSaved(page);
   await page.reload();
   await expect(feedback).toHaveText(original, { useInnerText: true });
 });
@@ -394,7 +392,10 @@ test("returns from an unavailable entry to the quality index", async ({
     .getByRole("link", { name: "Back to quality guide", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Quality Attribute Guide", exact: true }),
+    page.getByRole("heading", {
+      name: /quality attribute guide/i,
+      exact: true,
+    }),
   ).toBeFocused();
   await expect(
     page.getByRole("searchbox", { name: "Find a quality" }),

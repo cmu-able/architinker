@@ -1,3 +1,4 @@
+import { waitForProgressSaved } from "./learner-ui.ts";
 import { expect, test } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import type { SavedSession } from "../../activities/drivers-ed/src/persistence/progress-store.ts";
@@ -420,9 +421,7 @@ test("another guided session uses an available distinction after a guide revisio
   await expect(distinction.locator("option:checked")).toHaveCount(1);
   await page.getByRole("button", { name: /^Start / }).click();
   await expect(page.getByRole("region", { name: "Question" })).toBeVisible();
-  await expect(
-    page.getByText("Progress saved on this device.", { exact: true }),
-  ).toBeVisible();
+  await waitForProgressSaved(page);
 });
 
 test("resaving committed feedback keeps its original evidence timestamp in memory", async ({

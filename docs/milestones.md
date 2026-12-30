@@ -1,5 +1,49 @@
 # Milestone status
 
+## Learner UI cleanup — awaiting owner review
+
+The owner authorized the UI cleanup and a humanizer pass on 2026-12-30.
+Routine save status now sits inside **Local progress**. Offline readiness and
+manual update checks sit inside **App & offline settings**, which opens when
+an update is available or something goes wrong. Save failures and retry
+controls remain visible. Local reset stays available at the existing session
+boundaries and when storage is unavailable.
+
+Answer instructions appear on the first question of each visit. After an
+answer, **How to answer** keeps them available during practice. This hint uses
+only component state; it adds no browser setting or persisted preference.
+Feedback keeps the authored takeaway without appending the same paragraph to
+every quality-attribute answer.
+
+The quality guide drops its repeated reference label and content version,
+numbers worked examples, and keeps the explanation of illustrative targets
+in **About this guide**. Progress recommendations, storage warnings, mastery
+rules, practice coverage, and category calculations use plainer wording.
+The humanizer review covered the five UI source files changed by this cleanup.
+Browser tests now share helpers for rendered save/offline states and question
+statements. Named statuses let tests wait independently of explanatory copy
+and whether settings are expanded. Failure checks still require a visible
+warning; reload and offline tests continue to verify the resulting behavior.
+Question-order checks exclude instructions and swipe previews. Explanatory
+prose assertions that duplicated behavior checks were removed, and the mobile
+summary test restores its scroll position after full-page screenshot capture.
+The contributor workflow records these conventions.
+
+Question content, scoring, mastery policy, and offline update behavior are
+unchanged. These are reversible presentation choices within the approved
+scope; no later milestone is authorized.
+
+Verification on 2026-12-30: the new UI regression first reproduced the
+persistent save message. A second failing run confirmed that the shared save
+helper requires the named status contract. `pnpm check` then passed formatting,
+lint, strict TypeScript, architecture boundaries, content validation, all 39
+unit/content/architecture tests, both builds, and all 280 desktop/mobile
+Chromium tests. The final mastery wording clarifies the existing review,
+domain, and elapsed-time requirements; focused checks were rerun after that
+editorial correction. Summary screenshots at 320 and 375 pixels were visually
+reviewed. `git diff --check` passed. The existing bundle-size advisory remains;
+physical-device testing is still pending.
+
 ## Compact session statistics — awaiting owner review
 
 The owner approved the graphical summary on 2026-12-29. Session actions now

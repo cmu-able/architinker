@@ -155,7 +155,7 @@ export function DriversEdDevelopmentView(props: PracticeProps) {
       active = false;
     };
   }, []);
-  if (!loaded) return <p role="status">Loading local progress…</p>;
+  if (!loaded) return <p role="status">Loading progress…</p>;
   return (
     <PracticeView
       {...props}
@@ -385,6 +385,7 @@ function PracticeView({
   const previousSessionLength = useRef<number>(undefined);
   const swipeStart = useRef<SwipeStart>(null);
   const [swipePreview, setSwipePreview] = useState<Category>();
+  const [hasAnswered, setHasAnswered] = useState(false);
 
   useEffect(() => {
     if (
@@ -415,6 +416,7 @@ function PracticeView({
 
   function commitAnswer(category: Category) {
     clearSwipe();
+    setHasAnswered(true);
     setPractice((current) =>
       current.index === index &&
       current.stageIndex === stageIndex &&
@@ -574,17 +576,17 @@ function PracticeView({
   return (
     <div className="drivers-ed">
       <h1 className="drivers-ed-title">Driver’s Ed</h1>
-      <p
-        className="drivers-ed-save-status"
-        data-failed={saveStatus === "failed"}
-        role="status"
-      >
-        {saveStatus === "saving"
-          ? "Saving progress…"
-          : saveStatus === "saved"
-            ? "Progress saved on this device."
-            : "Progress could not be saved. You can practice, but reloading may lose progress."}
-      </p>
+      {saveStatus === "failed" && (
+        <p
+          className="drivers-ed-save-status"
+          data-save-state={saveStatus}
+          role="status"
+          aria-label="Progress save status"
+        >
+          Progress could not be saved. Keep this tab open to avoid losing your
+          answers.
+        </p>
+      )}
       {saveStatus === "failed" && !storageUnavailable && (
         <button
           type="button"
@@ -608,9 +610,8 @@ function PracticeView({
           aria-label="Learning history warning"
         >
           <p role="status">
-            Learning history could not be read. Recommendations may use
-            incomplete evidence. Check the save status above for current
-            answers.
+            Your practice history could not be loaded. Recommendations may miss
+            some of your earlier answers.
           </p>
           <button
             type="button"
@@ -680,8 +681,8 @@ function PracticeView({
           )}
           {mode === "adaptive-preview" && (
             <p>
-              Mix due reviews, misconception contrasts, and fresh examples. Long
-              gaps create no catch-up debt.
+              Review earlier questions and try new examples, with extra practice
+              on distinctions you have found difficult.
             </p>
           )}
           {mode === "focused" && (
@@ -831,13 +832,6 @@ function PracticeView({
               <div className="drivers-ed-takeaway" id="drivers-ed-takeaway">
                 <h3>Architect’s takeaway</h3>
                 <p>{stage.takeaway}</p>
-                {stage.accepted.includes("QA") && (
-                  <p>
-                    When details are unclear, ask stakeholders what quality is
-                    needed and how to verify it. Their answers help guide
-                    architectural decisions.
-                  </p>
-                )}
               </div>
               <div className="drivers-ed-feedback-actions">
                 <button
@@ -897,7 +891,9 @@ function PracticeView({
                 >
                   {swipePreview
                     ? `Release to select ${categoryLabels[swipePreview]}.`
-                    : "Swipe the card, use the arrow keys, or choose an answer button."}
+                    : !hasAnswered
+                      ? "Swipe the card, use the arrow keys, or choose an answer button."
+                      : ""}
                 </p>
               </div>
             </section>
@@ -986,6 +982,14 @@ function PracticeView({
         </section>
       )}
       <div className="drivers-ed-resources">
+        {stage && hasAnswered && (
+          <details className="drivers-ed-answer-help">
+            <summary>How to answer</summary>
+            <p>
+              Swipe the card, use the arrow keys, or choose an answer button.
+            </p>
+          </details>
+        )}
         {reference && (
           <>
             <button
@@ -1008,16 +1012,27 @@ function PracticeView({
             )}
           </>
         )}
-        {(sessionLength === undefined ||
-          phase === "complete" ||
-          storageUnavailable) && (
-          <details className="drivers-ed-local-settings">
-            <summary>Local progress</summary>
-            <p>
-              Progress stays in this browser and does not sync across devices.
-              Clearing browser data or low storage space may remove it.
+        <details className="drivers-ed-local-settings">
+          <summary>Local progress</summary>
+          {saveStatus !== "failed" && (
+            <p
+              role="status"
+              aria-label="Progress save status"
+              data-save-state={saveStatus}
+            >
+              {saveStatus === "saved"
+                ? "Your progress is saved in this browser."
+                : "Saving progress…"}
             </p>
-            {confirmReset ? (
+          )}
+          <p>
+            Your progress stays in this browser only. Clearing browser data or
+            running low on storage may erase it.
+          </p>
+          {(sessionLength === undefined ||
+            phase === "complete" ||
+            storageUnavailable) &&
+            (confirmReset ? (
               <div>
                 <p>
                   Delete all saved Driver’s Ed sessions and answers on this
@@ -1052,22 +1067,21 @@ function PracticeView({
               <button type="button" onClick={() => setConfirmReset(true)}>
                 Reset local progress
               </button>
-            )}
-            {resetting && (
-              <p role="status">
-                {resetBlocked
-                  ? "Close other ArchiTinker tabs to finish deleting local progress."
-                  : "Deleting local progress…"}
-              </p>
-            )}
-            {resetError && (
-              <p role="alert">
-                Local progress could not be deleted. Try again when browser
-                storage is available.
-              </p>
-            )}
-          </details>
-        )}
+            ))}
+          {resetting && (
+            <p role="status">
+              {resetBlocked
+                ? "Close other ArchiTinker tabs to finish deleting local progress."
+                : "Deleting local progress…"}
+            </p>
+          )}
+          {resetError && (
+            <p role="alert">
+              Local progress could not be deleted. Try again when browser
+              storage is available.
+            </p>
+          )}
+        </details>
       </div>
     </div>
   );
