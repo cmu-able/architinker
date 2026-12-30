@@ -17,7 +17,7 @@
       "statement": "The application must use the existing PostgreSQL database platform.",
       "classification": "TC",
       "feedback": {
-        "TC": "The database platform is fixed, narrowing the available persistence designs.",
+        "TC": "The required database platform limits how the application can store data.",
         "BC": "The restriction is on a technology, not project resources.",
         "QA": "No required performance, reliability, or other quality is stated.",
         "FR": "No user or domain capability is specified."
@@ -81,8 +81,8 @@
       "statement": "The application must run on the hospital’s existing Kubernetes platform.",
       "classification": "TC",
       "feedback": {
-        "TC": "A deployment platform is mandated, limiting deployment alternatives.",
-        "BC": "The immediate restriction is technical even if hospital policy motivates it.",
+        "TC": "The application must use the existing deployment platform, which limits deployment choices.",
+        "BC": "The requirement fixes a technical platform, even if it comes from hospital policy.",
         "QA": "No deployment quality target is stated.",
         "FR": "No clinical capability is specified."
       },
@@ -98,7 +98,7 @@
       "classification": "BC",
       "feedback": {
         "TC": "No particular technology is mandated.",
-        "BC": "The available funding restricts feasible development choices.",
+        "BC": "The funding limit restricts what the team can build.",
         "QA": "The budget is not a measure of system resource efficiency.",
         "FR": "No system behavior is specified."
       },
@@ -115,8 +115,8 @@
       "feedback": {
         "TC": "No redundancy or hosting mechanism is mandated.",
         "BC": "The percentage concerns service operation, not funding or schedule.",
-        "QA": "The statement establishes a measurable availability target; the measurement policy would need further definition.",
-        "FR": "It qualifies access to records rather than defining a record operation."
+        "QA": "The availability target is measurable, though the team still needs to define how availability will be measured.",
+        "FR": "The requirement concerns how consistently records are accessible. It does not define an operation on those records."
       },
       "related_questions": [],
       "review_status": "draft"
@@ -132,7 +132,7 @@
         "TC": "No implementation technology is specified.",
         "BC": "The clinical workflow is required functionality.",
         "QA": "No quality of the amendment operation is specified.",
-        "FR": "The statement defines a domain operation."
+        "FR": "This defines an operation clinicians can perform on patient records."
       },
       "related_questions": [],
       "review_status": "draft"
@@ -145,7 +145,7 @@
       "statement": "All service-to-service connections must use TLS 1.3.",
       "classification": "TC",
       "feedback": {
-        "TC": "This prescribes a communication security technology. A security objective may motivate it but is not stated.",
+        "TC": "The requirement specifies a technology for securing communication. It may serve a security goal, but that goal is not stated.",
         "BC": "The direct restriction concerns the protocol.",
         "QA": "TLS is a prescribed means, not the desired security outcome.",
         "FR": "It constrains how communication is implemented, rather than defining a business capability."
@@ -179,7 +179,7 @@
       "feedback": {
         "TC": "No authentication or access-control technology is mandated.",
         "BC": "The statement expresses a system security property, not an organizational restriction.",
-        "QA": "This specifies a confidentiality outcome against a particular stimulus. It does not prescribe the mechanism.",
+        "QA": "This requires customer balances to remain confidential when an unauthenticated external request arrives. It leaves the security mechanism open.",
         "FR": "Although it constrains behavior, its primary concern is preventing unauthorized disclosure."
       },
       "related_questions": ["AR-009"],
@@ -196,7 +196,7 @@
         "TC": "No card-control implementation is mandated.",
         "BC": "It describes a customer capability rather than a project restriction.",
         "QA": "A security motivation does not make the capability itself a quality attribute requirement.",
-        "FR": "This defines security-related functionality; it does not establish how effectively fraud is prevented."
+        "FR": "Freezing and unfreezing cards are security-related functions. The statement does not say how effectively they must prevent fraud."
       },
       "related_questions": [],
       "review_status": "draft"
@@ -209,8 +209,8 @@
       "statement": "The ticketing system must exchange schedule data using the existing partner’s proprietary message format.",
       "classification": "TC",
       "feedback": {
-        "TC": "A specific integration format is imposed; alternatives must accommodate that format.",
-        "BC": "The immediate restriction is an interface technology, despite its external origin.",
+        "TC": "Any integration design must support the required message format.",
+        "BC": "The partner imposes the requirement, but the restriction itself is on an interface technology.",
         "QA": "Interoperability motivates the restriction, but the statement fixes a format rather than an interoperability outcome.",
         "FR": "The focus is the mandated format, not the capability to exchange schedules."
       },
@@ -226,7 +226,7 @@
       "classification": "BC",
       "feedback": {
         "TC": "No automation technology is specified.",
-        "BC": "A staffing limit is a business resource constraint; automation may be one architectural response.",
+        "BC": "The staffing limit restricts the people available to run the service. Automation is one possible architectural response.",
         "QA": "No measurable usability or operational efficiency target is stated.",
         "FR": "No automated capability is explicitly required."
       },
@@ -242,9 +242,9 @@
       "classification": "QA",
       "feedback": {
         "TC": "No adapter framework or implementation is prescribed.",
-        "BC": "The effort bound measures a particular system evolution task rather than the total project budget.",
-        "QA": "This expresses modifiability through a change stimulus, effort bound and impact limit.",
-        "FR": "The focus is ease of integration change, not a timetable operation."
+        "BC": "The effort limit applies to adding a partner feed, not to the project as a whole.",
+        "QA": "This is a modifiability requirement: it limits the effort to add a partner feed and requires existing adapters to stay unchanged.",
+        "FR": "The requirement concerns how easily a new feed can be integrated, not an operation on timetable data."
       },
       "related_questions": ["AR-013"],
       "review_status": "draft"
@@ -258,9 +258,9 @@
       "classification": "FR",
       "feedback": {
         "TC": "No technology is prescribed.",
-        "BC": "A rule governing system functionality is not necessarily a business constraint on the solution space.",
+        "BC": "A business rule about what the system allows does not necessarily restrict how the system can be designed or built.",
         "QA": "The statement specifies permitted behavior rather than how well cancellation works.",
-        "FR": "This defines a domain rule governing the cancellation capability."
+        "FR": "This defines when passengers are allowed to cancel reservations."
       },
       "related_questions": ["AR-014"],
       "review_status": "draft"
@@ -273,9 +273,9 @@
       "statement": "The learning application must use the university’s existing single sign-on provider.",
       "classification": "TC",
       "feedback": {
-        "TC": "The identity provider is fixed; architects must design around that integration.",
-        "BC": "The direct restriction is technical, regardless of the institutional source.",
-        "QA": "No authentication usability or security outcome is quantified or otherwise specified.",
+        "TC": "Architects must design the integration to use the required identity provider.",
+        "BC": "The university imposes the requirement, but the restriction is on a technical choice.",
+        "QA": "No usability or security outcome for authentication is specified.",
         "FR": "The statement fixes a provider rather than defining a learner operation."
       },
       "related_questions": [],
@@ -324,7 +324,7 @@
         "TC": "No scheduler technology is mandated.",
         "BC": "A scheduled publication time is not a development deadline.",
         "QA": "No usability or timeliness tolerance is specified.",
-        "FR": "This defines a scheduling capability; the time is part of its functional semantics."
+        "FR": "This defines the ability to schedule publication. The scheduled time determines when the function runs."
       },
       "related_questions": ["AR-019"],
       "review_status": "draft"
@@ -337,7 +337,7 @@
       "statement": "The approved architecture brief requires two independently deployed replicas of the tracking service.",
       "classification": "TC",
       "feedback": {
-        "TC": "As an externally mandated architecture choice, replication is a technical constraint; availability is a possible motivation.",
+        "TC": "The architecture brief mandates replication, making it a technical constraint. Availability may be the reason for that choice.",
         "BC": "The stated restriction is on deployment structure, not business resources.",
         "QA": "Replication is a mechanism, not a required availability outcome.",
         "FR": "No shipment-tracking capability is defined."
@@ -354,8 +354,8 @@
       "classification": "BC",
       "feedback": {
         "TC": "No infrastructure or technology is mandated.",
-        "BC": "The stated cap is an externally imposed operating budget. It may drive efficiency goals but does not establish one for a particular workload.",
-        "QA": "The statement fixes a business spending envelope rather than a workload-specific resource efficiency target.",
+        "BC": "Company policy sets an operating budget. That budget may lead to efficiency goals, but it does not set one for a particular workload.",
+        "QA": "The cap limits business spending; it does not set a resource efficiency target for a particular workload.",
         "FR": "No tracking behavior is defined."
       },
       "related_questions": ["AR-023"],
@@ -371,7 +371,7 @@
       "feedback": {
         "TC": "No compute platform is mandated.",
         "BC": "The bound measures technical resource use under load, not a monetary budget.",
-        "QA": "This is a resource efficiency requirement: consumption is bounded for a given workload.",
+        "QA": "This is a resource efficiency requirement: it limits compute use for a given workload.",
         "FR": "The number of updates is a workload condition; resource consumption is the focus."
       },
       "related_questions": ["AR-006", "AR-022"],
@@ -388,7 +388,7 @@
         "TC": "No wire protocol or storage format is mandated.",
         "BC": "No project limitation is stated.",
         "QA": "The timestamp is domain data, not a response-time target.",
-        "FR": "This specifies an input operation and its information content."
+        "FR": "This defines an update the system must accept and the data it must contain."
       },
       "related_questions": ["AR-003"],
       "review_status": "draft"
@@ -401,7 +401,7 @@
       "statement": "The plant’s approved equipment list requires the controller to use a specific safety-certified PLC model.",
       "classification": "TC",
       "feedback": {
-        "TC": "An externally imposed hardware selection restricts the architectural solution space.",
+        "TC": "The approved equipment list limits the controller to a specific hardware model.",
         "BC": "The restriction directly fixes hardware rather than cost or staffing.",
         "QA": "Safety certification may motivate the choice, but no system-level safety outcome is specified.",
         "FR": "No machine control operation is defined."
@@ -418,7 +418,7 @@
       "classification": "BC",
       "feedback": {
         "TC": "No deployment technology is prescribed.",
-        "BC": "An externally imposed access window constrains the deployment project.",
+        "BC": "The plant limits when the team can carry out installation work.",
         "QA": "No system downtime or installation duration target is stated.",
         "FR": "The restriction applies to installation work, not product behavior."
       },
@@ -435,8 +435,8 @@
       "feedback": {
         "TC": "No sensor or stopping mechanism is mandated.",
         "BC": "The bound applies to system response, not project scheduling.",
-        "QA": "The primary concern is a safety outcome under a hazardous stimulus, with a measurable response time.",
-        "FR": "Stopping is a required behavior, but the safety outcome and response bound are the focus. This overlaps functional behavior."
+        "QA": "This sets a safety requirement for an open guard: hazardous motion must stop within a measurable time limit.",
+        "FR": "Stopping is a required behavior, so there is overlap with functionality. The focus here is the safety outcome and how quickly the machine must respond."
       },
       "related_questions": ["AR-028"],
       "review_status": "draft"
@@ -452,7 +452,7 @@
         "TC": "No control panel technology is prescribed.",
         "BC": "No project restriction is stated.",
         "QA": "No safety outcome or response bound is specified.",
-        "FR": "This specifies a control capability. A separate safety requirement could constrain when and how quickly stopping occurs."
+        "FR": "This gives operators the ability to request a controlled stop. A separate safety requirement could specify when and how quickly the machine must stop."
       },
       "related_questions": ["AR-027"],
       "review_status": "draft"
@@ -466,7 +466,7 @@
       "classification": "TC",
       "feedback": {
         "TC": "The encoding format is mandated by the integration contract, constraining implementation choices.",
-        "BC": "The contractual origin does not change the technical nature of the restriction.",
+        "BC": "The contract imposes the requirement, but the restriction is on a technical format.",
         "QA": "No visual quality, bitrate or encoding performance target is stated.",
         "FR": "Producing video is a capability, but the focus here is the prescribed encoding format."
       },
@@ -482,9 +482,9 @@
       "classification": "BC",
       "feedback": {
         "TC": "No geographic detection technology is mandated.",
-        "BC": "The licensing scope restricts the business offering; it does not itself specify a geolocation or access-control feature.",
+        "BC": "The licenses limit where the company can offer the service. They do not, by themselves, require a geolocation or access-control feature.",
         "QA": "No quality of location enforcement is specified.",
-        "FR": "A deployment or market restriction is stated, not a required software enforcement operation."
+        "FR": "This limits where the service can be deployed or sold. It does not require the software to enforce that limit."
       },
       "related_questions": ["AR-032"],
       "review_status": "draft"
@@ -499,7 +499,7 @@
       "feedback": {
         "TC": "No failover or replication technology is mandated.",
         "BC": "The time concerns service recovery rather than a project deadline.",
-        "QA": "This expresses recoverability with a failure stimulus and response bound.",
+        "QA": "This is a recoverability requirement: streams must resume within a set time after a server failure.",
         "FR": "Resuming is a behavior, but the primary concern is recovery quality after failure."
       },
       "related_questions": [],
@@ -516,7 +516,7 @@
         "TC": "No location or access-control technology is mandated.",
         "BC": "Unlike the licensing restriction itself, this statement specifies software behavior.",
         "QA": "No accuracy or effectiveness target for country detection or enforcement is specified.",
-        "FR": "This specifies an access decision and domain rule that the system must enforce."
+        "FR": "This defines a licensing rule the system must enforce when deciding whether to allow playback."
       },
       "related_questions": ["AR-010", "AR-026", "AR-030"],
       "review_status": "draft"

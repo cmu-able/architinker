@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { authoredBank } from "./authored-bank.ts";
 import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
 test.beforeEach(({ page }) => keepBankOrder(page));
@@ -19,35 +20,21 @@ test("previews clear swipes and commits only when the learner releases", async (
   const preview = question.getByRole("status");
   const feedback = page.getByRole("region", { name: "Feedback" });
 
-  for (const [dx, dy, category, rationale] of [
-    [
-      0,
-      -72,
-      "Business constraint",
-      "The mandate directly restricts the implementation technology.",
-    ],
-    [
-      0,
-      72,
-      "Technical constraint",
-      "The statement mandates a particular storage technology.",
-    ],
-    [
-      -72,
-      0,
-      "Functional requirement",
-      "The statement prescribes a technology for storing bookings.",
-    ],
-    [
-      72,
-      0,
-      "Quality attribute",
-      "The statement names a technology and gives no quality target.",
-    ],
+  const stage = authoredBank.questions.find(
+    (question) => question.id === "synthetic-storage",
+  )?.stages[0];
+  if (!stage) throw new Error("Missing synthetic-storage opening stage.");
+
+  for (const [dx, dy, category, classification] of [
+    [0, -72, "Business constraint", "BC"],
+    [0, 72, "Technical constraint", "TC"],
+    [-72, 0, "Functional requirement", "FR"],
+    [72, 0, "Quality attribute", "QA"],
   ] as const) {
     await page.goto("/");
     await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
     await startContinuousPractice(page);
+    await expect(question).toContainText(stage.statement);
     const start = await cardCenter(question);
 
     await input.send("Input.dispatchTouchEvent", {
@@ -67,7 +54,10 @@ test("previews clear swipes and commits only when the learner releases", async (
       type: "touchEnd",
       touchPoints: [],
     });
-    const explanation = feedback.getByText(rationale, { exact: true });
+    const explanation = feedback.getByText(
+      stage.feedback[classification].rationale,
+      { exact: true },
+    );
     await expect(explanation).toBeVisible();
     await expect(feedback).toBeFocused();
     await page.keyboard.press("ArrowRight");

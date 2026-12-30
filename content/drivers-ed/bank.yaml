@@ -19,7 +19,7 @@ questions:
             rationale: The statement mandates a particular storage technology.
             misconceptions: []
           BC:
-            rationale: The mandate directly restricts the implementation technology.
+            rationale: The requirement limits which technology the system can use.
             misconceptions: [constraint-origin-confusion]
           FR:
             rationale: The statement prescribes a technology for storing bookings.
@@ -108,7 +108,7 @@ questions:
             rationale: No search implementation is prescribed.
             misconceptions: []
           BC:
-            rationale: The time bound applies to system operation rather than project delivery.
+            rationale: The time limit applies to searches while the system is running, not to delivery of the project.
             misconceptions: []
           FR:
             rationale: Searching is the underlying capability. This statement sets a time bound on that capability.
@@ -178,10 +178,10 @@ questions:
         defensible: []
         feedback:
           TC:
-            rationale: A deployment platform is mandated, limiting deployment alternatives.
+            rationale: The application must use the existing deployment platform, which limits deployment choices.
             misconceptions: []
           BC:
-            rationale: The immediate restriction is technical even if hospital policy motivates it.
+            rationale: The requirement fixes a technical platform, even if it comes from hospital policy.
             misconceptions:
               - constraint-origin-confusion
           FR:
@@ -192,7 +192,7 @@ questions:
             rationale: No deployment quality target is stated.
             misconceptions:
               - technology-as-quality
-        takeaway: A mandated deployment platform restricts the technical solution space.
+        takeaway: A required deployment platform limits the technical choices available to the team.
         related_questions: []
   - id: ar-006
     revision: 1
@@ -218,7 +218,7 @@ questions:
             rationale: No particular technology is mandated.
             misconceptions: []
           BC:
-            rationale: The available funding restricts feasible development choices.
+            rationale: The funding limit restricts how the team can develop the system.
             misconceptions: []
           FR:
             rationale: No system behavior is specified.
@@ -253,7 +253,7 @@ questions:
             rationale: No automation technology is specified.
             misconceptions: []
           BC:
-            rationale: A staffing limit is a business resource constraint; automation may be one architectural response.
+            rationale: The staffing limit restricts the people available to run the service. Automation is one possible architectural response.
             misconceptions: []
           FR:
             rationale: No automated capability is explicitly required.
@@ -261,7 +261,7 @@ questions:
           QA:
             rationale: The statement limits staffing available to operate the service. It specifies no desired quality of the system or its operation.
             misconceptions: []
-        takeaway: A limit on the people available to operate a service constrains the business resources available for the solution.
+        takeaway: A limit on staffing restricts the business resources available to operate a service.
         related_questions:
           - ar-016
   - id: ar-016
@@ -295,7 +295,7 @@ questions:
             rationale: The ticketing system must check the departure time and reject ineligible cancellations.
             misconceptions: []
           QA:
-            rationale: The statement specifies permitted behavior rather than how well cancellation works.
+            rationale: The statement defines which cancellations are allowed. It does not say how well cancellation must work.
             misconceptions: []
         takeaway: A domain rule that the software must enforce describes required system behavior.
         related_questions:
@@ -322,14 +322,14 @@ questions:
         defensible: []
         feedback:
           TC:
-            rationale: The identity provider is fixed; architects must design around that integration.
+            rationale: Architects must design the integration to use the required identity provider.
             misconceptions: []
           BC:
-            rationale: The direct restriction is technical, regardless of the institutional source.
+            rationale: The university imposes the requirement, but the restriction is on a technical choice.
             misconceptions:
               - constraint-origin-confusion
           FR:
-            rationale: The statement fixes a provider rather than defining a learner operation.
+            rationale: The statement requires a particular provider. It does not define an action learners can perform.
             misconceptions:
               - implementation-as-function
           QA:
@@ -402,7 +402,7 @@ questions:
             rationale: A scheduled publication time is not a development deadline.
             misconceptions: []
           FR:
-            rationale: This defines a scheduling capability; the time is part of its functional semantics.
+            rationale: This defines the ability to schedule publication. The scheduled time determines when the function runs.
             misconceptions: []
           QA:
             rationale: The scheduled time defines when the publication action should occur. A quality requirement could describe how promptly or reliably the system performs that action.
@@ -469,13 +469,13 @@ questions:
             rationale: No infrastructure or technology is mandated.
             misconceptions: []
           BC:
-            rationale: The stated cap is an externally imposed operating budget. It may drive efficiency goals but does not establish one for a particular workload.
+            rationale: Company policy sets an operating budget. That budget may lead to efficiency goals, but it does not set one for a particular workload.
             misconceptions: []
           FR:
             rationale: No tracking behavior is defined.
             misconceptions: []
           QA:
-            rationale: The statement fixes a business spending envelope rather than a workload-specific resource efficiency target.
+            rationale: The cap limits business spending; it does not set a resource efficiency target for a particular workload.
             misconceptions: []
         takeaway: A monetary cap on service operations is a business constraint.
         related_questions:
@@ -513,7 +513,7 @@ questions:
             rationale: The number of updates is a workload condition; resource consumption is the focus.
             misconceptions: []
           QA:
-            rationale: "This is a resource efficiency requirement: consumption is bounded for a given workload."
+            rationale: "This is a resource efficiency requirement: it limits compute use for a given workload."
             misconceptions: []
         takeaway: A limit on computing resources for a given workload describes resource efficiency.
         related_questions:
@@ -544,7 +544,7 @@ questions:
             rationale: The encoding format is mandated by the integration contract, constraining implementation choices.
             misconceptions: []
           BC:
-            rationale: The contractual origin does not change the technical nature of the restriction.
+            rationale: The contract imposes the requirement, but the restriction is on a technical format.
             misconceptions:
               - constraint-origin-confusion
           FR:
@@ -580,10 +580,10 @@ questions:
             rationale: No geographic detection technology is mandated.
             misconceptions: []
           BC:
-            rationale: The licensing scope restricts the business offering; it does not itself specify a geolocation or access-control feature.
+            rationale: The licenses limit where the company can offer the service. They do not, by themselves, require a geolocation or access-control feature.
             misconceptions: []
           FR:
-            rationale: A deployment or market restriction is stated, not a required software enforcement operation.
+            rationale: This limits where the service can be deployed or sold. It does not require the software to enforce that limit.
             misconceptions: []
           QA:
             rationale: No quality of location enforcement is specified.
@@ -625,7 +625,7 @@ questions:
             misconceptions:
               - topic-as-classification
           QA:
-            rationale: This expresses recoverability with a failure stimulus and response bound.
+            rationale: "This is a recoverability requirement: streams must resume within a set time after a server failure."
             misconceptions: []
         takeaway: A time bound for restoring service after a specified failure describes a recovery quality target.
         related_questions: []
@@ -657,7 +657,7 @@ questions:
             misconceptions:
               - business-rule-as-constraint
           FR:
-            rationale: This specifies an access decision and domain rule that the system must enforce.
+            rationale: This defines a licensing rule the system must enforce when deciding whether to allow playback.
             misconceptions: []
           QA:
             rationale: No accuracy or effectiveness target for country detection or enforcement is specified.
@@ -821,7 +821,7 @@ questions:
         defensible: []
         feedback:
           TC:
-            rationale: The database platform is fixed, narrowing the available persistence designs.
+            rationale: The required database platform limits how the application can store data.
             misconceptions: []
           BC:
             rationale: The restriction is on a technology, not project resources.
@@ -832,7 +832,7 @@ questions:
           QA:
             rationale: No required performance, reliability, or other quality is stated.
             misconceptions: []
-        takeaway: Mandating a database platform limits the technical solution space.
+        takeaway: Requiring a particular database platform limits the team’s technical choices.
         related_questions: []
   - id: ar-002
     revision: 1
@@ -899,7 +899,7 @@ questions:
             rationale: The percentage concerns service operation, not funding or schedule.
             misconceptions: []
           FR:
-            rationale: It qualifies access to records rather than defining a record operation.
+            rationale: The requirement concerns how consistently records are accessible. It does not define an operation on those records.
             misconceptions: []
           QA:
             rationale: The denominator is the number of scheduled checks. The share that succeed estimates how often the service is available for reads, a specific aspect of reliability. Throughput would count how many requests the service handles per unit of time.
@@ -962,7 +962,7 @@ questions:
         defensible: []
         feedback:
           TC:
-            rationale: This prescribes a communication security technology. A security objective may motivate it but is not stated.
+            rationale: The requirement specifies a technology for securing communication. It may serve a security goal, but that goal is not stated.
             misconceptions: []
           BC:
             rationale: The direct restriction concerns the protocol.
@@ -1046,7 +1046,7 @@ questions:
             misconceptions:
               - topic-as-classification
           QA:
-            rationale: This is a confidentiality outcome enforced across different signed-in customers.
+            rationale: This requires balances to remain confidential between customers, even when they are signed in.
             misconceptions: []
         takeaway: A requirement for confidentiality can state what must remain protected and under which conditions.
         related_questions: []
@@ -1310,7 +1310,7 @@ questions:
             rationale: Preserving departure instants and cancellation status can be read as a rule for what the importer must do with those fields.
             misconceptions: []
           QA:
-            rationale: The suite assesses semantic fidelity across partner feeds, which is an interoperability outcome.
+            rationale: The suite checks whether imported timetables preserve the meaning of each partner’s data, which is an interoperability outcome.
             misconceptions: []
         takeaway: Ask whether a requirement defines how an importer handles fields or measures how faithfully an existing import preserves their meaning.
         related_questions:
@@ -1588,13 +1588,13 @@ questions:
             rationale: The statement leaves the record format and storage open.
             misconceptions: []
           BC:
-            rationale: The independent review defines who verifies the outcome.
+            rationale: An independent reviewer checks whether the record supports reconstruction of the decision.
             misconceptions: []
           FR:
             rationale: Producing a review record may be a feature. The threshold measures how consistently the record supports reconstruction.
             misconceptions: []
           QA:
-            rationale: Reconstructing a decision and any override is an auditability outcome that supports accountability.
+            rationale: Being able to reconstruct a decision and any staff override makes the decision auditable and helps hold people accountable for it.
             misconceptions: []
         takeaway: A traceability target can support accountability by making past decisions independently reviewable.
         related_questions: []
@@ -1633,7 +1633,7 @@ questions:
           QA:
             rationale: The model outage and recovery bound specify a resilience outcome for the dispatch service.
             misconceptions: []
-        takeaway: An AI dependency can fail while the broader system retains a measurable recovery obligation.
+        takeaway: Even when an AI component fails, the system can still have a measurable recovery requirement.
         related_questions:
           - ar-031
   - id: ar-043
@@ -1707,7 +1707,7 @@ questions:
             rationale: Answering questions and generating summaries are capabilities. This requirement specifies what the assistant must keep confidential.
             misconceptions: []
           QA:
-            rationale: The requirement defines a confidentiality boundary that applies to generated output as well as source documents.
+            rationale: The confidentiality requirement applies to generated output as well as source documents.
             misconceptions: []
         takeaway: An AI output must uphold confidentiality even when it paraphrases protected source material.
         related_questions:
@@ -1780,7 +1780,7 @@ questions:
             rationale: Routing is the underlying capability. The statement limits where the model runs.
             misconceptions: []
           QA:
-            rationale: The mandate specifies a platform and leaves routing accuracy and operational quality unspecified.
+            rationale: The requirement fixes the platform. It sets no target for routing accuracy or quality during operation.
             misconceptions:
               - technology-as-quality
         takeaway: A fixed inference platform is a technical constraint even when the component being deployed is an AI model.
@@ -1810,7 +1810,7 @@ questions:
             rationale: The spending cap leaves labeling tools and technical approaches open.
             misconceptions: []
           BC:
-            rationale: The cap limits the resources the pilot team can spend on preparing data.
+            rationale: The cap limits how much the pilot team can spend on preparing data.
             misconceptions: []
           FR:
             rationale: The statement gives no feature the assistant must provide.
@@ -2039,7 +2039,7 @@ questions:
           - QA
         defensible: []
         assumption_explanations:
-          QA: The experiment starts with a separate component and measures the work needed to incorporate and verify it in a functioning system.
+          QA: The experiment measures the work needed to add a separate component to a functioning system and verify that it works.
         feedback:
           TC:
             rationale: Documentation and samples are inputs to the integration work. They impose no protocol or adapter design.
@@ -2052,7 +2052,7 @@ questions:
             misconceptions:
               - topic-as-classification
           QA:
-            rationale: The one-day limit bounds the effort to change the platform, which supports a modifiability reading. Integrability is more specific because the change is adding a separately supplied gateway and verifying that it works with the platform. Correct exchange once the systems are connected is an interoperability outcome.
+            rationale: "The one-day limit measures the effort to change the platform, so modifiability applies. Integrability is more specific: the engineer must add a separately supplied gateway and verify that it works with the platform. Interoperability concerns correct exchange once the systems are connected."
             misconceptions: []
         takeaway: Integrability concerns the work needed to combine components. Interoperability concerns whether connected systems can exchange and use information correctly.
         related_questions:
@@ -2430,7 +2430,7 @@ questions:
             rationale: The statement describes information clerks need during review.
             misconceptions: []
           FR:
-            rationale: The requirement can specify what the review workflow must expose, namely the policy used and its status.
+            rationale: "The requirement can specify information the review workflow must show: the policy used and its status."
             misconceptions: []
           QA:
             rationale: The ability to identify the applicable policy and its status can express interpretability of the recommendation.
@@ -2512,7 +2512,7 @@ questions:
             rationale: Showing newly available beds is the capability the coordinators ask for.
             misconceptions: []
           QA:
-            rationale: The phrase about calling can express how promptly reported bed availability must become visible.
+            rationale: The reference to calling shelters can express how quickly reported bed availability must become visible.
             misconceptions: []
         takeaway: Ask whether the statement requires displaying available beds or sets an expectation for how promptly that information becomes visible.
         related_questions:
@@ -2928,7 +2928,7 @@ questions:
             rationale: The statement can require the publication record to expose readings, exclusions, and settings used for each map.
             misconceptions: []
           QA:
-            rationale: The reviewer reconstructs what went into the original publication. That outcome is auditability.
+            rationale: The record lets the reviewer reconstruct what went into the original publication, making the work auditable.
             misconceptions: []
         takeaway: Auditability requires records that let a reviewer trace what happened in the original work.
         related_questions:
@@ -3026,7 +3026,7 @@ questions:
           QA:
             rationale: The statement gives no target for the time, reliability, or success rate of deposits.
             misconceptions: []
-        takeaway: When the platform receives the obligation to act on a trigger, the stated behavior is an FR.
+        takeaway: A requirement for the platform to act when something happens defines functional behavior.
         related_questions:
           - ar-074
         additional_context: The team decides that the research platform will handle the deposit and report the result to the researcher.
@@ -3066,7 +3066,7 @@ questions:
             rationale: Regenerating maps is a capability. This statement asks for that capability to continue working for existing maps after a change.
             misconceptions: []
           QA:
-            rationale: The sensor-related change must preserve the required behavior for earlier map inputs. Backward compatibility names that concern; modifiability concerns the change's impact, and functional correctness concerns the regenerated results. The prompt gives no requirement for old and new systems to exchange information or share resources.
+            rationale: The change must preserve behavior for earlier map inputs, which is backward compatibility. Modifiability concerns the impact of making the change; functional correctness concerns the regenerated results. The requirement does not ask old and new systems to exchange information or share resources.
             misconceptions: []
         takeaway: Backward compatibility concerns continued support for existing inputs after a change.
         related_questions:
@@ -3146,14 +3146,14 @@ questions:
             rationale: If the statement specifies report-generation behavior, it can be read as a rule to omit claims that lack supporting observations.
             misconceptions: []
           QA:
-            rationale: Grounding asks whether each cited observation substantiates the claim it accompanies.
+            rationale: Grounding asks whether each cited observation supports the claim it accompanies.
             misconceptions: []
         takeaway: Ask whether claim support is an output quality to evaluate or an explicit rule for generating the report.
         related_questions:
           - ar-048
           - ar-077
         assumption_explanations:
-          QA: The concern is whether cited observations substantiate the report’s claims.
+          QA: The concern is whether cited observations support the report’s claims.
           FR: The team is specifying a rule that the generator may include a claim only when a cited observation supports it.
   - id: ar-079
     revision: 3
@@ -3184,7 +3184,7 @@ questions:
             rationale: The requirement leaves the battery, radio, and upload design open.
             misconceptions: []
           BC:
-            rationale: Charge is an operating resource consumed by the station.
+            rationale: The station uses battery charge during operation.
             misconceptions: []
           FR:
             rationale: Uploading and sampling are capabilities. The statement concerns the remaining charge after the upload.
@@ -3402,10 +3402,10 @@ questions:
             rationale: The requirement leaves the interface technology and choice of screen reader open.
             misconceptions: []
           BC:
-            rationale: Venue staff are the help the audience should be able to do without.
+            rationale: Audience members should be able to complete the task without help from venue staff.
             misconceptions: []
           FR:
-            rationale: Turning captions on is a function. Finding and doing so independently is the outcome being asked for.
+            rationale: Turning captions on is a function. The requirement asks whether people can find that function and use it independently.
             misconceptions: []
           QA:
             rationale: Independent task completion by screen-reader users expresses accessibility.
@@ -3448,7 +3448,7 @@ questions:
             rationale: The wording can specify a fallback rule to show only the last confirmed reservation data when offline.
             misconceptions: []
           QA:
-            rationale: Keeping useful reservations visible while the network is unavailable expresses fault tolerance under reliability. The offline-display rule describes a behavior that can achieve that outcome.
+            rationale: Keeping useful reservation information visible during a network outage is fault tolerance, a form of reliability. The offline-display rule is one behavior that can achieve it.
             misconceptions: []
         takeaway: Identify what service must remain usable during a fault and which behavior provides it.
         related_questions:
@@ -3484,7 +3484,7 @@ questions:
             rationale: Reuse may reflect a budget or procurement decision. The direct requirement fixes hardware.
             misconceptions: []
           FR:
-            rationale: Displaying bookings is the capability. This statement mandates its execution platform.
+            rationale: Displaying bookings is the capability. This statement specifies the platform on which the software must run.
             misconceptions: []
           QA:
             rationale: The tablet requirement specifies an environment and gives no target for the quality of the experience on it.
@@ -3604,7 +3604,7 @@ questions:
             rationale: The public corridor describes the audience and operating context.
             misconceptions: []
           FR:
-            rationale: The sentence can define two display rules, namely showing occupancy and omitting the meeting details.
+            rationale: "The sentence can define two display rules: show occupancy and omit meeting details."
             misconceptions: []
           QA:
             rationale: Protecting meeting details from people in a public corridor expresses a privacy and confidentiality outcome.
@@ -3864,7 +3864,7 @@ questions:
             rationale: Collecting alarms is the capability. The requirement limits the impact of integrating another source.
             misconceptions: []
           QA:
-            rationale: The condition limits how much existing code needs to change, which supports maintainability. Integrability is specific to incorporating a new vendor’s equipment.
+            rationale: Limiting changes to existing code is a maintainability concern. Integrability is more specific because the change adds a new vendor’s equipment.
             misconceptions: []
         takeaway: A requirement can bound the scope of changes needed to integrate a new component.
         related_questions:
@@ -3932,13 +3932,13 @@ questions:
             rationale: The requirement leaves open what signals the console uses to distinguish these conditions.
             misconceptions: []
           BC:
-            rationale: The on-call engineer is the audience for the operational information.
+            rationale: The on-call engineer needs this information to understand what is happening during operation.
             misconceptions: []
           FR:
             rationale: The statement can require the console to provide an equipment-quiet or connection-failed status.
             misconceptions: []
           QA:
-            rationale: Distinguishing normal silence from a failed connection using system outputs is an observability outcome.
+            rationale: Using the console’s outputs to distinguish normal silence from a failed connection is an observability outcome.
             misconceptions: []
         takeaway: An observability requirement can specify what an operator needs to diagnose.
         related_questions:
@@ -4097,7 +4097,7 @@ questions:
             rationale: Requiring a second authorized approver defines a rule for changing the payment destination.
             misconceptions: []
           QA:
-            rationale: The compromised-account condition also supports an integrity reading about protection of the authorized destination.
+            rationale: "The compromised account also makes this an integrity concern: the system must protect the authorized payment destination."
             misconceptions: []
         takeaway: A two-person approval rule can implement a security integrity outcome.
         related_questions:
@@ -4146,7 +4146,7 @@ questions:
           - ar-049
           - ar-108
         improved_specification: Agree how incorrect holds are identified and what error-rate increase triggers action. During a representative rollback, measure restoration time and verify that reviewers can access all pending claims.
-        architectural_significance: Model version activation and pending-claim state may need independent lifecycles so that restoring a model preserves review work.
+        architectural_significance: The system may need to manage model activation separately from pending-claim state so that restoring a model preserves review work.
   - id: ar-104
     revision: 1
     evidence_version: 1
@@ -4177,7 +4177,7 @@ questions:
             rationale: The authorized amount is the reference for the system’s protection outcome.
             misconceptions: []
           FR:
-            rationale: Sending a payment is the capability. This statement asks for preservation of its authorized contents under tampering.
+            rationale: Sending a payment is the capability. This statement requires the authorized payment details to survive tampering.
             misconceptions: []
           QA:
             rationale: This is security integrity because an unauthorized alteration must not change the bank’s accepted payment amount.
@@ -4218,7 +4218,7 @@ questions:
             rationale: Producing payment instructions is the underlying capability. The layout clause prescribes their representation.
             misconceptions: []
           QA:
-            rationale: The clause specifies a format and leaves successful exchange and processing time outcomes open.
+            rationale: The clause specifies a format. It sets no target for successful exchange or processing time.
             misconceptions: []
         takeaway: Classify a contractual requirement by what it restricts.
         related_questions:
@@ -4255,7 +4255,7 @@ questions:
             rationale: This statement establishes a policy for the organization. A software rejection rule would assign enforcement to the system.
             misconceptions: []
           QA:
-            rationale: The statement restricts suppliers and gives no protection or processing-quality outcome.
+            rationale: The statement limits which suppliers may be used. It sets no target for protection or processing quality.
             misconceptions: []
         takeaway: An organizational limit on eligible suppliers is a business constraint.
         related_questions:
@@ -4282,7 +4282,7 @@ questions:
         defensible: []
         feedback:
           TC:
-            rationale: The requirement leaves how the supplier rule is implemented open.
+            rationale: The requirement leaves the implementation of the supplier rule open.
             misconceptions: []
           BC:
             rationale: Treasury policy motivates the rule, and the platform must enforce it.
@@ -4455,7 +4455,7 @@ questions:
           QA:
             rationale: The statement gives no ease-of-editing or correction-success target.
             misconceptions: []
-        takeaway: A condition on when a user may edit data is part of the function’s semantics.
+        takeaway: A rule about when a user may edit data helps define what the function does.
         related_questions:
           - ar-110
   - id: ar-112
@@ -4531,7 +4531,7 @@ questions:
             rationale: Authenticating is a capability. The clause fixes the service used to perform it.
             misconceptions: []
           QA:
-            rationale: The mandate leaves desired protection and ease-of-authentication outcomes open.
+            rationale: The requirement sets no target for protection or ease of authentication.
             misconceptions: []
         takeaway: A required authentication service is a technical constraint.
         related_questions:
@@ -4657,7 +4657,7 @@ questions:
         related_questions:
           - ar-115
         improved_specification: Agree which operating situations and alert channels are supported. Check whether operators identify shutdown warnings and maintenance notices correctly across those channels, including situations where displays cannot be seen.
-        architectural_significance: Consistent alert meaning across screens, portable panels, and audio can influence system-wide alert semantics and delivery interfaces. Local presentation choices then express that meaning for each channel.
+        architectural_significance: Keeping alert meanings consistent across screens, portable panels, and audio can shape how alerts are defined and delivered throughout the system. Each channel then presents that meaning in its own way.
   - id: ar-117
     revision: 1
     evidence_version: 1
@@ -4725,7 +4725,7 @@ questions:
             rationale: The shared platform defines the environment and leaves resource management mechanisms open.
             misconceptions: []
           BC:
-            rationale: Overnight execution describes the condition in which the service must meet its outcome.
+            rationale: The service must meet its response-time requirement while overnight analytics is running.
             misconceptions: []
           FR:
             rationale: Alarm forwarding is the capability. The concern is its response time while sharing resources.
@@ -4770,7 +4770,7 @@ questions:
             rationale: Accessing diagnostic inputs can be a supporting capability. The concern is diagnosing failure while protecting normal operations.
             misconceptions: []
           QA:
-            rationale: Analysability concerns investigating the failure. Observability is relevant to the evidence available, and isolation of the investigation protects scheduled work and live data.
+            rationale: Analysability concerns investigating the failure. Observability concerns the evidence available for diagnosis. Keeping the investigation separate protects scheduled work and live data.
             misconceptions: []
         takeaway: State what an investigation must achieve and what operating work it must preserve.
         related_questions:
@@ -4846,7 +4846,7 @@ questions:
             rationale: The requirement leaves storage and retention mechanisms open.
             misconceptions: []
           BC:
-            rationale: The agreed purposes define the boundary within which the system retains data.
+            rationale: The agreed accounting and audit purposes determine which data the system should retain.
             misconceptions: []
           FR:
             rationale: A specific retention rule could implement the goal. The concern is the amount and relevance of information retained.
@@ -5140,7 +5140,7 @@ questions:
             rationale: The reviewer’s override triggers the recording behavior.
             misconceptions: []
           FR:
-            rationale: The system must capture and associate the specified decision details.
+            rationale: The system must record the reviewer’s reason with the original recommendation and its model version.
             misconceptions: []
           QA:
             rationale: The feature supports auditability. The requirement specifies information to capture and gives no criterion for how well a reviewer can reconstruct the case.
@@ -5170,7 +5170,7 @@ questions:
         defensible: []
         feedback:
           TC:
-            rationale: The statement leaves how the service assesses and presents the information open.
+            rationale: The statement leaves the service free to choose how it assesses and presents this information.
             misconceptions: []
           BC:
             rationale: The before-run condition identifies when researchers need information.
@@ -5252,7 +5252,7 @@ questions:
             rationale: The statement leaves quota control and storage mechanisms open.
             misconceptions: []
           BC:
-            rationale: The allocation supplies the limit, while this requirement addresses service behavior as jobs execute.
+            rationale: The allocation sets the limit. This requirement addresses how the service behaves while jobs run.
             misconceptions: []
           FR:
             rationale: The quota can define a rule the service must enforce for concurrent writes and cleanup.
@@ -5368,7 +5368,7 @@ questions:
             rationale: The agreement specifies an allowance. It assigns no particular enforcement action to the service.
             misconceptions: []
           QA:
-            rationale: The number is an organizational resource entitlement, while a runtime efficiency target would relate consumption to useful work.
+            rationale: The number sets the resources the organization allows each group to use. A runtime efficiency target would relate resource use to useful work.
             misconceptions: []
         takeaway: An organizational resource allowance can be a business constraint even when expressed in technical units.
         related_questions:
@@ -5437,7 +5437,7 @@ questions:
             rationale: The requirement leaves the replacement adapter’s implementation open.
             misconceptions: []
           BC:
-            rationale: The vendor replacement triggers the change whose impact is assessed.
+            rationale: The requirement assesses the impact of changing vendors.
             misconceptions: []
           FR:
             rationale: Replacing an adapter is the underlying activity. The concern is preserving other readers’ behavior.
@@ -5479,7 +5479,7 @@ questions:
             rationale: The shared relay is the condition in which source identity must remain verifiable.
             misconceptions: []
           FR:
-            rationale: Displaying an identity can be a supporting feature. The concern is assurance about the event’s actual origin.
+            rationale: Displaying an identity can be a supporting feature. The concern is whether staff can trust the event’s reported origin.
             misconceptions: []
           QA:
             rationale: This is authenticity. The relay that delivered an event may differ from the enrolled reader that originated it.
