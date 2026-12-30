@@ -1,6 +1,6 @@
-# Quality mappings for the 140-question corpus
+# Quality mappings for the 154-question corpus
 
-Bank version `corpus-140-reviewed` uses taxonomy version 4. All 140 approved questions were reviewed. The 77 questions with an accepted or defensible QA reading have tags, and the other 63 have an empty quality-tag list. A technology mandate motivated by security or a feature supporting auditability remains classified and tagged according to what its requirement expresses.
+Bank version `corpus-154-reviewed` uses taxonomy version 4. All 154 approved questions were reviewed. The 81 questions with an accepted or defensible QA reading have tags, and the other 73 have an empty quality-tag list. A technology mandate motivated by security or a feature supporting auditability remains classified and tagged according to what its requirement expresses.
 
 ## Mapping rules
 
@@ -10,7 +10,7 @@ The hierarchy in the corpus guide supports navigation and discussion. The execut
 
 Freshness is tagged as data quality in the current-listing question. Its latency-focused alternative in `ar-063` also carries performance. Data consistency compares the two room-booking panels. Map reproducibility has its own tag because rerunning a published computation is the scenario's goal. It carries neither testability nor auditability. The gateway and vendor-feed changes carry integrability and modifiability. Preserving old map behavior after a sensor change carries backward compatibility, modifiability, and functional correctness. Battery endurance carries energy/resource efficiency and performance because the upload must leave energy for a specified further workload.
 
-Questions `ar-039`, `ar-050`, and `ar-051` have a QA reading only in a later stage. Questions `ar-043`, `ar-061`, and `ar-063` have QA as a defensible opening alternative. They receive authoring tags, but the existing focused-practice selector requires accepted QA on the opening stage. A mixed or concept-focused session can still present those items. Extending stage-aware or alternative-aware subtype selection requires a separate change to that filter contract.
+Questions `ar-039`, `ar-050`, `ar-051`, and `ar-148` have a QA reading only in a later stage. Questions `ar-043`, `ar-061`, and `ar-063` have QA as a defensible opening alternative. They receive authoring tags, but the existing focused-practice selector requires accepted QA on the opening stage. A mixed or concept-focused session can still present those items. Extending stage-aware or alternative-aware subtype selection requires a separate change to that filter contract.
 
 ## Question inventory
 
@@ -158,6 +158,20 @@ Questions `ar-039`, `ar-050`, and `ar-051` have a QA reading only in a later sta
 | `ar-138` | —                                              | —                                                                               |
 | `ar-139` | —                                              | —                                                                               |
 | `ar-140` | initial (accepted)                             | `functional-correctness`, `data-quality`                                        |
+| `ar-141` | initial (accepted)                             | `interpretability`, `usability`                                                 |
+| `ar-142` | —                                              | —                                                                               |
+| `ar-143` | —                                              | —                                                                               |
+| `ar-144` | —                                              | —                                                                               |
+| `ar-145` | initial (accepted)                             | `energy-efficiency`, `resource-efficiency`, `performance`                       |
+| `ar-146` | —                                              | —                                                                               |
+| `ar-147` | —                                              | —                                                                               |
+| `ar-148` | reproduce-conversion-failure (accepted)        | `testability`, `analysability`                                                  |
+| `ar-149` | initial (accepted)                             | `fairness`, `error-rate-parity`                                                 |
+| `ar-150` | —                                              | —                                                                               |
+| `ar-151` | —                                              | —                                                                               |
+| `ar-152` | —                                              | —                                                                               |
+| `ar-153` | —                                              | —                                                                               |
+| `ar-154` | —                                              | —                                                                               |
 
 ## Vocabulary and focused-practice coverage
 
@@ -165,21 +179,21 @@ The counts below are questions selectable by each tag under the current opening-
 
 | Tag                        | Definition                                                                                                          | Selectable questions |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------: |
-| `performance`              | Timing, throughput, or resource use for a specified operation or workload.                                          |                   10 |
+| `performance`              | Timing, throughput, or resource use for a specified operation or workload.                                          |                   11 |
 | `availability`             | Readiness to provide the required service when needed.                                                              |                    4 |
 | `reliability`              | Continued required behavior over time and under specified operating or failure conditions.                          |                    8 |
 | `security`                 | Protection against unauthorized access, modification, or disruption.                                                |                    9 |
 | `confidentiality`          | Information remains accessible only to its intended authorized audience.                                            |                    5 |
 | `authorization`            | Access to actions or resources follows the currently applicable permissions.                                        |                    1 |
-| `usability`                | Effectiveness and ease of use for intended users.                                                                   |                    4 |
+| `usability`                | Effectiveness and ease of use for intended users.                                                                   |                    5 |
 | `accessibility`            | Intended users, including people using assistive technology, can use the system to achieve their goals.             |                    2 |
 | `modifiability`            | Effort, scope, or risk involved in making a system change.                                                          |                    5 |
 | `interoperability`         | Connected systems can exchange and correctly use each other’s information.                                          |                    3 |
 | `integrability`            | Effort and impact of incorporating a component and verifying the assembled system.                                  |                    2 |
 | `testability`              | Ease of controlling and observing behavior to verify it.                                                            |                    1 |
 | `response-time`            | Elapsed time from a defined stimulus until the corresponding system response.                                       |                    4 |
-| `resource-efficiency`      | Resources consumed in delivering a specified amount of useful work.                                                 |                    3 |
-| `energy-efficiency`        | Energy consumed in delivering a specified amount of useful work.                                                    |                    1 |
+| `resource-efficiency`      | Resources consumed in delivering a specified amount of useful work.                                                 |                    4 |
+| `energy-efficiency`        | Energy consumed in delivering a specified amount of useful work.                                                    |                    2 |
 | `battery-endurance`        | Duration or useful workload a device sustains with its available battery charge.                                    |                    1 |
 | `recoverability`           | Restoration of required service or work state after an interruption.                                                |                    3 |
 | `fault-tolerance`          | Continued required behavior while a fault is present.                                                               |                    2 |
@@ -192,9 +206,9 @@ The counts below are questions selectable by each tag under the current opening-
 | `grounding`                | Claims are supported by the source material specified for the task.                                                 |                    4 |
 | `confidence-calibration`   | Stated confidence corresponds to observed correctness on the relevant evaluation population.                        |                    1 |
 | `robustness`               | Required output quality or behavior stays acceptable as inputs or operating conditions degrade.                     |                    3 |
-| `fairness`                 | A defined criterion for equitable outcomes or errors holds for the affected populations.                            |                    1 |
-| `error-rate-parity`        | Differences in a specified error rate between defined groups stay within an agreed bound.                           |                    1 |
-| `interpretability`         | The intended audience can understand the meaning or basis of a result in its working context.                       |                    0 |
+| `fairness`                 | A defined criterion for equitable outcomes or errors holds for the affected populations.                            |                    2 |
+| `error-rate-parity`        | Differences in a specified error rate between defined groups stay within an agreed bound.                           |                    2 |
+| `interpretability`         | The intended audience can understand the meaning or basis of a result in its working context.                       |                    1 |
 | `human-oversight`          | People can identify consequential system errors and exercise the intended review responsibility.                    |                    2 |
 | `auditability`             | Records enable a reviewer to reconstruct actions, decisions, and the information used.                              |                    3 |
 | `decision-traceability`    | A reviewer can establish who or what made a decision and the basis available at that time.                          |                    2 |

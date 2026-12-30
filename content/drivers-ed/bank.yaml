@@ -1,4 +1,4 @@
-bank_version: corpus-140-reviewed
+bank_version: corpus-154-reviewed
 questions:
   - id: synthetic-storage
     revision: 1
@@ -5601,3 +5601,526 @@ questions:
           QA: The focus is correctness of report results when delayed events are associated with a retired reader.
           FR: The focus is an explicit exclusion rule the report generator must apply.
         improved_specification: Agree whether retirement excludes events generated after retirement, events received after retirement, or both. Define how historical reports treat legitimate earlier events that arrive late.
+  - id: ar-141
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: interpretation
+    domain: transport
+    concepts: [function-vs-quality, context-and-intent]
+    qa_subtypes: [interpretability, usability]
+    stages:
+      - id: initial
+        statement: When a rail dispatcher reads a predicted arrival time, they should be able to tell whether it means the train reaching the station entrance or stopping at the platform.
+        accepted: [QA]
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the prediction method, display format, and implementation technology open.
+            misconceptions: []
+          BC:
+            rationale: Dispatchers are the intended users. The statement describes their understanding of an output and leaves staffing and operating agreements open.
+            misconceptions: []
+          FR:
+            rationale: The statement asks for a comprehensible meaning of the displayed time. A requirement to provide a control that switches between arrival points would specify a capability.
+            misconceptions: []
+          QA:
+            rationale: Dispatchers need to understand which event the prediction refers to. This is interpretability and supports usability. Accuracy would concern agreement between the prediction and the actual arrival at that point.
+            misconceptions: []
+        takeaway: A requirement that users understand what a result means expresses interpretability, which can support usability.
+        improved_specification: Agree which arrival point each display refers to and test whether dispatchers can identify it during normal work. Set an acceptable rate of misunderstanding with the dispatchers.
+        related_questions: [ar-039]
+  - id: ar-142
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: agriculture
+    concepts:
+      - technology-vs-quality
+      - context-and-intent
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The irrigation controller’s moisture calculations have to use fixed-point arithmetic because its processor has no floating-point unit.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement prescribes the numerical representation used for the calculations. The processor limitation explains the choice.
+            misconceptions: []
+          BC:
+            rationale: The restriction concerns how the controller computes values. It leaves funding, staffing, and supplier agreements open.
+            misconceptions: []
+          FR:
+            rationale: Calculating moisture is a capability, but this requirement fixes how those calculations are implemented.
+            misconceptions: []
+          QA:
+            rationale: The processor limitation may motivate the implementation choice. The requirement gives no energy, speed, or numerical-error target.
+            misconceptions: []
+        takeaway: A prescribed calculation method is a technical constraint, even when hardware limitations motivate it.
+        related_questions: []
+  - id: ar-143
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: agriculture
+    concepts:
+      - business-vs-technical-constraints
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: Under its equipment lease, the cooperative has to keep the current irrigation-controller supplier for another three years.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The lease restricts the supplier relationship and leaves the controller’s technology unspecified.
+            misconceptions: []
+          BC:
+            rationale: The cooperative’s contract limits when it can change suppliers.
+            misconceptions: []
+          FR:
+            rationale: The obligation governs the cooperative’s purchasing choices and assigns no software behavior.
+            misconceptions: []
+          QA:
+            rationale: The three years measure the duration of a contractual obligation. They give no target for controller performance or ease of replacement.
+            misconceptions: []
+        takeaway: A contractual restriction on changing suppliers is a business constraint.
+        related_questions: []
+  - id: ar-144
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: recognition
+    domain: agriculture
+    concepts:
+      - function-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The irrigation system should let a grower mark a field as fallow and remove it from that season’s watering schedule.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The grower needs an operation; the implementation remains open.
+            misconceptions: []
+          BC:
+            rationale: Fallow status is part of the domain rule the software applies. It does not set the project’s scope or resources.
+            misconceptions: []
+          FR:
+            rationale: The statement specifies an action the grower can perform and the resulting change to the watering schedule.
+            misconceptions: []
+          QA:
+            rationale: Avoiding unnecessary watering may be a benefit. The requirement specifies the scheduling capability itself.
+            misconceptions: []
+        takeaway: An operation and its required effect on domain state form a functional requirement.
+        related_questions: []
+  - id: ar-145
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: agriculture
+    concepts:
+      - function-vs-quality
+      - budget-vs-resource-efficiency
+    qa_subtypes:
+      - energy-efficiency
+      - resource-efficiency
+      - performance
+    stages:
+      - id: initial
+        statement: We need the field controller to use less energy per completed soil survey, without reducing the number of probes read or the accuracy of the readings.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement leaves the processor, sampling method, and power-management mechanism open.
+            misconceptions: []
+          BC:
+            rationale: The comparison concerns energy consumed during useful work. It sets no purchasing or operating-spending allowance.
+            misconceptions: []
+          FR:
+            rationale: Completing a survey is the underlying function. The new requirement concerns energy used for that work while preserving its scope and accuracy.
+            misconceptions: []
+          QA:
+            rationale: "This is energy efficiency: energy per completed survey with the useful work held constant. Battery endurance would concern how long the controller operates on a charge."
+            misconceptions: []
+        takeaway: Compare energy use for equivalent useful work when specifying energy efficiency.
+        related_questions:
+          - ar-050
+          - ar-079
+        improved_specification: Agree on a baseline controller and survey, including the probe count, reading accuracy, and operating conditions. Define where energy is measured and the required reduction.
+  - id: ar-146
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: legal-services
+    concepts:
+      - business-vs-technical-constraints
+      - technology-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The court’s document-transfer service has to encode case records using the national judiciary’s prescribed XML schema.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement fixes the representation used to exchange case records.
+            misconceptions: []
+          BC:
+            rationale: The judiciary is the source of the mandate. What it mandates is a technical format.
+            misconceptions: []
+          FR:
+            rationale: Transferring records is a capability. This statement restricts their encoding.
+            misconceptions: []
+          QA:
+            rationale: A common schema may support interoperability, but the requirement names the required format without specifying successful exchange outcomes.
+            misconceptions: []
+        takeaway: Classify a mandated data format by the technical choice it fixes, regardless of who mandates it.
+        related_questions:
+          - ar-013
+  - id: ar-147
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: interpretation
+    domain: legal-services
+    concepts:
+      - business-rules-vs-business-constraints
+      - context-and-intent
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The court’s digitization grant covers conversion of civil case files only. Criminal case files fall outside this project.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The grant limits funded scope and leaves conversion technologies open.
+            misconceptions: []
+          BC:
+            rationale: The grant defines which work belongs to the funded project.
+            misconceptions: []
+          FR:
+            rationale: The statement excludes work from the project. It does not require the software to detect or reject criminal case files.
+            misconceptions: []
+          QA:
+            rationale: The restriction identifies which case files the project covers. It gives no desired quality of conversion.
+            misconceptions: []
+        takeaway: A limit on funded project scope is a business constraint. A software rule enforcing eligibility is functional.
+        related_questions: []
+        contrasting_example: The conversion service must reject criminal case files. This is a functional requirement because the software must enforce an eligibility rule.
+  - id: ar-148
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: contextual-reasoning
+    domain: legal-services
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - testability
+      - analysability
+    stages:
+      - id: initial
+        statement: A clerk should be able to rerun document conversion for a selected case file without resubmitting the rest of the day’s files.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the conversion technology and implementation structure open.
+            misconceptions: []
+          BC:
+            rationale: The statement specifies what a clerk can do through the service. It sets no staffing or contractual restriction.
+            misconceptions: []
+          FR:
+            rationale: Rerunning one selected file is a capability the tool must provide.
+            misconceptions: []
+          QA:
+            rationale: Selective reruns may improve the clerk’s workflow. This statement specifies the operation and which files it affects.
+            misconceptions: []
+        takeaway: A selective rerun operation is functional; a requirement about how readily developers reproduce and inspect failures can express testability.
+        related_questions: []
+      - id: reproduce-conversion-failure
+        additional_context: The team adds a requirement for developers working on conversion failures.
+        statement: Using synthetic case files, a developer should be able to reproduce a reported conversion failure and inspect the intermediate results within 30 minutes, without access to the production archive.
+        accepted:
+          - QA
+        defensible:
+          - FR
+        assumption_explanations:
+          QA: The focus is how readily developers can reproduce and observe a failure in an isolated environment.
+          FR: If the tool lacks ways to run synthetic inputs or inspect intermediate results, the statement also introduces capabilities for developers.
+        feedback:
+          TC:
+            rationale: Synthetic files and separation from the production archive define the investigation conditions. The statement leaves the test harness and diagnostic technology open.
+            misconceptions: []
+          BC:
+            rationale: The 30 minutes measure a developer’s ability to investigate a system failure. They are not a project delivery deadline.
+            misconceptions: []
+          FR:
+            rationale: The statement also supports a capability reading if synthetic reruns and intermediate-result inspection are new operations the tool must provide.
+            misconceptions: []
+          QA:
+            rationale: Reproducing a failure and observing intermediate results concern testability. The evidence also supports analysability when developers investigate the cause.
+            misconceptions: []
+        takeaway: Ease of reproducing and observing behavior expresses testability. Qualitative testability requirements remain quality attributes even before a time target is agreed.
+        contrasting_example: The conversion tool must let a developer submit a synthetic case file, rerun its conversion, and view the intermediate results. This specifies developer capabilities. Removing a numeric measure alone does not turn a quality requirement into a functional requirement.
+        improved_specification: Define a representative set of conversion failures, developer experience, available diagnostic information, and when the 30-minute interval begins and ends. Confirm that synthetic files reproduce the relevant failure conditions.
+        related_questions:
+          - ar-035
+          - ar-119
+  - id: ar-149
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: interpretation
+    domain: public-libraries
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes:
+      - fairness
+      - error-rate-parity
+    stages:
+      - id: initial
+        statement: The library’s spoken catalog should recognize book requests just as reliably for patrons with regional accents as for patrons with the accent used in its training recordings.
+        accepted:
+          - QA
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves model architecture, training methods, and recognition technology open.
+            misconceptions: []
+          BC:
+            rationale: The patrons define the populations whose recognition outcomes are compared. They impose no procurement or project-resource restriction.
+            misconceptions: []
+          FR:
+            rationale: Recognizing requests is the underlying capability. The statement requires comparable success across accent groups.
+            misconceptions: []
+          QA:
+            rationale: The comparison concerns fairness in recognition errors across accent groups. High aggregate accuracy can hide a group with substantially worse results.
+            misconceptions: []
+        takeaway: Evaluate relevant group outcomes separately when an overall success rate could conceal a disparity.
+        related_questions:
+          - ar-038
+        improved_specification: Define the accent groups and representative book requests. Agree how a recognition error is scored and what difference in error rates is acceptable. Check absolute success rates too, since equally poor results would not make the catalog useful.
+  - id: ar-150
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: public-libraries
+    concepts:
+      - technology-vs-quality
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The library’s catalog assistant has to run its speech-recognition model on each kiosk. Sending recordings to a remote recognition service is excluded.
+        accepted:
+          - TC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement fixes where recognition runs and excludes a remote processing option.
+            misconceptions: []
+          BC:
+            rationale: This restricts processing placement within the technical solution. It leaves supplier eligibility and spending open.
+            misconceptions: []
+          FR:
+            rationale: Speech recognition is a capability. The requirement specifies its execution location.
+            misconceptions: []
+          QA:
+            rationale: Local processing can support privacy or offline operation, but this statement prescribes placement without stating either outcome.
+            misconceptions: []
+        takeaway: A required execution location is a technical constraint, even when it may serve privacy or availability goals.
+        related_questions: []
+  - id: ar-151
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: recognition
+    domain: public-libraries
+    concepts:
+      - budget-vs-resource-efficiency
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The library board has capped the first year’s combined kiosk purchase and software-support spending at $60,000.
+        accepted:
+          - BC
+        defensible: []
+        feedback:
+          TC:
+            rationale: The spending cap leaves hardware, software, and processing technologies open.
+            misconceptions: []
+          BC:
+            rationale: The board sets a financial allowance covering purchases and support.
+            misconceptions: []
+          FR:
+            rationale: The statement allocates money and assigns no software operation.
+            misconceptions: []
+          QA:
+            rationale: The amount is a project and support budget. It does not measure computing resources consumed for a specified workload.
+            misconceptions: []
+        takeaway: A cap on project or support spending is a business constraint.
+        related_questions: []
+  - id: ar-152
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: recognition
+    domain: public-libraries
+    concepts:
+      - function-vs-quality
+      - context-and-intent
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: When a spoken request matches several books, the catalog assistant should ask the patron to choose a title before opening a book’s record.
+        accepted:
+          - FR
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement leaves the recognition model and dialogue implementation open.
+            misconceptions: []
+          BC:
+            rationale: The condition describes a case the assistant must handle during operation. It sets no organizational restriction.
+            misconceptions: []
+          FR:
+            rationale: The assistant must ask for a title choice and wait for that choice before opening a record.
+            misconceptions: []
+          QA:
+            rationale: The dialogue may help patrons avoid mistakes. The statement requires a particular interaction rather than setting a task-success or recognition-quality target.
+            misconceptions: []
+        takeaway: A rule defining what the system does when several matches are found is functional.
+        related_questions: []
+  - id: ar-153
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: legal-services
+    concepts: [business-rules-vs-business-constraints, context-and-intent]
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The conversion service must reject criminal case files.
+        accepted: [FR]
+        defensible: []
+        feedback:
+          TC:
+            rationale: The requirement leaves the file format, conversion technology, and rejection mechanism open.
+            misconceptions: []
+          BC:
+            rationale: A grant can restrict which files a project covers. This statement requires the software to enforce a rule about submitted files.
+            misconceptions: [business-rule-as-constraint]
+          FR:
+            rationale: Rejecting a specified category of case files is behavior the service must provide.
+            misconceptions: []
+          QA:
+            rationale: The statement specifies which submissions the service rejects. It sets no target for conversion accuracy or handling of sensitive information.
+            misconceptions: []
+        takeaway: A scope restriction becomes a functional requirement when the software must enforce it through specified behavior.
+        contrasting_example: The court’s digitization grant covers conversion of civil case files only. Criminal case files fall outside this project. This limits funded project scope and is a business constraint.
+        related_questions: [ar-147]
+  - id: ar-154
+    revision: 1
+    evidence_version: 1
+    status: approved
+    change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-30
+    difficulty: discrimination
+    domain: legal-services
+    concepts: [function-vs-quality, classification-vs-specification-quality]
+    qa_subtypes: []
+    stages:
+      - id: initial
+        statement: The conversion tool must let a developer submit a synthetic case file, rerun its conversion, and view the intermediate results.
+        accepted: [FR]
+        defensible: []
+        feedback:
+          TC:
+            rationale: The statement specifies developer operations and leaves the test framework and conversion technology open.
+            misconceptions: []
+          BC:
+            rationale: Developers are the users of these operations. The statement sets no staffing, budget, or delivery restriction.
+            misconceptions: []
+          FR:
+            rationale: Submitting a synthetic input, rerunning its conversion, and viewing intermediate results are capabilities the tool must provide.
+            misconceptions: []
+          QA:
+            rationale: These operations can support testability. The requirement specifies the operations themselves; a requirement about how easily developers reproduce and observe failures would express a quality.
+            misconceptions: []
+        takeaway: Developer-facing tools have functional requirements. Their contribution to testing does not by itself make those requirements quality attributes.
+        contrasting_example: Developers should be able to reproduce conversion failures easily using synthetic case files. This expresses testability even without a numeric measure. Removing a time bound alone does not turn a quality requirement into a functional requirement.
+        related_questions: [ar-148]

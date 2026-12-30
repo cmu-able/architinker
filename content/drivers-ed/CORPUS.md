@@ -8,7 +8,7 @@ The [review of the first 100 questions](CORPUS-REVIEW.md) records requirement co
 
 The [original JSON seed](architecture-question-bank.json) contains 32 questions, eight per classification. All 32 have corresponding lowercase IDs in the [YAML bank](bank.yaml), which is the authoring source for the activity. All 32 seed questions are instructor-approved. Expansion questions `ar-033`–`ar-053` extend the coverage. Two synthetic interaction fixtures sit outside these corpus counts.
 
-The seed’s difficulty mix is eight recognition, twelve discrimination, and twelve interpretation questions. Questions `ar-049`–`ar-051` add multi-stage items for deployability, energy efficiency, and integrability. Questions `ar-052` and `ar-053` use stakeholder wording for responsiveness and AI grounding. The corpus has 140 approved items. The approved learner bank has 69 QA, 20 TC, 21 BC, and 30 FR items by the first accepted opening classification. The ambiguous opening of `ar-049` additionally accepts BC, and `ar-131` additionally accepts FR. Track the wider bank by opening classification and review each contextual stage independently.
+The seed’s difficulty mix is eight recognition, twelve discrimination, and twelve interpretation questions. Questions `ar-049`–`ar-051` add multi-stage items for deployability, energy efficiency, and integrability. Questions `ar-052` and `ar-053` use stakeholder wording for responsiveness and AI grounding. The corpus has 154 approved items. The approved learner bank has 72 QA, 23 TC, 24 BC, and 35 FR items by the first accepted opening classification. The ambiguous opening of `ar-049` additionally accepts BC, and `ar-131` additionally accepts FR. Track the wider bank by opening classification and review each contextual stage independently.
 
 On 2026-12-20 the owner approved `ar-013`, `ar-026`, `ar-034`, `ar-036`, `ar-040`, `ar-041`, `ar-042`, `ar-049`, and `ar-052` for bank version `m1-calibration`. On 2026-12-21 the owner approved `ar-010`, `ar-011`, `ar-012`, `ar-015`, `ar-025`, `ar-027`, `ar-028`, `ar-037`, and `ar-038` for `m1-calibration-2`. The published links resolve within the approved bank. The following connections are recorded for authoring.
 
@@ -35,6 +35,55 @@ The first wording pass uses bank version `corpus-100-wording`. Twelve editorial 
 On 2026-12-22 the insurance, utilities, and plant-operations batch, `ar-101`–`ar-120`, completed review under the owner's convention that discussed questions are approved. Bank version `corpus-120-reviewed` adds throughput under load, payment integrity, model rollback and drift, service replacement, cross-channel warnings, scalability, co-existence, and failure investigation. The version of `ar-116` that mentions only a trainee's use of color was replaced by the reviewed warning requirement spanning screens, portable panels, and audible alerts.
 
 On 2026-12-22 the expense management, scientific computing, and building-access batch, `ar-121`–`ar-140`, completed review under the owner's convention that discussed questions are approved. Bank version `corpus-140-reviewed` covers minimization, deletion across recovery paths, explanation faithfulness, effective human override, reproducibility on changed hardware, quota interpretation, and event authenticity. Question `ar-131` accepts both QA and FR with explanations, and `ar-136` explicitly describes replacing a vendor integration.
+
+## Completed review: 2026-12-30
+
+The owner reviewed fourteen questions, `ar-141` through `ar-154`, using the
+corpus-batch workflow with a humanizer language pass. All are approved under
+the established convention that discussed and resolved items are approved.
+The batch adds five FR opening examples and three for each other classification
+across rail dispatch, irrigation controllers, court document processing, and
+library speech kiosks.
+
+The bank preserves the twelve reviewed prompts and the further context for
+`ar-148`. The owner identified usability in `ar-141`; feedback retains it
+alongside the more specific concern, interpretability. The owner requested
+two functional contrasts: software rejection of criminal case files for
+`ar-147`, and developer controls for synthetic reruns and intermediate-result
+inspection for `ar-148`. They were initially saved only in feedback. After the
+owner clarified that these were added questions, they were also saved as
+standalone approved items `ar-153` and `ar-154`. The latter explains that
+removing a numeric measure alone does not make a quality requirement functional.
+
+Question `ar-148` progresses from a clerk’s selective rerun capability to
+developer testability under synthetic inputs and a 30-minute investigation
+limit. The later stage credits FR as defensible when its developer operations
+are new capabilities. Its quality tags include testability and analysability;
+they do not add it to either focused-practice pool because its opening stage
+accepts FR. Question `ar-141` adds the first selectable interpretability
+example. Other quality additions cover energy per completed survey and
+recognition errors across accent groups. No new taxonomy terms were needed.
+
+Bank version `corpus-154-reviewed` contains 154 approved questions and the two
+separate synthetic draft fixtures. Opening-stage accepted memberships are
+72 QA, 23 TC, 25 BC, and 36 FR. Overlapping accepted labels account for the
+extra memberships. There are nine multi-stage questions, counted once each.
+Difficulty counts are 22 recognition, 43 discrimination, 80 interpretation,
+and 9 contextual reasoning. The next available ID is `ar-155`. No reviewed
+items are disputed or awaiting a wording decision.
+
+The older `CORPUS-REVIEW.md` linked above is absent from this checkout; the
+bank and mapping inventory supplied the coverage baseline. The owner requested
+that checks wait until the batch ends, then narrowed verification to content
+validation and bundle compilation. Full application and browser tests are not
+part of the final batch verification or PR preparation, as requested by the owner.
+
+Final verification passed with the pinned Node and pnpm versions:
+`pnpm content:validate` validated 156 records (154 approved questions and two
+synthetic drafts), and `pnpm --silent content:build` compiled the approved
+bundle. Comparison with the 140-question baseline confirmed exactly fourteen
+additions, with all prior questions and the taxonomy preserved. The five edited
+files were formatted with Prettier, and `git diff --check` passed.
 
 ## Target mix
 
@@ -188,7 +237,7 @@ Computational reproducibility concerns equivalent results under specified data, 
 
 For each question, record the specific concern, relevant broad family or families, and the scenario-based reason for the mapping. Keep FR/QA classification separate from the choice of QA family. SEI scenario-based practice supports resolving the stimulus, conditions, and desired response before debating the quality name. [Quality Attribute Workshop](https://www.sei.cmu.edu/library/quality-attribute-workshop-collection/).
 
-Bank version `corpus-100-quality-mappings` applies these decisions through taxonomy version 2. The [complete question inventory and vocabulary](QA-MAPPINGS.md) now records all 140 questions, the definitions of the 56 quality terms, and current focused-practice coverage. The current bank uses taxonomy version 4. The existing opening-stage filter determines which tagged questions appear in each subtype pool.
+Bank version `corpus-100-quality-mappings` applies these decisions through taxonomy version 2. The [complete question inventory and vocabulary](QA-MAPPINGS.md) now records all 154 questions, the definitions of the 56 quality terms, and current focused-practice coverage. The current bank uses taxonomy version 4. The existing opening-stage filter determines which tagged questions appear in each subtype pool.
 
 ## Software quality coverage
 
