@@ -41,6 +41,32 @@ particular, moving a requirement to another domain does not establish
 independent transfer, and removing a measure does not change QA into FR.
 Unselected examples remain available in feedback and in the inventory.
 
+## Inclusion recommendations
+
+The inventory now has `include_recommendation` and `recommendation_reason`
+columns. These record the assistant’s current assessment of adding a standalone
+drill; they do not record owner approval. The earlier `disposition` column
+preserves the mining result and shortlist priority.
+
+| Recommendation | Meaning                                                                                            | Rows |
+| -------------- | -------------------------------------------------------------------------------------------------- | ---: |
+| `include`      | Worth adding after owner review; use the refined wording where the reason refers to S1 through S8. |   16 |
+| `revise`       | Clarify the wording, classification, or architectural connection before deciding.                  |   13 |
+| `skip`         | Keep as feedback, reuse the existing drill, or respect the recorded rejection.                     |  349 |
+
+The sixteen recommendations include the eight priority drafts below and eight
+further examples. The additional cases cover dependency-response replay,
+automatic request assignment, gateway propagation time, confidentiality in
+diagnostic logs, payment interoperability, outage-alert timeliness, measurement
+under voltage variation, and recognition of worn labels. Each has its own
+reason in the inventory. They are not additional approved bank records.
+
+An `include` recommendation does not establish independent transfer. A `skip`
+recommendation applies to the current wording and coverage; it does not make
+the example invalid as feedback. Keep owner decisions in a separate
+`owner_review` column. For S1 through S8, review the refined statements below because
+the inventory preserves their original feedback wording.
+
 ## Priorities
 
 The bank has 26 TC, 27 BC, 38 FR, and 74 QA questions by first accepted opening
@@ -237,7 +263,10 @@ The rejected wording is retained in the inventory with its rejection recorded.
 
 `pnpm content:validate` passed for 167 bank records, and
 `pnpm --silent content:build` produced a bundle byte-identical to the prior
-165-question bundle. Markdown formatting and `git diff --check` passed. No
+165-question bundle during the mining pass. The inclusion-column update
+preserves every prior inventory field, all 378 rows, and all 382 source
+occurrences. Every row has a recommendation and reason. The bank file is
+unchanged. Markdown formatting and `git diff --check` passed. No
 application or browser suite was run for these authoring documents. The one-off
 extraction and reconciliation scripts remain outside the repository; this
 change adds review records rather than authoring software.
