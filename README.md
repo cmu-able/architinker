@@ -45,13 +45,14 @@ Run `pnpm dev`, open Driver’s Ed, choose your practice mode and length, and se
 Sessions and committed answers save in IndexedDB on this browser. Reload restores
 the saved question, feedback, or summary, including contextual stages and session
 extensions. Progress is device-local; wait for a completed save before closing
-the page. **Local progress** on session selection and summaries explains browser
-storage limitations and offers a confirmed reset. Failed saves show a warning
-and retry action; practice remains available.
+the page. The **?** help button opens answer guidance, the current adaptive
+question’s selection reason, and saved-progress information. Reset is available
+there from session selection and summaries. Failed saves show a warning and
+retry action on the practice screen; practice remains available.
 
 For offline practice, run `pnpm build` and `pnpm --filter @architinker/learner preview`.
-Wait for **Offline practice is ready on this browser** on home or session
-selection, then disconnect and reload. The Vite development server does not
+Open **App & offline settings** on home or session selection and wait for
+offline practice to be ready, then disconnect and reload. The Vite development server does not
 register a service worker. New app versions wait while a session is active;
 **Update app** appears on home or after stopping/finishing and saving a session.
 See the [M3 review guide](docs/m3-review.md) for the demo and limitations.

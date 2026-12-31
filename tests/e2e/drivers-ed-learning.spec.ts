@@ -111,13 +111,17 @@ test("home and session summaries explain concept mastery without gating practice
   ).toBeVisible();
   await page.getByLabel("Practice mode").selectOption("adaptive-preview");
   await page.getByRole("button", { name: /^Start / }).click();
-  await page.getByText("Why this question?", { exact: true }).click();
+  await page.getByRole("button", { name: "Help", exact: true }).click();
+  const help = page.getByRole("dialog", {
+    name: "Driver’s Ed help",
+    exact: true,
+  });
   await expect(
-    page
-      .getByRole("group")
-      .filter({ has: page.getByText("Why this question?", { exact: true }) })
+    help
+      .getByRole("region", { name: "About this question" })
       .getByRole("paragraph"),
-  ).toBeVisible();
+  ).not.toBeEmpty();
+  await help.getByRole("button", { name: "Close help", exact: true }).click();
   await page
     .getByRole("button", { name: "Technical constraint", exact: true })
     .click();

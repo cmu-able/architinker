@@ -26,8 +26,8 @@ Use the helpers in `tests/e2e/learner-ui.ts` when waiting for saves or offline
 readiness. They read named status elements and their rendered state:
 `data-save-state` is `saving`, `saved`, or `failed`; `data-offline-state` is
 `preparing`, `ready`, or `unavailable`. These attributes reflect the same state
-as the visible message. Save failures must also remain visible. A collapsed
-settings disclosure must not prevent a test from waiting for a completed save.
+as the visible message. Save failures must also remain visible. A closed help
+dialog or collapsed settings must not prevent a test from waiting for a completed save.
 Reload and offline tests still verify that the saved session or cached page
 actually works; a status attribute alone does not prove persistence.
 

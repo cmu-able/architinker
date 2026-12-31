@@ -1,5 +1,38 @@
 # Milestone status
 
+## Practice help dialog — awaiting owner review
+
+The owner requested a single **?** help control on 2026-12-31. Driver’s Ed now
+keeps answer guidance, adaptive question-selection explanations, and progress
+information in one modal dialog. The practice screen no longer shows **Why this
+question?**, **Local progress**, **How to answer**, or the first-question input
+hint. Directional answer buttons and live swipe previews remain available.
+
+Help opens from the activity’s resource row beside **Quality guide**. It leaves
+the current question, contextual stage, feedback, and URL unchanged. Closing it
+with **Close help** or Escape restores focus to the **?** button. Native modal
+behavior keeps background controls inactive. The humanizer review covered the
+three help sections and related usage notes.
+
+The activity owns the help presentation and state; shell navigation and offline
+lifecycle are unchanged. The existing rendered save-status contract remains
+available to browser tests while help is closed. Save failures and retry actions
+stay visible on the practice screen. Confirmed progress reset remains available
+from session selection, summaries, and unavailable storage. A reset in progress
+keeps help open until it finishes. These are reversible presentation choices
+within approved scope, with no changes to question content or learning policy.
+
+Verification on 2026-12-31: the new browser regression first failed on the
+missing **Help** button. `pnpm check` passed formatting, lint, strict TypeScript,
+architecture boundaries, content validation, all 39 unit/content/architecture
+tests, both builds, and all 286 desktop/mobile Chromium tests. Coverage includes
+hidden support content, unchanged question and feedback, retained adaptive
+explanations, keyboard dismissal and focus restoration, modal background
+inactivity, 44-pixel help targets, saved-session recovery, and confirmed and
+blocked resets. Help screenshots at 320 and 375 pixels and the compact summary
+were visually reviewed. `git diff --check` passed. The existing bundle-size
+advisory remains; physical-device testing is pending.
+
 ## Learner UI cleanup — awaiting owner review
 
 The owner authorized the UI cleanup and a humanizer pass on 2026-12-30.
