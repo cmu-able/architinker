@@ -2,10 +2,9 @@
 
 The owner approved all sixteen inclusion recommendations: the eight priority
 items below and eight further inventory examples. They are saved as `ar-166`
-through `ar-181`. The [thirteen revised candidates](CONTRAST-REVISIONS.md) are
-saved as drafts `ar-182` through `ar-194` and await review. The learner bank now
-contains 181 approved questions and fifteen drafts: thirteen revised candidates
-and the two synthetic fixtures. The next available ID is `ar-195`.
+through `ar-181`. The [thirteen revised candidates](CONTRAST-REVISIONS.md) were also approved,
+with editorial notes applied, as `ar-182` through `ar-194`. The learner bank now
+contains 194 approved questions and two synthetic draft fixtures. The next available ID is `ar-195`.
 
 The inventory results below describe the earlier 165-question mining snapshot.
 They are retained as the provenance for the recommendations. Approval outcomes
@@ -284,14 +283,15 @@ change adds review records rather than authoring software.
 
 ## Bulk approval and revision review
 
-The sixteen approvals now have full approved bank records. The thirteen
-requested revisions have full draft records and are available in
-[CONTRAST-REVISIONS.md](CONTRAST-REVISIONS.md), including their original wording
-and the proposed replacement. They remain excluded from the learner bundle.
+The sixteen approvals now have full approved bank records. The thirteen requested revisions were subsequently approved on 2026-12-31.
+Their approved records and the applied wording notes are available in
+[CONTRAST-REVISIONS.md](CONTRAST-REVISIONS.md). All twenty-nine additions are
+included in the learner bundle.
 
 In the inventory, `owner_review` records `approved` for the sixteen additions
-and `pending_revision_review` for the thirteen revisions. `bank_question_id`,
+and, following the second review, for all thirteen revisions. `bank_question_id`,
 `review_statement`, `review_category`, and `revision_note` identify the reviewed
 version. Original source statements, source categories, recommendations, and
-mining dispositions remain intact. Approve a revision using its new wording and
-category, rather than its historical source label.
+mining dispositions remain intact. The approved wording and category take precedence over the historical source
+label. Original recommendations remain as the assessment of the source wording;
+`owner_review` records the subsequent decision on the final revision.

@@ -1,6 +1,6 @@
-# Quality mappings for the 181-question corpus
+# Quality mappings for the 194-question corpus
 
-Bank version `corpus-181-contrast-approved` uses taxonomy version 4. All 181 approved questions were reviewed. The 91 questions with an accepted or defensible QA reading have tags, and the other 90 have an empty quality-tag list. A technology mandate motivated by security or a feature supporting auditability remains classified and tagged according to what its requirement expresses.
+Bank version `corpus-194-reviewed` uses taxonomy version 4. All 194 approved questions were reviewed. The 94 questions with an accepted or defensible QA reading have tags, and the other 100 have an empty quality-tag list. A technology mandate motivated by security or a feature supporting auditability remains classified and tagged according to what its requirement expresses.
 
 ## Mapping rules
 
@@ -199,6 +199,19 @@ Questions `ar-039`, `ar-050`, `ar-051`, and `ar-148` have a QA reading only in a
 | `ar-179` | initial (accepted)                             | `robustness`, `accuracy`                                                        |
 | `ar-180` | —                                              | —                                                                               |
 | `ar-181` | —                                              | —                                                                               |
+| `ar-182` | —                                              | —                                                                               |
+| `ar-183` | initial (accepted)                             | `availability`, `recoverability`, `reliability`                                 |
+| `ar-184` | —                                              | —                                                                               |
+| `ar-185` | —                                              | —                                                                               |
+| `ar-186` | —                                              | —                                                                               |
+| `ar-187` | —                                              | —                                                                               |
+| `ar-188` | —                                              | —                                                                               |
+| `ar-189` | initial (accepted)                             | `interpretability`, `usability`                                                 |
+| `ar-190` | initial (accepted)                             | `data-consistency`, `data-quality`, `functional-correctness`                    |
+| `ar-191` | —                                              | —                                                                               |
+| `ar-192` | —                                              | —                                                                               |
+| `ar-193` | —                                              | —                                                                               |
+| `ar-194` | —                                              | —                                                                               |
 
 ## Vocabulary and focused-practice coverage
 
@@ -207,12 +220,12 @@ The counts below are questions selectable by each tag under the current opening-
 | Tag                        | Definition                                                                                                          | Selectable questions |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------: |
 | `performance`              | Timing, throughput, or resource use for a specified operation or workload.                                          |                   14 |
-| `availability`             | Readiness to provide the required service when needed.                                                              |                    4 |
-| `reliability`              | Continued required behavior over time and under specified operating or failure conditions.                          |                    8 |
+| `availability`             | Readiness to provide the required service when needed.                                                              |                    5 |
+| `reliability`              | Continued required behavior over time and under specified operating or failure conditions.                          |                    9 |
 | `security`                 | Protection against unauthorized access, modification, or disruption.                                                |                   11 |
 | `confidentiality`          | Information remains accessible only to its intended authorized audience.                                            |                    6 |
 | `authorization`            | Access to actions or resources follows the currently applicable permissions.                                        |                    2 |
-| `usability`                | Effectiveness and ease of use for intended users.                                                                   |                    6 |
+| `usability`                | Effectiveness and ease of use for intended users.                                                                   |                    7 |
 | `accessibility`            | Intended users, including people using assistive technology, can use the system to achieve their goals.             |                    2 |
 | `modifiability`            | Effort, scope, or risk involved in making a system change.                                                          |                    5 |
 | `interoperability`         | Connected systems can exchange and correctly use each other’s information.                                          |                    4 |
@@ -222,20 +235,20 @@ The counts below are questions selectable by each tag under the current opening-
 | `resource-efficiency`      | Resources consumed in delivering a specified amount of useful work.                                                 |                    4 |
 | `energy-efficiency`        | Energy consumed in delivering a specified amount of useful work.                                                    |                    2 |
 | `battery-endurance`        | Duration or useful workload a device sustains with its available battery charge.                                    |                    1 |
-| `recoverability`           | Restoration of required service or work state after an interruption.                                                |                    3 |
+| `recoverability`           | Restoration of required service or work state after an interruption.                                                |                    4 |
 | `fault-tolerance`          | Continued required behavior while a fault is present.                                                               |                    2 |
 | `resilience`               | Ability to withstand disruption and restore acceptable service.                                                     |                    1 |
 | `safety`                   | Avoidance or limitation of harm under specified operating conditions.                                               |                    3 |
 | `portability`              | Preservation of required behavior when software moves between execution environments.                               |                    2 |
 | `output-quality`           | Fitness of generated or computed outputs against an agreed outcome criterion.                                       |                    7 |
-| `functional-correctness`   | Results agree with the specified domain rules or reference results.                                                 |                    4 |
+| `functional-correctness`   | Results agree with the specified domain rules or reference results.                                                 |                    5 |
 | `accuracy`                 | Results agree with an independent reference or observed condition.                                                  |                    8 |
 | `grounding`                | Claims are supported by the source material specified for the task.                                                 |                    4 |
 | `confidence-calibration`   | Stated confidence corresponds to observed correctness on the relevant evaluation population.                        |                    1 |
 | `robustness`               | Required output quality or behavior stays acceptable as inputs or operating conditions degrade.                     |                    6 |
 | `fairness`                 | A defined criterion for equitable outcomes or errors holds for the affected populations.                            |                    2 |
 | `error-rate-parity`        | Differences in a specified error rate between defined groups stay within an agreed bound.                           |                    2 |
-| `interpretability`         | The intended audience can understand the meaning or basis of a result in its working context.                       |                    1 |
+| `interpretability`         | The intended audience can understand the meaning or basis of a result in its working context.                       |                    2 |
 | `human-oversight`          | People can identify consequential system errors and exercise the intended review responsibility.                    |                    2 |
 | `auditability`             | Records enable a reviewer to reconstruct actions, decisions, and the information used.                              |                    3 |
 | `decision-traceability`    | A reviewer can establish who or what made a decision and the basis available at that time.                          |                    2 |
@@ -243,9 +256,9 @@ The counts below are questions selectable by each tag under the current opening-
 | `privacy`                  | Personal information is handled within agreed purposes, audiences, and use boundaries.                              |                    5 |
 | `purpose-limitation`       | Information provided for a stated purpose stays within the agreed uses.                                             |                    2 |
 | `deployability`            | Effort, duration, or service impact of releasing a system or content update.                                        |                    4 |
-| `data-quality`             | Information has the accuracy, currentness, or agreement needed for its intended use.                                |                    4 |
+| `data-quality`             | Information has the accuracy, currentness, or agreement needed for its intended use.                                |                    5 |
 | `freshness`                | Information reflects relevant source changes within a delay suitable for its intended use.                          |                    1 |
-| `data-consistency`         | Representations of the same facts agree under the specified consistency and propagation conditions.                 |                    2 |
+| `data-consistency`         | Representations of the same facts agree under the specified consistency and propagation conditions.                 |                    3 |
 | `reproducibility`          | A computation can yield equivalent results again under specified inputs, methods, code, and conditions.             |                    2 |
 | `backward-compatibility`   | Required behavior for earlier data, interfaces, clients, or workflows is preserved through a system change.         |                    2 |
 | `observability`            | System outputs let operators distinguish and diagnose the operating conditions relevant to their task.              |                    2 |

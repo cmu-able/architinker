@@ -8,7 +8,7 @@ The [review of the first 100 questions](CORPUS-REVIEW.md) records requirement co
 
 The [original JSON seed](architecture-question-bank.json) contains 32 questions, eight per classification. All 32 have corresponding lowercase IDs in the [YAML bank](bank.yaml), which is the authoring source for the activity. All 32 seed questions are instructor-approved. Expansion questions `ar-033`–`ar-053` extend the coverage. Two synthetic interaction fixtures sit outside these corpus counts.
 
-The seed’s difficulty mix is eight recognition, twelve discrimination, and twelve interpretation questions. Questions `ar-049`–`ar-051` add multi-stage items for deployability, energy efficiency, and integrability. Questions `ar-052` and `ar-053` use stakeholder wording for responsiveness and AI grounding. The corpus has 181 approved items. The approved learner bank has 82 QA, 28 TC, 29 BC, and 42 FR items by the first accepted opening classification. The ambiguous opening of `ar-049` additionally accepts BC, and `ar-131` additionally accepts FR. Track the wider bank by opening classification and review each contextual stage independently.
+The seed’s difficulty mix is eight recognition, twelve discrimination, and twelve interpretation questions. Questions `ar-049`–`ar-051` add multi-stage items for deployability, energy efficiency, and integrability. Questions `ar-052` and `ar-053` use stakeholder wording for responsiveness and AI grounding. The corpus has 194 approved items. The approved learner bank has 85 QA, 32 TC, 32 BC, and 45 FR items by the first accepted opening classification. The ambiguous opening of `ar-049` additionally accepts BC, and `ar-131` additionally accepts FR. Track the wider bank by opening classification and review each contextual stage independently.
 
 On 2026-12-20 the owner approved `ar-013`, `ar-026`, `ar-034`, `ar-036`, `ar-040`, `ar-041`, `ar-042`, `ar-049`, and `ar-052` for bank version `m1-calibration`. On 2026-12-21 the owner approved `ar-010`, `ar-011`, `ar-012`, `ar-015`, `ar-025`, `ar-027`, `ar-028`, `ar-037`, and `ar-038` for `m1-calibration-2`. The published links resolve within the approved bank. The following connections are recorded for authoring.
 
@@ -213,6 +213,31 @@ Inventory reconciliation matched every approval and draft to its bank ID and
 review wording while preserving prior inventory fields. Formatting and
 `git diff --check` passed. No application or browser suite was run.
 
+## Revised candidates approved: 2026-12-31
+
+The owner approved all thirteen revisions, `ar-182` through `ar-194`.
+Wording notes were resolved as editorial changes before the questions’ first
+approved release. The authority statement uses a direct approval role. The
+budget workflow, spending alert, and label-export statements are shorter while
+preserving their conditions and actors. “Sounder” now reads “audible alarms”
+in learner content. The original notes and final statements are retained in
+the [approval record](CONTRAST-REVISIONS.md).
+
+All twenty-nine decisions from the inclusion round are now recorded as approved
+in the inventory. Original source statements, categories, recommendations, and
+mining dispositions remain intact; review wording and review category record
+the approved versions. The original 181 approved question records, evidence,
+and taxonomy are unchanged. The thirteen initial revisions and evidence
+versions remain at 1. No pending candidate approval remains in this set.
+
+Bank version `corpus-194-reviewed` contains 194 approved questions and two
+synthetic draft fixtures. Opening accepted memberships are 85 QA, 32 TC,
+33 BC, and 46 FR, including the two existing overlapping memberships.
+Difficulty counts are 22 recognition, 59 discrimination, 104 interpretation,
+and 9 contextual reasoning. The approved bank has 203 stages, with nine
+multi-stage questions counted once each. The next available ID is `ar-195`.
+The rejected video-readability drill remains excluded.
+
 ## Target mix
 
 Aim for 400 approved questions, with around 200 requiring a meaningful judgment about context or competing characterizations. The existing difficulty targets still provide a starting allocation. Plan for 80 recognition, 120 discrimination, 120 interpretation, and 80 contextual-reasoning questions. The 80 contextual items and about 120 single-stage items could meet the nuance target. Count nuance independently of difficulty and count a multi-stage question once.
@@ -365,7 +390,7 @@ Computational reproducibility concerns equivalent results under specified data, 
 
 For each question, record the specific concern, relevant broad family or families, and the scenario-based reason for the mapping. Keep FR/QA classification separate from the choice of QA family. SEI scenario-based practice supports resolving the stimulus, conditions, and desired response before debating the quality name. [Quality Attribute Workshop](https://www.sei.cmu.edu/library/quality-attribute-workshop-collection/).
 
-Bank version `corpus-100-quality-mappings` applies these decisions through taxonomy version 2. The [complete question inventory and vocabulary](QA-MAPPINGS.md) now records all 181 questions, the definitions of the 56 quality terms, and current focused-practice coverage. The current bank uses taxonomy version 4. The existing opening-stage filter determines which tagged questions appear in each subtype pool.
+Bank version `corpus-100-quality-mappings` applies these decisions through taxonomy version 2. The [complete question inventory and vocabulary](QA-MAPPINGS.md) now records all 194 questions, the definitions of the 56 quality terms, and current focused-practice coverage. The current bank uses taxonomy version 4. The existing opening-stage filter determines which tagged questions appear in each subtype pool.
 
 ## Software quality coverage
 

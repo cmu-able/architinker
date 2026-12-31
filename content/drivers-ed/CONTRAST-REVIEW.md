@@ -232,3 +232,14 @@ to QA. The inventory records owner decisions separately from recommendations.
 The approved total is now 181. Thirteen new candidate drafts and two synthetic
 fixtures are excluded from the learner bundle. The rejected video-readability
 drill remains excluded. The next available ID is `ar-195`.
+
+## Revised candidates approved: 2026-12-31
+
+The owner approved all thirteen revisions, including the items with wording
+notes. They are now approved as `ar-182` through `ar-194`. The notes were applied
+without changing the reviewed meaning: decision authority is clearer, the two
+budget-related requirements and label-export requirement are shorter, and
+“sounder” is replaced with “audible alarms” in learner content. The
+[approval record](CONTRAST-REVISIONS.md) retains the original notes and final
+wording. The bank now has 194 approved questions and only the two synthetic
+draft fixtures. The rejected video-readability drill remains excluded.

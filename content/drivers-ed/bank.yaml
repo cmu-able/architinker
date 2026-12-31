@@ -1,4 +1,4 @@
-bank_version: corpus-181-contrast-approved
+bank_version: corpus-194-reviewed
 questions:
   - id: synthetic-storage
     revision: 1
@@ -7164,8 +7164,11 @@ questions:
   - id: ar-182
     revision: 1
     evidence_version: 1
-    status: draft
+    status: approved
     change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-31
     difficulty: interpretation
     domain: food-distribution
     concepts:
@@ -7174,7 +7177,7 @@ questions:
     qa_subtypes: []
     stages:
       - id: initial
-        statement: The food bank’s participation agreement reserves decisions to release donations without a recorded use-by date for its designated safety officer.
+        statement: Under the food bank’s participation agreement, only its designated safety officer may approve distribution of donations with no recorded use-by date.
         accepted:
           - BC
         defensible: []
@@ -7197,8 +7200,11 @@ questions:
   - id: ar-183
     revision: 1
     evidence_version: 1
-    status: draft
+    status: approved
     change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-31
     difficulty: interpretation
     domain: workplace-support
     concepts:
@@ -7239,8 +7245,11 @@ questions:
   - id: ar-184
     revision: 1
     evidence_version: 1
-    status: draft
+    status: approved
     change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-31
     difficulty: interpretation
     domain: logistics
     concepts:
@@ -7272,8 +7281,11 @@ questions:
   - id: ar-185
     revision: 1
     evidence_version: 1
-    status: draft
+    status: approved
     change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-31
     difficulty: interpretation
     domain: transport
     concepts:
@@ -7305,8 +7317,11 @@ questions:
   - id: ar-186
     revision: 1
     evidence_version: 1
-    status: draft
+    status: approved
     change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-31
     difficulty: interpretation
     domain: manufacturing
     concepts:
@@ -7320,7 +7335,7 @@ questions:
         defensible: []
         feedback:
           TC:
-            rationale: The statement leaves the tone waveform and sounder-command protocol open.
+            rationale: The statement leaves the tone waveform and protocol for audible alarm commands open.
             misconceptions: []
           BC:
             rationale: The event triggers system behavior. It imposes no staffing or procurement restriction.
@@ -7334,12 +7349,15 @@ questions:
         takeaway: Producing alert outputs is functional; successful interpretation by operators is a quality outcome.
         related_questions:
           - ar-116
-        architectural_significance: Event producers, the alert service, and sounders need compatible event meanings and routing.
+        architectural_significance: Event producers, the alert service, and audible alarms need compatible event meanings and routing.
   - id: ar-187
     revision: 1
     evidence_version: 1
-    status: draft
+    status: approved
     change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-31
     difficulty: interpretation
     domain: workplace-support
     concepts:
@@ -7348,7 +7366,7 @@ questions:
     qa_subtypes: []
     stages:
       - id: initial
-        statement: The portfolio service must let a project manager submit a revised development budget for finance approval, while keeping the currently approved budget active until finance accepts the revision.
+        statement: The portfolio service must let project managers submit development budget revisions to finance. The approved budget stays active until finance approves a replacement.
         accepted:
           - FR
         defensible: []
@@ -7372,8 +7390,11 @@ questions:
   - id: ar-188
     revision: 1
     evidence_version: 1
-    status: draft
+    status: approved
     change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-31
     difficulty: interpretation
     domain: logistics
     concepts:
@@ -7382,7 +7403,7 @@ questions:
     qa_subtypes: []
     stages:
       - id: initial
-        statement: The tracking platform must let its administrator set a monthly spending threshold and send the on-call owner an alert when accrued infrastructure charges cross it.
+        statement: The tracking platform must let its administrator set a monthly charge threshold and alert the on-call owner when accrued infrastructure charges exceed it.
         accepted:
           - FR
         defensible: []
@@ -7406,8 +7427,11 @@ questions:
   - id: ar-189
     revision: 1
     evidence_version: 1
-    status: draft
+    status: approved
     change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-31
     difficulty: interpretation
     domain: insurance
     concepts:
@@ -7446,8 +7470,11 @@ questions:
   - id: ar-190
     revision: 1
     evidence_version: 1
-    status: draft
+    status: approved
     change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-31
     difficulty: interpretation
     domain: public-services
     concepts:
@@ -7459,7 +7486,7 @@ questions:
       - functional-correctness
     stages:
       - id: initial
-        statement: For inquiries whose final labels have been approved by policy reviewers, the annotation platform’s training-data export must preserve those approved labels, even when annotators continue revising their working copies.
+        statement: The annotation platform must preserve policy reviewers’ approved inquiry labels in training-data exports while annotators edit working copies.
         accepted:
           - QA
         defensible:
@@ -7487,8 +7514,11 @@ questions:
   - id: ar-191
     revision: 1
     evidence_version: 1
-    status: draft
+    status: approved
     change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-31
     difficulty: interpretation
     domain: manufacturing
     concepts:
@@ -7497,13 +7527,13 @@ questions:
     qa_subtypes: []
     stages:
       - id: initial
-        statement: The alert service must encode sounder commands using the plant’s AlarmLink-2 binary message protocol.
+        statement: The alert service must send commands to the plant’s audible alarms using the AlarmLink-2 binary protocol.
         accepted:
           - TC
         defensible: []
         feedback:
           TC:
-            rationale: The named protocol fixes the command representation used at the sounder interface.
+            rationale: The named protocol fixes the command representation used at the interface to the audible alarms.
             misconceptions: []
           BC:
             rationale: The plant supplies the protocol mandate, but its direct restriction is technical.
@@ -7517,12 +7547,15 @@ questions:
         takeaway: A required machine interface is a technical constraint; audible behavior and its effectiveness are separate concerns.
         related_questions:
           - ar-116
-        architectural_significance: The alert service and sounder controller must implement the same binary interface.
+        architectural_significance: The alert service and alarm hardware must implement the same binary interface.
   - id: ar-192
     revision: 1
     evidence_version: 1
-    status: draft
+    status: approved
     change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-31
     difficulty: interpretation
     domain: environmental-research
     concepts:
@@ -7555,8 +7588,11 @@ questions:
   - id: ar-193
     revision: 1
     evidence_version: 1
-    status: draft
+    status: approved
     change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-31
     difficulty: interpretation
     domain: environmental-research
     concepts:
@@ -7589,8 +7625,11 @@ questions:
   - id: ar-194
     revision: 1
     evidence_version: 1
-    status: draft
+    status: approved
     change_kind: initial
+    review:
+      reviewer: ArchiTinker owner
+      date: 2026-12-31
     difficulty: interpretation
     domain: public-services
     concepts:
