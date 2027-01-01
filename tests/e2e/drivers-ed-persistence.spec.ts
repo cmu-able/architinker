@@ -88,7 +88,7 @@ test("learners can reset device-local progress from the summary", async ({
   await startContinuousPractice(page);
   await page.getByRole("button", { name: "Technical constraint" }).click();
   await page.getByRole("button", { name: "Stop session" }).click();
-  await page.getByText("Local progress", { exact: true }).click();
+  await page.getByRole("button", { name: "Help", exact: true }).click();
   await page
     .getByRole("button", { name: "Reset local progress", exact: true })
     .click();
@@ -195,7 +195,7 @@ test("a blocked reset explains how to finish and cannot be canceled", async ({
         request.onerror = () => reject(request.error);
       }),
   );
-  await page.getByText("Local progress", { exact: true }).click();
+  await page.getByRole("button", { name: "Help", exact: true }).click();
   await page
     .getByRole("button", { name: "Reset local progress", exact: true })
     .click();
@@ -243,7 +243,7 @@ test("reload during a drag restores the unanswered question", async ({
     "The reservation system must store bookings in PostgreSQL.",
   );
   await expect(page.getByRole("region", { name: "Feedback" })).toBeHidden();
-  await expect(question.getByRole("status")).toContainText("Swipe the card");
+  await expect(question.getByRole("status")).toBeEmpty();
 });
 
 test("focused choices and session length survive reload", async ({ page }) => {

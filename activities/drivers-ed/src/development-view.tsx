@@ -385,7 +385,8 @@ function PracticeView({
   const previousSessionLength = useRef<number>(undefined);
   const swipeStart = useRef<SwipeStart>(null);
   const [swipePreview, setSwipePreview] = useState<Category>();
-  const [hasAnswered, setHasAnswered] = useState(false);
+  const helpDialog = useRef<HTMLDialogElement>(null);
+  const helpTrigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (
@@ -416,7 +417,6 @@ function PracticeView({
 
   function commitAnswer(category: Category) {
     clearSwipe();
-    setHasAnswered(true);
     setPractice((current) =>
       current.index === index &&
       current.stageIndex === stageIndex &&
@@ -891,9 +891,7 @@ function PracticeView({
                 >
                   {swipePreview
                     ? `Release to select ${categoryLabels[swipePreview]}.`
-                    : !hasAnswered
-                      ? "Swipe the card, use the arrow keys, or choose an answer button."
-                      : ""}
+                    : ""}
                 </p>
               </div>
             </section>
@@ -914,15 +912,6 @@ function PracticeView({
             </button>
           ))}
         </div>
-      )}
-      {stage && mode === "adaptive-preview" && question && (
-        <details className="drivers-ed-recommendation" inert={resetting}>
-          <summary>Why this question?</summary>
-          <p>
-            {learning.recommendations[question.id]?.text ??
-              "This question was restored from an earlier session; its position is preserved."}
-          </p>
-        </details>
       )}
       {phase === "complete" && (
         <section
@@ -982,14 +971,6 @@ function PracticeView({
         </section>
       )}
       <div className="drivers-ed-resources">
-        {stage && hasAnswered && (
-          <details className="drivers-ed-answer-help">
-            <summary>How to answer</summary>
-            <p>
-              Swipe the card, use the arrow keys, or choose an answer button.
-            </p>
-          </details>
-        )}
         {reference && (
           <>
             <button
@@ -1012,76 +993,143 @@ function PracticeView({
             )}
           </>
         )}
-        <details className="drivers-ed-local-settings">
-          <summary>Local progress</summary>
-          {saveStatus !== "failed" && (
-            <p
-              role="status"
-              aria-label="Progress save status"
-              data-save-state={saveStatus}
+        <button
+          className="drivers-ed-help-trigger"
+          type="button"
+          aria-label="Help"
+          aria-haspopup="dialog"
+          title="Help"
+          ref={helpTrigger}
+          onClick={() => helpDialog.current?.showModal()}
+        >
+          <span aria-hidden="true">?</span>
+        </button>
+        <dialog
+          ref={helpDialog}
+          className="drivers-ed-help-dialog"
+          aria-label="Driver’s Ed help"
+          onCancel={(event) => {
+            if (resetting) event.preventDefault();
+          }}
+          onClose={() => {
+            setConfirmReset(false);
+            helpTrigger.current?.focus();
+          }}
+        >
+          <div className="drivers-ed-help-header">
+            <h2>Help</h2>
+            <button
+              type="button"
+              autoFocus
+              disabled={resetting}
+              onClick={() => helpDialog.current?.close()}
             >
-              {saveStatus === "saved"
-                ? "Your progress is saved in this browser."
-                : "Saving progress…"}
+              Close help
+            </button>
+          </div>
+          <section aria-labelledby="drivers-ed-answer-help-title">
+            <h3 id="drivers-ed-answer-help-title">Answering questions</h3>
+            <p>
+              Swiping, an arrow key, or an answer button submits your answer.
+              Feedback stays open until you continue.
             </p>
+            <dl className="drivers-ed-help-directions">
+              <dt>Up</dt>
+              <dd>Business constraint</dd>
+              <dt>Down</dt>
+              <dd>Technical constraint</dd>
+              <dt>Left</dt>
+              <dd>Functional requirement</dd>
+              <dt>Right</dt>
+              <dd>Quality attribute</dd>
+            </dl>
+          </section>
+          {stage && mode === "adaptive-preview" && question && (
+            <section aria-labelledby="drivers-ed-selection-help-title">
+              <h3 id="drivers-ed-selection-help-title">About this question</h3>
+              <p>
+                {learning.recommendations[question.id]?.text ??
+                  "Continuing your saved session."}
+              </p>
+            </section>
           )}
-          <p>
-            Your progress stays in this browser only. Clearing browser data or
-            running low on storage may erase it.
-          </p>
-          {(sessionLength === undefined ||
-            phase === "complete" ||
-            storageUnavailable) &&
-            (confirmReset ? (
-              <div>
-                <p>
-                  Delete all saved Driver’s Ed sessions and answers on this
-                  browser?
-                </p>
-                <button
-                  type="button"
-                  disabled={resetting}
-                  onClick={async () => {
-                    setResetting(true);
-                    setResetError(false);
-                    try {
-                      await onReset(() => setResetBlocked(true));
-                    } catch {
-                      setResetError(true);
-                      setResetBlocked(false);
-                      setResetting(false);
-                    }
-                  }}
-                >
-                  Delete local progress
+          <section aria-labelledby="drivers-ed-progress-help-title">
+            <h3 id="drivers-ed-progress-help-title">Your progress</h3>
+            {saveStatus === "failed" && (
+              <p>
+                Progress could not be saved. Keep this tab open to avoid losing
+                your answers.
+              </p>
+            )}
+            {saveStatus !== "failed" && (
+              <p
+                role="status"
+                aria-label="Progress save status"
+                data-save-state={saveStatus}
+              >
+                {saveStatus === "saved"
+                  ? "Your progress is saved in this browser."
+                  : "Saving progress…"}
+              </p>
+            )}
+            <p>
+              Your progress stays in this browser only. Clearing browser data or
+              running low on storage may erase it.
+            </p>
+            {(sessionLength === undefined ||
+              phase === "complete" ||
+              storageUnavailable) &&
+              (confirmReset ? (
+                <div>
+                  <p>
+                    Delete all saved Driver’s Ed sessions and answers on this
+                    browser?
+                  </p>
+                  <button
+                    type="button"
+                    disabled={resetting}
+                    onClick={async () => {
+                      setResetting(true);
+                      setResetError(false);
+                      try {
+                        await onReset(() => setResetBlocked(true));
+                      } catch {
+                        setResetError(true);
+                        setResetBlocked(false);
+                        setResetting(false);
+                      }
+                    }}
+                  >
+                    Delete local progress
+                  </button>
+                  <button
+                    type="button"
+                    disabled={resetting}
+                    onClick={() => setConfirmReset(false)}
+                  >
+                    Keep progress
+                  </button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setConfirmReset(true)}>
+                  Reset local progress
                 </button>
-                <button
-                  type="button"
-                  disabled={resetting}
-                  onClick={() => setConfirmReset(false)}
-                >
-                  Keep progress
-                </button>
-              </div>
-            ) : (
-              <button type="button" onClick={() => setConfirmReset(true)}>
-                Reset local progress
-              </button>
-            ))}
-          {resetting && (
-            <p role="status">
-              {resetBlocked
-                ? "Close other ArchiTinker tabs to finish deleting local progress."
-                : "Deleting local progress…"}
-            </p>
-          )}
-          {resetError && (
-            <p role="alert">
-              Local progress could not be deleted. Try again when browser
-              storage is available.
-            </p>
-          )}
-        </details>
+              ))}
+            {resetting && (
+              <p role="status">
+                {resetBlocked
+                  ? "Close other ArchiTinker tabs to finish deleting local progress."
+                  : "Deleting local progress…"}
+              </p>
+            )}
+            {resetError && (
+              <p role="alert">
+                Local progress could not be deleted. Try again when browser
+                storage is available.
+              </p>
+            )}
+          </section>
+        </dialog>
       </div>
     </div>
   );

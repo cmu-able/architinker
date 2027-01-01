@@ -32,7 +32,7 @@ advance to cancellation, answer, reload, and use **Reveal context**. A reload
 during a drag restores the unanswered question. A contextual item still counts
 once, and future context stays hidden until explicitly revealed.
 
-On session selection or a summary, expand **Local progress** to read the storage
+On session selection or a summary, open **?** help to read the storage
 limitations and try **Reset local progress**. **Keep progress** cancels;
 **Delete local progress** removes this activity's saved sessions and attempts.
 Choosing another session keeps history.
@@ -40,7 +40,7 @@ Choosing another session keeps history.
 ## Demonstrate offline practice
 
 Run `pnpm build` and `pnpm --filter @architinker/learner preview`. Open the preview
-URL and wait for **Offline practice is ready on this browser**. Start, answer,
+URL, open **App & offline settings**, and wait for offline readiness. Start, answer,
 wait for the local save to finish, disconnect, and reload. Feedback, advancement,
 new answers, session summaries, and resume use the cached app without a backend.
 The development server intentionally does not register a service worker. Expand

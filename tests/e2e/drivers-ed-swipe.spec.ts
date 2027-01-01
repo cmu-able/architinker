@@ -78,8 +78,6 @@ test("short, diagonal, and interrupted drags leave the question ready", async ({
   const question = page.getByRole("region", { name: "Question" });
   const preview = question.getByRole("status");
   const feedback = page.getByRole("region", { name: "Feedback" });
-  const instructions =
-    "Swipe the card, use the arrow keys, or choose an answer button.";
 
   for (const [dx, dy, end] of [
     [24, 0, "touchEnd"],
@@ -96,9 +94,7 @@ test("short, diagonal, and interrupted drags leave the question ready", async ({
       touchPoints: [{ x: start.x + dx, y: start.y + dy }],
     });
     await expect(preview).toHaveText(
-      end === "touchCancel"
-        ? "Release to select Business constraint."
-        : instructions,
+      end === "touchCancel" ? "Release to select Business constraint." : "",
     );
     await input.send("Input.dispatchTouchEvent", {
       type: end,
@@ -106,7 +102,7 @@ test("short, diagonal, and interrupted drags leave the question ready", async ({
     });
 
     await expect(feedback).toBeHidden();
-    await expect(preview).toHaveText(instructions);
+    await expect(preview).toBeEmpty();
   }
 
   const { x, y } = await cardCenter(question);
