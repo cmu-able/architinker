@@ -14,7 +14,7 @@ test("one help button keeps instructions and progress off the practice screen", 
   await waitForProgressSaved(page);
   const help = page.getByRole("button", { name: "Help", exact: true });
   const dialog = page.getByRole("dialog", {
-    name: "Driver’s Ed help",
+    name: "Drivers Ed help",
     exact: true,
   });
   await expect(help).toHaveCount(1);
@@ -65,7 +65,7 @@ test("adaptive selection explanations live in help without changing the question
   ).toBeHidden();
   await page.getByRole("button", { name: "Help", exact: true }).click();
   const explanation = page
-    .getByRole("dialog", { name: "Driver’s Ed help", exact: true })
+    .getByRole("dialog", { name: "Drivers Ed help", exact: true })
     .getByRole("region", { name: "About this question" });
   await expect(explanation.getByRole("paragraph")).not.toBeEmpty();
   await page.keyboard.press("Escape");
@@ -81,7 +81,7 @@ test("the guide uses numbered examples and keeps caveats in About", async ({
     "http://127.0.0.1:4175/#/activities/drivers-ed/qualities/performance",
   );
   await expect(
-    page.getByText("Driver’s Ed · Reference", { exact: true }),
+    page.getByText("Drivers Ed · Reference", { exact: true }),
   ).toHaveCount(0);
   await expect(
     page.getByText("Synthetic example; agree targets with stakeholders.", {
@@ -118,7 +118,7 @@ for (const width of [320, 375]) {
     expect(target.height).toBeGreaterThanOrEqual(44);
     await help.click();
     const dialog = page.getByRole("dialog", {
-      name: "Driver’s Ed help",
+      name: "Drivers Ed help",
       exact: true,
     });
     await expect(

@@ -20,7 +20,7 @@ function loadPreviewBank(bankPath: string, taxonomyPath: string) {
     (id) => {
       const question = bank.questions.find((question) => question.id === id);
       if (!question)
-        throw new Error(`Missing Driver’s Ed preview question for ${id}.`);
+        throw new Error(`Missing Drivers Ed preview question for ${id}.`);
       return question;
     },
   );
@@ -120,7 +120,7 @@ export default defineConfig(({ mode, isPreview, command }) => {
     guide = guidedDistinctionsV1.flatMap((id) => {
       const concept = bundle.taxonomy.concepts[id];
       if (!concept)
-        throw new Error(`Unknown Driver’s Ed guided distinction: ${id}.`);
+        throw new Error(`Unknown Drivers Ed guided distinction: ${id}.`);
       return questions.some((question) => question.concepts.includes(id))
         ? [{ id, definition: concept.definition }]
         : [];
@@ -147,7 +147,7 @@ export default defineConfig(({ mode, isPreview, command }) => {
           id: "./",
           name: "ArchiTinker",
           short_name: "ArchiTinker",
-          description: "Software architecture practice with Driver’s Ed.",
+          description: "Software architecture practice with Drivers Ed.",
           start_url: "./",
           scope: "./",
           display: "standalone",

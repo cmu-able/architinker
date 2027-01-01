@@ -116,6 +116,7 @@ type PracticeProps = {
   bankVersion?: string;
   onUpdateSafetyChange?: (safe: boolean) => void;
   reference?: QualityGuideContent;
+  qualityGuideIconSrc?: string;
   initialQualityFocus?: string;
 };
 
@@ -198,6 +199,7 @@ function PracticeView({
   focusAfterReset,
   onUpdateSafetyChange,
   reference,
+  qualityGuideIconSrc,
   initialQualityFocus,
 }: PracticeProps & {
   initial: SavedSession | null;
@@ -385,8 +387,36 @@ function PracticeView({
   const previousSessionLength = useRef<number>(undefined);
   const swipeStart = useRef<SwipeStart>(null);
   const [swipePreview, setSwipePreview] = useState<Category>();
+  const statementContent = useRef<HTMLDivElement>(null);
+  const [questionScrollable, setQuestionScrollable] = useState(false);
+  const [cardTurns, setCardTurns] = useState(
+    initial?.practice.phase === "feedback" ? 1 : 0,
+  );
+  const showAnswer = answer !== undefined && Math.abs(cardTurns % 2) === 1;
+  const flipSurface = useRef<HTMLDivElement>(null);
+  const reviewSwipeStart = useRef<SwipeStart>(null);
   const helpDialog = useRef<HTMLDialogElement>(null);
   const helpTrigger = useRef<HTMLButtonElement>(null);
+  const progressDialog = useRef<HTMLDialogElement>(null);
+  const progressTrigger = useRef<HTMLButtonElement>(null);
+  const [progressOpen, setProgressOpen] = useState(false);
+
+  useEffect(() => {
+    const content = statementContent.current;
+    const face = content?.parentElement;
+    if (!content || !face) return;
+    const update = () =>
+      setQuestionScrollable(face.scrollHeight > face.clientHeight + 1);
+    const observer = new ResizeObserver(update);
+    observer.observe(content);
+    observer.observe(face);
+    update();
+    return () => observer.disconnect();
+  }, [stage, answer]);
+
+  useEffect(() => {
+    if (progressOpen) progressDialog.current?.showModal();
+  }, [progressOpen]);
 
   useEffect(() => {
     if (
@@ -396,7 +426,7 @@ function PracticeView({
     )
       card.current?.focus();
     previousSessionLength.current = sessionLength;
-  }, [phase, index, stageIndex, sessionLength, focusAfterReset]);
+  }, [phase, index, stageIndex, sessionLength, focusAfterReset, cardTurns]);
 
   useEffect(() => {
     onUpdateSafetyChange?.(
@@ -413,10 +443,14 @@ function PracticeView({
     card.current?.removeAttribute("data-dragging");
     card.current?.style.removeProperty("--swipe-x");
     card.current?.style.removeProperty("--swipe-y");
+    card.current?.style.removeProperty("--swipe-rotate-x");
+    card.current?.style.removeProperty("--swipe-rotate-y");
+    card.current?.style.removeProperty("--swipe-rotate-z");
   }
 
   function commitAnswer(category: Category) {
     clearSwipe();
+    setCardTurns(category === "FR" || category === "BC" ? -1 : 1);
     setPractice((current) =>
       current.index === index &&
       current.stageIndex === stageIndex &&
@@ -439,9 +473,32 @@ function PracticeView({
     const start = swipeStart.current;
     if (start?.pointerId !== event.pointerId) return;
 
+    if (
+      questionScrollable &&
+      event.pointerType === "touch" &&
+      Math.abs(event.clientY - start.clientY) >
+        Math.abs(event.clientX - start.clientX) * minimumAxisRatio
+    ) {
+      clearSwipe();
+      return;
+    }
+
     const { style } = event.currentTarget;
     style.setProperty("--swipe-x", `${event.clientX - start.clientX}px`);
     style.setProperty("--swipe-y", `${event.clientY - start.clientY}px`);
+    const clampTilt = (angle: number) => Math.max(-12, Math.min(12, angle));
+    style.setProperty(
+      "--swipe-rotate-x",
+      `${clampTilt((start.clientY - event.clientY) / 24)}deg`,
+    );
+    style.setProperty(
+      "--swipe-rotate-y",
+      `${clampTilt((event.clientX - start.clientX) / 24)}deg`,
+    );
+    style.setProperty(
+      "--swipe-rotate-z",
+      `${clampTilt((event.clientX - start.clientX) / 48)}deg`,
+    );
     setSwipePreview(swipeCategory(start, event));
   }
 
@@ -450,12 +507,77 @@ function PracticeView({
     if (start?.pointerId !== event.pointerId) return;
 
     const category = swipeCategory(start, event);
+    if (
+      questionScrollable &&
+      event.pointerType === "touch" &&
+      (category === "BC" || category === "TC")
+    ) {
+      clearSwipe();
+      return;
+    }
     if (category) commitAnswer(category);
     else clearSwipe();
   }
 
   function cancelSwipe(event: PointerEvent<HTMLElement>) {
     if (swipeStart.current?.pointerId === event.pointerId) clearSwipe();
+  }
+
+  function clearReviewSwipe() {
+    reviewSwipeStart.current = null;
+    flipSurface.current?.style.removeProperty("--review-drag");
+    flipSurface.current?.removeAttribute("data-reviewing");
+  }
+
+  function flipCard(direction = 1) {
+    if (answer === undefined) return;
+    clearReviewSwipe();
+    setCardTurns((turns) => turns + direction);
+  }
+
+  function startReviewSwipe(event: PointerEvent<HTMLElement>) {
+    if (!event.isPrimary || event.button !== 0 || reviewSwipeStart.current)
+      return;
+    if (
+      event.target instanceof Element &&
+      event.target.closest("button, a, input, select, textarea, summary")
+    )
+      return;
+    const { pointerId, clientX, clientY } = event;
+    reviewSwipeStart.current = { pointerId, clientX, clientY };
+    event.currentTarget.setPointerCapture(pointerId);
+  }
+
+  function previewReviewSwipe(event: PointerEvent<HTMLElement>) {
+    const start = reviewSwipeStart.current;
+    if (start?.pointerId !== event.pointerId) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    if (Math.abs(dx) < Math.abs(dy) * minimumAxisRatio) return;
+    flipSurface.current?.setAttribute("data-reviewing", "true");
+    flipSurface.current?.style.setProperty(
+      "--review-drag",
+      `${Math.max(-16, Math.min(16, dx / 8))}deg`,
+    );
+  }
+
+  function finishReviewSwipe(event: PointerEvent<HTMLElement>) {
+    const start = reviewSwipeStart.current;
+    if (start?.pointerId !== event.pointerId) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    clearReviewSwipe();
+    if (
+      Math.abs(dx) >= minimumSwipeDistance &&
+      Math.abs(dx) >= Math.abs(dy) * minimumAxisRatio
+    ) {
+      flipCard(dx < 0 ? -1 : 1);
+    }
+  }
+
+  function cancelReviewSwipe(event: PointerEvent<HTMLElement>) {
+    if (reviewSwipeStart.current?.pointerId === event.pointerId)
+      clearReviewSwipe();
   }
 
   function handleArrowKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -515,6 +637,8 @@ function PracticeView({
   }
 
   function advance(stop = false) {
+    clearReviewSwipe();
+    setCardTurns(0);
     if (phase === "feedback" && !hasNextStage && !stop)
       prepareAdaptive(index + 1);
     setPractice((current) => {
@@ -552,6 +676,8 @@ function PracticeView({
   }
 
   function chooseAnotherSession(distinctionId = guided?.id) {
+    clearReviewSwipe();
+    setCardTurns(0);
     setBankVersion(currentBankVersion);
     setGuide(currentGuide);
     setGuidedIndex(
@@ -575,64 +701,66 @@ function PracticeView({
 
   return (
     <div className="drivers-ed">
-      <h1 className="drivers-ed-title">Driver’s Ed</h1>
-      {saveStatus === "failed" && (
-        <p
-          className="drivers-ed-save-status"
-          data-save-state={saveStatus}
-          role="status"
-          aria-label="Progress save status"
-        >
-          Progress could not be saved. Keep this tab open to avoid losing your
-          answers.
-        </p>
-      )}
-      {saveStatus === "failed" && !storageUnavailable && (
-        <button
-          type="button"
-          onClick={() => {
-            setSaveResult(undefined);
-            saveSession(snapshot).then(
-              () => setSaveResult({ snapshot, status: "saved" }),
-              () => setSaveResult({ snapshot, status: "failed" }),
-            );
-          }}
-        >
-          Retry save
-        </button>
-      )}
-      {bankOrder.length === 0 && (
-        <p role="note">Practice is unavailable in this build.</p>
-      )}
-      {historyStatus !== "available" && (
-        <aside
-          className="drivers-ed-history-warning"
-          aria-label="Learning history warning"
-        >
-          <p role="status">
-            Your practice history could not be loaded. Recommendations may miss
-            some of your earlier answers.
+      <h1 className="drivers-ed-title">Drivers Ed</h1>
+      <div className="drivers-ed-notices">
+        {saveStatus === "failed" && (
+          <p
+            className="drivers-ed-save-status"
+            data-save-state={saveStatus}
+            role="status"
+            aria-label="Progress save status"
+          >
+            Progress could not be saved. Keep this tab open to avoid losing your
+            answers.
           </p>
+        )}
+        {saveStatus === "failed" && !storageUnavailable && (
           <button
             type="button"
-            disabled={resetting || historyStatus === "loading"}
             onClick={() => {
-              setHistoryStatus("loading");
-              loadAttempts().then(
-                () => {
-                  setHistory(currentLearningAttempts());
-                  setHistoryStatus("available");
-                },
-                () => setHistoryStatus("unavailable"),
+              setSaveResult(undefined);
+              saveSession(snapshot).then(
+                () => setSaveResult({ snapshot, status: "saved" }),
+                () => setSaveResult({ snapshot, status: "failed" }),
               );
             }}
           >
-            {historyStatus === "loading"
-              ? "Loading history…"
-              : "Retry loading history"}
+            Retry save
           </button>
-        </aside>
-      )}
+        )}
+        {bankOrder.length === 0 && (
+          <p role="note">Practice is unavailable in this build.</p>
+        )}
+        {historyStatus !== "available" && (
+          <aside
+            className="drivers-ed-history-warning"
+            aria-label="Learning history warning"
+          >
+            <p role="status">
+              Your practice history could not be loaded. Recommendations may
+              miss some of your earlier answers.
+            </p>
+            <button
+              type="button"
+              disabled={resetting || historyStatus === "loading"}
+              onClick={() => {
+                setHistoryStatus("loading");
+                loadAttempts().then(
+                  () => {
+                    setHistory(currentLearningAttempts());
+                    setHistoryStatus("available");
+                  },
+                  () => setHistoryStatus("unavailable"),
+                );
+              }}
+            >
+              {historyStatus === "loading"
+                ? "Loading history…"
+                : "Retry loading history"}
+            </button>
+          </aside>
+        )}
+      </div>
       {sessionLength === undefined && bankOrder.length > 0 && (
         <section
           inert={resetting}
@@ -780,122 +908,180 @@ function PracticeView({
           aria-describedby={answer ? undefined : "drivers-ed-statement"}
           onKeyDown={answer ? undefined : handleArrowKey}
         >
-          {answer ? (
-            <section
-              className="drivers-ed-card drivers-ed-feedback"
-              ref={card}
-              tabIndex={-1}
-              aria-label="Feedback"
-              aria-describedby={`drivers-ed-outcome ${qualityLabels.length > 0 ? "drivers-ed-quality " : ""}drivers-ed-rationale drivers-ed-takeaway`}
-              aria-keyshortcuts="Enter"
-              onKeyDown={handleFeedbackKey}
+          <div
+            className="drivers-ed-flip-card"
+            key={`${question?.id ?? index}:${stageIndex}`}
+          >
+            <div
+              className="drivers-ed-flip-inner"
+              ref={flipSurface}
+              style={{
+                transform: `rotateY(calc(${cardTurns * 180}deg + var(--review-drag, 0deg)))`,
+              }}
             >
-              <div className="drivers-ed-feedback-header">
-                <h2 id="drivers-ed-outcome" data-outcome={outcome}>
-                  {outcome === "Defensible" ? "Justifiable" : outcome}
-                </h2>
-              </div>
-              {qualityLabels.length > 0 && (
-                <dl id="drivers-ed-quality">
-                  <dt>Quality focus</dt>
-                  <dd>
-                    {qualityLabels.map((id, position) => {
-                      const entry = reference?.entries.find(
-                        (item) => item.id === id,
-                      );
-                      return (
-                        <span key={id}>
-                          {position > 0 && ", "}
-                          {entry ? (
-                            <button
-                              type="button"
-                              onClick={(event) => {
-                                referenceTrigger.current = event.currentTarget;
-                                setReferenceSelection(id);
-                              }}
-                            >
-                              {focusLabel(id)}
-                            </button>
-                          ) : (
-                            focusLabel(id)
-                          )}
-                        </span>
-                      );
-                    })}
-                  </dd>
-                </dl>
-              )}
-              <p id="drivers-ed-rationale">
-                {stage.feedback[answer].rationale}
-                {assumption && ` ${assumption}`}
-              </p>
-              <div className="drivers-ed-takeaway" id="drivers-ed-takeaway">
-                <h3>Architect’s takeaway</h3>
-                <p>{stage.takeaway}</p>
-              </div>
-              <div className="drivers-ed-feedback-actions">
-                <button
-                  className="drivers-ed-advance"
-                  type="button"
-                  onClick={() => advance()}
+              {answer && (
+                <section
+                  className="drivers-ed-card drivers-ed-feedback drivers-ed-card-face drivers-ed-card-face--answer"
+                  ref={showAnswer ? card : undefined}
+                  tabIndex={-1}
+                  aria-hidden={!showAnswer}
+                  inert={!showAnswer}
+                  aria-label="Feedback"
+                  aria-describedby={`drivers-ed-outcome ${outcome === "Incorrect" ? "drivers-ed-answer-categories " : ""}${qualityLabels.length > 0 ? "drivers-ed-quality " : ""}drivers-ed-rationale drivers-ed-takeaway`}
+                  aria-keyshortcuts="Enter"
+                  onKeyDown={handleFeedbackKey}
+                  onPointerDown={startReviewSwipe}
+                  onPointerMove={previewReviewSwipe}
+                  onPointerUp={finishReviewSwipe}
+                  onPointerCancel={cancelReviewSwipe}
+                  onLostPointerCapture={cancelReviewSwipe}
                 >
-                  {hasNextStage
-                    ? "Reveal context"
-                    : hasNextQuestion
-                      ? "Next"
-                      : "Finish"}
-                </button>
-                {(hasNextStage || hasNextQuestion) && (
-                  <button type="button" onClick={() => advance(true)}>
-                    Stop session
-                  </button>
-                )}
-              </div>
-              {stage.instructorReportUrl && (
-                <a
-                  className="drivers-ed-report-link"
-                  href={stage.instructorReportUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Report a classification issue
-                </a>
-              )}
-            </section>
-          ) : (
-            <section
-              className="drivers-ed-card drivers-ed-question"
-              ref={card}
-              tabIndex={0}
-              aria-label="Question"
-              aria-describedby="drivers-ed-statement drivers-ed-input"
-              onPointerDown={startSwipe}
-              onPointerMove={previewSwipe}
-              onPointerUp={finishSwipe}
-              onPointerCancel={cancelSwipe}
-              onLostPointerCapture={cancelSwipe}
-            >
-              <div>
-                <div id="drivers-ed-statement">
-                  {stage.additional_context && (
-                    <p className="drivers-ed-context">
-                      {stage.additional_context}
+                  <div className="drivers-ed-feedback-header">
+                    <h2 id="drivers-ed-outcome" data-outcome={outcome}>
+                      {outcome === "Defensible" ? "Justifiable" : outcome}
+                    </h2>
+                  </div>
+                  {outcome === "Incorrect" && (
+                    <p
+                      id="drivers-ed-answer-categories"
+                      className="drivers-ed-correct-category"
+                    >
+                      Correct{" "}
+                      {stage.accepted.length === 1 ? "category" : "categories"}:{" "}
+                      {stage.accepted
+                        .map((category) => categoryLabels[category])
+                        .join(", ")}
+                      .
                     </p>
                   )}
-                  <p>{stage.statement}</p>
+                  {qualityLabels.length > 0 && (
+                    <dl id="drivers-ed-quality">
+                      <dt>Quality focus</dt>
+                      <dd>
+                        {qualityLabels.map((id, position) => {
+                          const entry = reference?.entries.find(
+                            (item) => item.id === id,
+                          );
+                          return (
+                            <span key={id}>
+                              {position > 0 && ", "}
+                              {entry ? (
+                                <button
+                                  type="button"
+                                  onClick={(event) => {
+                                    referenceTrigger.current =
+                                      event.currentTarget;
+                                    setReferenceSelection(id);
+                                  }}
+                                >
+                                  {focusLabel(id)}
+                                </button>
+                              ) : (
+                                focusLabel(id)
+                              )}
+                            </span>
+                          );
+                        })}
+                      </dd>
+                    </dl>
+                  )}
+                  <p id="drivers-ed-rationale">
+                    {stage.feedback[answer].rationale}
+                    {assumption && ` ${assumption}`}
+                  </p>
+                  <div className="drivers-ed-takeaway" id="drivers-ed-takeaway">
+                    <h3>Architect’s takeaway</h3>
+                    <p>{stage.takeaway}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="drivers-ed-flip-trigger"
+                    onClick={() => flipCard()}
+                  >
+                    <span aria-hidden="true">↻</span> View statement
+                  </button>
+                  <div className="drivers-ed-feedback-actions">
+                    <button
+                      className="drivers-ed-advance"
+                      type="button"
+                      onClick={() => advance()}
+                    >
+                      {hasNextStage
+                        ? "Reveal context"
+                        : hasNextQuestion
+                          ? "Next"
+                          : "Finish"}
+                    </button>
+                    {(hasNextStage || hasNextQuestion) && (
+                      <button type="button" onClick={() => advance(true)}>
+                        Stop session
+                      </button>
+                    )}
+                  </div>
+                  {stage.instructorReportUrl && (
+                    <a
+                      className="drivers-ed-report-link"
+                      href={stage.instructorReportUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Report a classification issue
+                    </a>
+                  )}
+                </section>
+              )}
+              <section
+                className="drivers-ed-card drivers-ed-question drivers-ed-card-face"
+                ref={!showAnswer ? card : undefined}
+                tabIndex={answer ? -1 : 0}
+                aria-hidden={showAnswer}
+                inert={showAnswer}
+                aria-label={answer ? "Statement" : "Question"}
+                aria-describedby="drivers-ed-statement drivers-ed-input"
+                data-answered={answer !== undefined}
+                data-scrollable={questionScrollable}
+                onPointerDown={answer ? startReviewSwipe : startSwipe}
+                onPointerMove={answer ? previewReviewSwipe : previewSwipe}
+                onPointerUp={answer ? finishReviewSwipe : finishSwipe}
+                onPointerCancel={answer ? cancelReviewSwipe : cancelSwipe}
+                onLostPointerCapture={answer ? cancelReviewSwipe : cancelSwipe}
+              >
+                <div ref={statementContent}>
+                  <div id="drivers-ed-statement">
+                    {stage.additional_context && (
+                      <p className="drivers-ed-context">
+                        {stage.additional_context}
+                      </p>
+                    )}
+                    <p>{stage.statement}</p>
+                  </div>
+                  <p
+                    className="drivers-ed-input"
+                    id="drivers-ed-input"
+                    role="status"
+                  >
+                    {swipePreview
+                      ? `Release to select ${categoryLabels[swipePreview]}.`
+                      : ""}
+                  </p>
+                  {answer && (
+                    <>
+                      <p className="drivers-ed-chosen">
+                        Your choice: {categoryLabels[answer]}
+                      </p>
+                      <button
+                        type="button"
+                        className="drivers-ed-flip-trigger"
+                        onClick={() => flipCard()}
+                      >
+                        <span aria-hidden="true">↻</span> View answer
+                      </button>
+                    </>
+                  )}
                 </div>
-                <p
-                  className="drivers-ed-input"
-                  id="drivers-ed-input"
-                  role="status"
-                >
-                  {swipePreview
-                    ? `Release to select ${categoryLabels[swipePreview]}.`
-                    : ""}
-                </p>
-              </div>
-            </section>
-          )}
+              </section>
+            </div>
+          </div>
           {answerControls.map(({ category, key }) => (
             <button
               key={category}
@@ -905,7 +1091,22 @@ function PracticeView({
                 swipePreview === category ? "true" : undefined
               }
               aria-keyshortcuts={key}
+              aria-label={categoryLabels[category]}
               disabled={answer !== undefined}
+              data-selected={answer === category}
+              data-correct={
+                outcome === "Incorrect" && stage.accepted.includes(category)
+              }
+              data-incorrect={outcome === "Incorrect" && answer === category}
+              aria-description={
+                outcome === "Incorrect"
+                  ? stage.accepted.includes(category)
+                    ? "Correct category"
+                    : answer === category
+                      ? "Your incorrect choice"
+                      : undefined
+                  : undefined
+              }
               onClick={() => commitAnswer(category)}
             >
               <span>{categoryLabels[category]}</span>
@@ -970,44 +1171,128 @@ function PracticeView({
           </details>
         </section>
       )}
-      <div className="drivers-ed-resources">
-        {reference && (
-          <>
+      <div className="drivers-ed-dialogs">
+        <nav
+          className="drivers-ed-toolbar"
+          aria-label="Drivers Ed tools"
+          inert={resetting}
+        >
+          {reference && (
             <button
               className="drivers-ed-reference-trigger"
               type="button"
+              aria-label="Quality guide"
+              aria-haspopup="dialog"
+              title="Quality guide"
               onClick={(event) => {
                 referenceTrigger.current = event.currentTarget;
                 setReferenceSelection("");
               }}
             >
-              Quality guide
+              {qualityGuideIconSrc && (
+                <img
+                  className="drivers-ed-tool-icon"
+                  src={qualityGuideIconSrc}
+                  alt=""
+                  width="28"
+                  height="28"
+                />
+              )}
             </button>
-            {referenceSelection !== null && (
-              <QualityGuideDialog
-                content={reference}
-                questions={questions}
-                selectedId={referenceSelection || undefined}
-                onClose={() => setReferenceSelection(null)}
-              />
-            )}
-          </>
+          )}
+          <button
+            className="drivers-ed-progress-trigger"
+            type="button"
+            aria-label="Progress"
+            aria-haspopup="dialog"
+            title="Progress"
+            ref={progressTrigger}
+            onClick={() => setProgressOpen(true)}
+          >
+            <svg
+              className="drivers-ed-tool-icon"
+              aria-hidden="true"
+              viewBox="0 0 28 28"
+              width="28"
+              height="28"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <path d="M5 23V15M14 23V5M23 23V10" />
+            </svg>
+          </button>
+          <button
+            className="drivers-ed-help-trigger"
+            type="button"
+            aria-label="Help"
+            aria-haspopup="dialog"
+            title="Help"
+            ref={helpTrigger}
+            onClick={() => helpDialog.current?.showModal()}
+          >
+            <span className="drivers-ed-tool-icon" aria-hidden="true">
+              ?
+            </span>
+          </button>
+        </nav>
+        {reference && referenceSelection !== null && (
+          <QualityGuideDialog
+            content={reference}
+            questions={questions}
+            selectedId={referenceSelection || undefined}
+            onClose={() => setReferenceSelection(null)}
+          />
         )}
-        <button
-          className="drivers-ed-help-trigger"
-          type="button"
-          aria-label="Help"
-          aria-haspopup="dialog"
-          title="Help"
-          ref={helpTrigger}
-          onClick={() => helpDialog.current?.showModal()}
+        <dialog
+          ref={progressDialog}
+          className="drivers-ed-progress-dialog"
+          aria-label="Drivers Ed progress"
+          onClose={() => {
+            setProgressOpen(false);
+            progressTrigger.current?.focus();
+          }}
         >
-          <span aria-hidden="true">?</span>
-        </button>
+          <div className="drivers-ed-help-header">
+            <h2>Your progress</h2>
+            <button
+              className="dialog-close"
+              type="button"
+              aria-label="Close progress"
+              title="Close progress"
+              autoFocus
+              onClick={() => progressDialog.current?.close()}
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+          {progressOpen && (
+            <div
+              className="drivers-ed-dialog-content"
+              role="region"
+              aria-label="Progress details"
+            >
+              {historyStatus !== "available" && (
+                <p role="status">
+                  Your practice history could not be loaded. These results may
+                  be incomplete.
+                </p>
+              )}
+              <CategoryProgress
+                questions={bankOrder}
+                attempts={history}
+                sessionId={sessionId}
+                saveStatus={saveStatus}
+              />
+              <LearningOverview questions={bankOrder} attempts={history} />
+            </div>
+          )}
+        </dialog>
         <dialog
           ref={helpDialog}
           className="drivers-ed-help-dialog"
-          aria-label="Driver’s Ed help"
+          aria-label="Drivers Ed help"
           onCancel={(event) => {
             if (resetting) event.preventDefault();
           }}
@@ -1019,116 +1304,139 @@ function PracticeView({
           <div className="drivers-ed-help-header">
             <h2>Help</h2>
             <button
+              className="dialog-close"
               type="button"
+              aria-label="Close help"
+              title="Close help"
               autoFocus
               disabled={resetting}
               onClick={() => helpDialog.current?.close()}
             >
-              Close help
+              <span aria-hidden="true">×</span>
             </button>
           </div>
-          <section aria-labelledby="drivers-ed-answer-help-title">
-            <h3 id="drivers-ed-answer-help-title">Answering questions</h3>
-            <p>
-              Swiping, an arrow key, or an answer button submits your answer.
-              Feedback stays open until you continue.
-            </p>
-            <dl className="drivers-ed-help-directions">
-              <dt>Up</dt>
-              <dd>Business constraint</dd>
-              <dt>Down</dt>
-              <dd>Technical constraint</dd>
-              <dt>Left</dt>
-              <dd>Functional requirement</dd>
-              <dt>Right</dt>
-              <dd>Quality attribute</dd>
-            </dl>
-          </section>
-          {stage && mode === "adaptive-preview" && question && (
-            <section aria-labelledby="drivers-ed-selection-help-title">
-              <h3 id="drivers-ed-selection-help-title">About this question</h3>
+          <div
+            className="drivers-ed-dialog-content"
+            role="region"
+            aria-label="Help content"
+          >
+            <section aria-labelledby="drivers-ed-answer-help-title">
+              <h3 id="drivers-ed-answer-help-title">Answering questions</h3>
               <p>
-                {learning.recommendations[question.id]?.text ??
-                  "Continuing your saved session."}
+                Swiping, an arrow key, or an answer button submits your answer.
+                Feedback stays open until you continue.
               </p>
+              <p>
+                After answering, use View statement or swipe horizontally across
+                the card to revisit the statement. Use View answer or swipe
+                again to return to the result. Flipping does not change your
+                answer. On a desktop, you can also drag the card with the mouse.
+              </p>
+              <p>
+                Long statements scroll inside the card. When the text overflows,
+                vertical touch gestures scroll; use the Business or Technical
+                constraint button for those answers. Horizontal swipes and arrow
+                keys remain available.
+              </p>
+              <dl className="drivers-ed-help-directions">
+                <dt>Up</dt>
+                <dd>Business constraint</dd>
+                <dt>Down</dt>
+                <dd>Technical constraint</dd>
+                <dt>Left</dt>
+                <dd>Functional requirement</dd>
+                <dt>Right</dt>
+                <dd>Quality attribute</dd>
+              </dl>
             </section>
-          )}
-          <section aria-labelledby="drivers-ed-progress-help-title">
-            <h3 id="drivers-ed-progress-help-title">Your progress</h3>
-            {saveStatus === "failed" && (
+            {stage && mode === "adaptive-preview" && question && (
+              <section aria-labelledby="drivers-ed-selection-help-title">
+                <h3 id="drivers-ed-selection-help-title">
+                  About this question
+                </h3>
+                <p>
+                  {learning.recommendations[question.id]?.text ??
+                    "Continuing your saved session."}
+                </p>
+              </section>
+            )}
+            <section aria-labelledby="drivers-ed-progress-help-title">
+              <h3 id="drivers-ed-progress-help-title">Your progress</h3>
+              {saveStatus === "failed" && (
+                <p>
+                  Progress could not be saved. Keep this tab open to avoid
+                  losing your answers.
+                </p>
+              )}
+              {saveStatus !== "failed" && (
+                <p
+                  role="status"
+                  aria-label="Progress save status"
+                  data-save-state={saveStatus}
+                >
+                  {saveStatus === "saved"
+                    ? "Your progress is saved in this browser."
+                    : "Saving progress…"}
+                </p>
+              )}
               <p>
-                Progress could not be saved. Keep this tab open to avoid losing
-                your answers.
+                Your progress stays in this browser only. Clearing browser data
+                or running low on storage may erase it.
               </p>
-            )}
-            {saveStatus !== "failed" && (
-              <p
-                role="status"
-                aria-label="Progress save status"
-                data-save-state={saveStatus}
-              >
-                {saveStatus === "saved"
-                  ? "Your progress is saved in this browser."
-                  : "Saving progress…"}
-              </p>
-            )}
-            <p>
-              Your progress stays in this browser only. Clearing browser data or
-              running low on storage may erase it.
-            </p>
-            {(sessionLength === undefined ||
-              phase === "complete" ||
-              storageUnavailable) &&
-              (confirmReset ? (
-                <div>
-                  <p>
-                    Delete all saved Driver’s Ed sessions and answers on this
-                    browser?
-                  </p>
-                  <button
-                    type="button"
-                    disabled={resetting}
-                    onClick={async () => {
-                      setResetting(true);
-                      setResetError(false);
-                      try {
-                        await onReset(() => setResetBlocked(true));
-                      } catch {
-                        setResetError(true);
-                        setResetBlocked(false);
-                        setResetting(false);
-                      }
-                    }}
-                  >
-                    Delete local progress
+              {(sessionLength === undefined ||
+                phase === "complete" ||
+                storageUnavailable) &&
+                (confirmReset ? (
+                  <div>
+                    <p>
+                      Delete all saved Drivers Ed sessions and answers on this
+                      browser?
+                    </p>
+                    <button
+                      type="button"
+                      disabled={resetting}
+                      onClick={async () => {
+                        setResetting(true);
+                        setResetError(false);
+                        try {
+                          await onReset(() => setResetBlocked(true));
+                        } catch {
+                          setResetError(true);
+                          setResetBlocked(false);
+                          setResetting(false);
+                        }
+                      }}
+                    >
+                      Delete local progress
+                    </button>
+                    <button
+                      type="button"
+                      disabled={resetting}
+                      onClick={() => setConfirmReset(false)}
+                    >
+                      Keep progress
+                    </button>
+                  </div>
+                ) : (
+                  <button type="button" onClick={() => setConfirmReset(true)}>
+                    Reset local progress
                   </button>
-                  <button
-                    type="button"
-                    disabled={resetting}
-                    onClick={() => setConfirmReset(false)}
-                  >
-                    Keep progress
-                  </button>
-                </div>
-              ) : (
-                <button type="button" onClick={() => setConfirmReset(true)}>
-                  Reset local progress
-                </button>
-              ))}
-            {resetting && (
-              <p role="status">
-                {resetBlocked
-                  ? "Close other ArchiTinker tabs to finish deleting local progress."
-                  : "Deleting local progress…"}
-              </p>
-            )}
-            {resetError && (
-              <p role="alert">
-                Local progress could not be deleted. Try again when browser
-                storage is available.
-              </p>
-            )}
-          </section>
+                ))}
+              {resetting && (
+                <p role="status">
+                  {resetBlocked
+                    ? "Close other ArchiTinker tabs to finish deleting local progress."
+                    : "Deleting local progress…"}
+                </p>
+              )}
+              {resetError && (
+                <p role="alert">
+                  Local progress could not be deleted. Try again when browser
+                  storage is available.
+                </p>
+              )}
+            </section>
+          </div>
         </dialog>
       </div>
     </div>

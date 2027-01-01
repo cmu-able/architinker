@@ -118,22 +118,25 @@ test("home retains pending evidence with an unsaved warning and clears it after 
       .first(),
   ).toBeVisible();
   await page.getByRole("link", { name: "Back to activities" }).click();
-  await page.getByText("Evidence by concept", { exact: true }).click();
   await expect(
-    page
-      .getByRole("region", { name: "Concept mastery" })
-      .getByText(/1 distinct example/)
-      .first(),
-  ).toBeVisible();
+    page.getByRole("region", { name: "Concept mastery" }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("status", { name: "Unsaved answers" }),
   ).toBeVisible();
   await page.evaluate(() =>
     sessionStorage.removeItem("synthetic-block-answer-writes"),
   );
-  await page.getByRole("link", { name: /^(Resume|Open) Driver’s Ed$/ }).click();
+  await page.getByRole("link", { name: /^(Resume|Open) Drivers Ed$/ }).click();
   await waitForProgressSaved(page);
   await page.getByRole("link", { name: "Back to activities" }).click();
+  await expect(
+    page.getByRole("status", { name: "Unsaved answers" }),
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: /^(Resume|Open) Drivers Ed$/ }).click();
+  await page
+    .getByText("Concept mastery and next steps", { exact: true })
+    .click();
   await page.getByText("Evidence by concept", { exact: true }).click();
   await expect(
     page
@@ -141,7 +144,4 @@ test("home retains pending evidence with an unsaved warning and clears it after 
       .getByText(/1 distinct example/)
       .first(),
   ).toBeVisible();
-  await expect(
-    page.getByRole("status", { name: "Unsaved answers" }),
-  ).toHaveCount(0);
 });

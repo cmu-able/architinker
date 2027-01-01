@@ -5,7 +5,7 @@ import { keepBankOrder } from "./practice-order.ts";
 
 test.use({ baseURL: "http://127.0.0.1:4174" });
 
-test("mobile guide gives the first screen to content and keeps navigation at the bottom", async ({
+test("mobile guide keeps global navigation above content and topic navigation at the bottom", async ({
   page,
 }, testInfo) => {
   for (const width of [375, 320]) {
@@ -28,7 +28,12 @@ test("mobile guide gives the first screen to content and keeps navigation at the
     const bar = await navigation.boundingBox();
     if (!title || !bar)
       throw new Error("The title and bottom navigation must be visible.");
-    expect(title.y).toBeLessThanOrEqual(24);
+    const global = await page
+      .getByRole("navigation", { name: "Application navigation" })
+      .boundingBox();
+    if (!global) throw new Error("Global navigation must be visible.");
+    expect(title.y).toBeGreaterThanOrEqual(global.y + global.height);
+    expect(title.y - global.y - global.height).toBeLessThanOrEqual(24);
     expect(bar.y).toBeGreaterThanOrEqual(height - 80);
     expect(bar.y + bar.height).toBeCloseTo(height, 0);
     await expect(
@@ -78,7 +83,8 @@ test("mobile guide gives the first screen to content and keeps navigation at the
     await expect(
       page.getByRole("searchbox", { name: "Find a quality" }),
     ).toBeVisible();
-    await navigation
+    await page
+      .getByRole("navigation", { name: "Application navigation" })
       .getByRole("link", { name: "Back to activities", exact: true })
       .click();
     await expect(
@@ -173,7 +179,7 @@ test("drills through quality pages with keyboard, parent links, and browser hist
     page.getByRole("heading", { name: "Recoverability", exact: true }),
   ).toBeFocused();
   await page.reload();
-  await expect(page).toHaveTitle(/Recoverability.*Driver’s Ed/);
+  await expect(page).toHaveTitle(/Recoverability.*Drivers Ed/);
   await expect(
     page.getByRole("heading", { name: "Recoverability", exact: true }),
   ).toBeFocused();
@@ -189,8 +195,7 @@ test("drills through quality pages with keyboard, parent links, and browser hist
 test("explores the quality map and compares neighboring concerns", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: "Explore quality attributes" }).click();
+  await page.goto("/#/activities/drivers-ed/qualities");
   await expect(
     page.getByRole("heading", {
       name: /quality attribute guide/i,
@@ -304,7 +309,7 @@ test("starts exact-tag practice and returns from the guide to the same feedback"
   await expect(
     dialog.getByText("Worked examples", { exact: true }),
   ).toHaveCount(0);
-  await dialog.getByRole("button", { name: "Return to practice" }).click();
+  await dialog.getByRole("button", { name: "Close quality guide" }).click();
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
   await expect(feedback).toHaveText(originalFeedback, { useInnerText: true });

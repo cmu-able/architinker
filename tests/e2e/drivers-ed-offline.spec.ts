@@ -3,6 +3,7 @@ import {
   waitForProgressSaved,
   offlineAvailability,
   waitForOfflineReady,
+  openAppSettings,
 } from "./learner-ui.ts";
 import { expect, test } from "@playwright/test";
 import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
@@ -22,7 +23,7 @@ test("the quality reference and its deep links work after an offline reload", as
   await expect(
     page.getByRole("button", { name: "Check for updates" }),
   ).toBeHidden();
-  await page.getByText("App & offline settings", { exact: true }).click();
+  await openAppSettings(page);
   await expect(readiness).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Check for updates" }),
@@ -63,15 +64,13 @@ test("the quality reference and its deep links work after an offline reload", as
     await page.evaluate(() =>
       window.scrollTo(0, document.documentElement.scrollHeight),
     );
-    const readiness = await page
-      .getByText("App & offline settings", { exact: true })
+    const settings = await page
+      .getByRole("button", { name: "ArchiTinker settings", exact: true })
       .boundingBox();
     const bar = await bottomNavigation.boundingBox();
-    if (!readiness || !bar)
-      throw new Error(
-        "The offline controls and bottom navigation must be visible.",
-      );
-    expect(readiness.y + readiness.height).toBeLessThanOrEqual(bar.y);
+    if (!settings || !bar)
+      throw new Error("Global settings and topic navigation must be visible.");
+    expect(settings.y + settings.height).toBeLessThanOrEqual(bar.y);
   }
 });
 
@@ -122,15 +121,24 @@ test("an update under a static prefix waits until the session is stopped", async
     await expect(questionStatement(page)).toHaveText(statement, {
       useInnerText: true,
     });
+    await openAppSettings(page);
     await expect(
       page.getByRole("button", { name: "Update app", exact: true }),
     ).toBeHidden();
+    await page
+      .getByRole("button", { name: "Close settings", exact: true })
+      .click();
     await page.getByRole("button", { name: "Technical constraint" }).click();
     await expect(page.getByRole("region", { name: "Feedback" })).toBeVisible();
+    await openAppSettings(page);
     await expect(
       page.getByRole("button", { name: "Update app", exact: true }),
     ).toBeHidden();
+    await page
+      .getByRole("button", { name: "Close settings", exact: true })
+      .click();
     await page.getByRole("button", { name: "Stop session" }).click();
+    await openAppSettings(page);
     await page
       .getByRole("button", { name: "Update app", exact: true })
       .click({ timeout: 2000 });
@@ -155,7 +163,7 @@ test("a failed update keeps the previous cached app available offline", async ({
     await waitForOfflineReady(page);
     await page.reload();
     server.upgrade(true);
-    await page.getByText("App & offline settings", { exact: true }).click();
+    await openAppSettings(page);
     await page.getByRole("button", { name: "Check for updates" }).click();
     await expect(page.getByText(/Update could not be completed/)).toBeVisible();
     await expect(
@@ -193,7 +201,7 @@ test("updating another tab leaves an active contextual item untouched", async ({
     await other.goto(server.url);
     await waitForOfflineReady(other);
     server.upgrade();
-    await other.getByText("App & offline settings", { exact: true }).click();
+    await openAppSettings(other);
     await other.getByRole("button", { name: "Check for updates" }).click();
     await other
       .getByRole("button", { name: "Update app", exact: true })
@@ -235,7 +243,7 @@ test("an uncontrolled first-visit tab reloads after explicitly activating a wait
       ),
     ).toBe(true);
     server.upgrade();
-    await page.getByText("App & offline settings", { exact: true }).click();
+    await openAppSettings(page);
     await page.getByRole("button", { name: "Check for updates" }).click();
     await page.getByRole("button", { name: "Update app", exact: true }).click();
     await expect(

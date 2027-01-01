@@ -27,8 +27,10 @@ type OverviewHistory =
 /** Activity-owned summary: the shell supplies content and retains all navigation. */
 export function DriversEdProgressOverview({
   questions,
+  showMastery = true,
 }: {
   questions: readonly ClassificationQuestion[];
+  showMastery?: boolean;
 }) {
   const [history, setHistory] = useState<OverviewHistory>({
     status: "loading",
@@ -59,16 +61,18 @@ export function DriversEdProgressOverview({
       <p>Your saved progress could not be loaded. You can still practice.</p>
     );
   if (history.status === "loading")
-    return <p role="status">Loading progress…</p>;
+    return showMastery ? <p role="status">Loading progress…</p> : null;
   return (
     <>
       {history.includesUnsaved && (
         <p role="status" aria-label="Unsaved answers">
-          Some answers are not saved. Return to Driver’s Ed and retry saving
+          Some answers are not saved. Return to Drivers Ed and retry saving
           before you close it.
         </p>
       )}
-      <LearningOverview questions={questions} attempts={history.attempts} />
+      {showMastery && (
+        <LearningOverview questions={questions} attempts={history.attempts} />
+      )}
     </>
   );
 }

@@ -33,7 +33,7 @@ test("previews clear swipes and commits only when the learner releases", async (
     [72, 0, "Quality attribute", "QA"],
   ] as const) {
     await page.goto("/");
-    await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
+    await page.getByRole("link", { name: "Open Drivers Ed" }).click();
     await startContinuousPractice(page);
     await expect(question).toContainText(stage.statement);
     const start = await cardCenter(question);
@@ -114,23 +114,32 @@ test("short, diagonal, and interrupted drags leave the question ready", async ({
   await expect(feedback.getByText("Correct", { exact: true })).toBeVisible();
 });
 
-test("a touch drag outside the question still scrolls the page", async ({
+test("touch scrolling inside feedback keeps the card and toolbars in place", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 393, height: 380 });
   await page.goto("/#/activities/drivers-ed");
   await startContinuousPractice(page);
-  await expect(page.getByRole("region", { name: "Question" })).toBeVisible();
+  await page
+    .getByRole("button", { name: "Technical constraint", exact: true })
+    .click();
+  const feedback = page.getByRole("region", { name: "Feedback", exact: true });
+  await expect(feedback).toBeVisible();
+  const card = await feedback.boundingBox();
+  if (!card) throw new Error("The feedback card must be visible.");
+  const x = card.x + 8;
+  const startY = card.y + card.height - 16;
   const input = await page.context().newCDPSession(page);
 
   await input.send("Input.dispatchTouchEvent", {
     type: "touchStart",
-    touchPoints: [{ x: 5, y: 300 }],
+    touchPoints: [{ x, y: startY }],
   });
-  for (const y of [240, 180, 120]) {
+  for (const offset of [20, 40, 60]) {
     await input.send("Input.dispatchTouchEvent", {
       type: "touchMove",
-      touchPoints: [{ x: 5, y }],
+      touchPoints: [{ x, y: startY - offset }],
     });
   }
   await input.send("Input.dispatchTouchEvent", {
@@ -139,9 +148,22 @@ test("a touch drag outside the question still scrolls the page", async ({
   });
 
   await expect
-    .poll(() => page.evaluate(() => window.scrollY))
+    .poll(() => feedback.evaluate((element) => element.scrollTop))
     .toBeGreaterThan(0);
-  await expect(page.getByRole("region", { name: "Feedback" })).toBeHidden();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(feedback).toBeInViewport({ ratio: 1 });
+  await expect(
+    page.getByRole("navigation", {
+      name: "Application navigation",
+      exact: true,
+    }),
+  ).toBeInViewport({ ratio: 1 });
+  await expect(
+    page.getByRole("navigation", { name: "Drivers Ed tools", exact: true }),
+  ).toBeInViewport({ ratio: 1 });
+  await expect(
+    page.getByRole("region", { name: "Question", exact: true }),
+  ).toBeHidden();
 });
 
 test("the question card follows a drag and returns after a canceled swipe", async ({
