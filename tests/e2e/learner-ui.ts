@@ -40,6 +40,22 @@ export async function waitForOfflineReady(page: Page) {
   );
 }
 
+export async function openAppSettings(page: Page) {
+  await page
+    .getByRole("button", { name: "ArchiTinker settings", exact: true })
+    .click();
+  const settings = page.getByRole("dialog", {
+    name: "ArchiTinker settings",
+    exact: true,
+  });
+  if (!(await offlineAvailability(page).isVisible())) {
+    await settings
+      .getByText(/^(App & offline settings|App update available)$/)
+      .click();
+  }
+  return settings;
+}
+
 export function questionStatement(page: Page) {
   // This element is the question's accessible description. Exclude control
   // instructions and swipe previews when comparing question identity.

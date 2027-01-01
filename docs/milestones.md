@@ -1,5 +1,126 @@
 # Milestone status
 
+## Activity name and incorrect-answer cues — awaiting owner review
+
+The owner requested **Drivers Ed** without an apostrophe on 2027-01-01.
+Current UI labels, accessible names, page and manifest descriptions, README,
+and matching test expectations use that name. Routes and storage identifiers
+are unchanged; historical plans and review records retain their original wording.
+
+After an incorrect answer, accepted categories are highlighted green around
+the card and the selected incorrect category uses the existing orange incorrect
+palette. Feedback also names the accepted categories, and buttons have accessible
+descriptions so color is not the only cue. Only the current stage's accepted
+categories are shown; later context and defensible-answer treatment are unchanged.
+The highlights clear with the next question or stage. Regression expectations
+have been updated. See the final UI verification record below.
+
+## Viewport layout and dialog controls — awaiting owner review
+
+The owner requested icon-only toolbars, cards that remain between the toolbars,
+and fixed × close buttons on 2027-01-01. Toolbar buttons retain accessible names
+and tooltips. The activity shell now uses the dynamic viewport height with
+reserved toolbar and safe-area space. Question, feedback, session, and summary
+cards contain their own overflow instead of extending the page. Bounded warning
+regions preserve room for the card. Short landscape layouts abbreviate the side
+answer labels to FR and QA while preserving their full accessible names.
+
+Overflowing statements allow vertical touch scrolling inside the card; the
+Business and Technical constraint buttons remain available. Horizontal swipes,
+mouse dragging, arrow keys, and answered-card review retain their existing
+behavior. A resize observer updates this presentation choice when content or
+viewport size changes; no learning or saved-session fields are added.
+
+Progress, Help, Quality guide, and Settings now have an independent, non-scrolling
+header with a top-right × button. Their content scrolls below it. The quality
+guide's modal topic controls remain outside the scrolling reading area and use
+icons. Focus restoration and existing close actions are retained.
+
+Regression coverage has been prepared for portrait, landscape, and desktop
+frames, scrolling feedback, icon-only controls, and pinned close buttons.
+Checks were initially deferred at the owner's request; see the final UI
+verification record below. [ADR 0009](adr/0009-global-and-activity-toolbars.md)
+records the updated layout choices.
+
+## Activity toolbars and card review — awaiting owner review
+
+The owner requested global tools at the top and activity tools at the bottom on
+2027-01-01, with desktop equivalents and progress available at any time. The top
+bar has a left arrow with the ArchiTinker icon, the centered Driver’s Ed icon,
+and app settings. The activity's bottom bar has a steering-wheel Quality guide
+button using the supplied `drivers.svg`, a chart icon for Progress, and Help.
+Global navigation also appears on standalone quality-guide pages; their bottom
+navigation retains topic Back and Browse controls.
+
+App settings contain offline availability and update controls. Update activation
+keeps its existing saved session-boundary requirement. Notices remain visible;
+local progress reset stays in Driver’s Ed Help. Progress opens the existing
+category and concept summaries from session selection, a question, feedback,
+statement review, or a completed session, with save and history warnings.
+
+The owner approved flip buttons and swipes on answered cards. Feedback appears
+after submission; **View statement** and **View answer**, or a horizontal drag,
+switch the face. Desktop users can drag with the mouse or activate the buttons
+by keyboard. Classification directions remain unchanged on unanswered cards.
+Flips do not resubmit, advance, or reveal later context. Reduced motion disables
+rotation and tilt. Review state is transient; saved answers restore as feedback.
+
+[ADR 0009](adr/0009-global-and-activity-toolbars.md) records module ownership,
+the optional guide-icon URL, tool placement, and reversible animation choices.
+The shell uses the activity's public exports. No grading, learning-evidence,
+persistence, privacy, deployment, or later-milestone work is introduced.
+
+New and adjusted browser regressions cover toolbar placement, global settings,
+progress throughout practice, unchanged answers after review, mouse dragging,
+reduced motion, focus restoration, guide navigation, and update safety. Checks
+were initially deferred at the owner's request; see the final UI verification
+record below.
+
+## Home screen design — awaiting owner review
+
+On 2027-01-01 the owner supplied a home-screen design with a flat dark
+background, a two-line heading, and one Driver’s Ed card with a full-width
+**Open** action. The implementation follows that layout. A saved session uses
+the same action labeled **Resume**; its existing recovery behavior is retained.
+The direct quality-guide shortcut and concept overview are removed from the
+home card. Quality browsing and mastery remain available inside Driver’s Ed.
+
+The shell continues to own navigation and offline lifecycle. The activity's
+existing progress overview accepts an optional `showMastery` presentation flag
+so the home screen can retain unsaved-answer and unavailable-history warnings
+without showing the mastery panel or a routine loading message. The default
+preserves its existing presentation. Offline settings and update warnings are
+unchanged. These are reversible presentation changes within approved scope.
+
+Browser regressions have been updated for the single action, its full width,
+in-activity progress access, guide browsing, and pending-answer recovery.
+Checks were initially deferred at the owner's request, including the usual
+initial failing test. The owner subsequently authorized final checks and PR
+submission; see the final UI verification record below.
+
+## Final UI verification — 2027-01-01
+
+After the owner authorized final checks and PR submission, `pnpm check` passed
+against the latest `main`: formatting, lint, strict TypeScript, architecture
+boundaries, content validation, all 39 unit/content/architecture tests, both
+production and synthetic-preview builds, and all 300 desktop/mobile Chromium
+tests (2.2 minutes). Commands used the repository's pinned Node 26.15.1.
+
+The initial full run reproduced a reduced-motion drag regression: optimized CSS
+still allowed drag translation and review rotation. The CSS fix and browser
+regressions verify stable geometry during reduced-motion dragging while release
+still flips the card. The obsolete external-page-scroll expectation now verifies
+touch scrolling inside feedback while both toolbars and the card remain visible.
+Corpus traversal uses reduced motion; dedicated interaction tests retain motion
+coverage. The focused swipe, toolbar-review, and corpus run passed all 160 tests
+before the final integrated run. Initial failure-first checks were deferred at
+the owner's request during UI iteration.
+
+Home, question, incorrect feedback, progress, help, and quality-guide screenshots
+were reviewed at mobile and desktop sizes. The shell/activity diff was reviewed
+against ADRs 0002 and 0003. The existing bundle-size advisory remains;
+physical-device testing is pending. No deployment or next milestone is included.
+
 ## Practice help dialog — awaiting owner review
 
 The owner requested a single **?** help control on 2026-12-31. Driver’s Ed now

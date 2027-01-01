@@ -47,9 +47,8 @@ test("the instructor report link opens a new tab with the prefilled stage refere
   await expect(page.getByRole("region", { name: "Feedback" })).toBeVisible();
 });
 
-test("opens the Driver’s Ed preview and returns to the activities", async ({
+test("home has one full-width activity action and returns from Drivers Ed", async ({
   page,
-  isMobile,
 }) => {
   const description = page.getByText(
     "Practice classifying candidate architectural drivers and requirements.",
@@ -59,12 +58,35 @@ test("opens the Driver’s Ed preview and returns to the activities", async ({
     page.getByRole("heading", { name: "Software architecture practice" }),
   ).toBeVisible();
   await expect(description).toBeVisible();
+  const activity = page.getByRole("region", {
+    name: "Drivers Ed",
+    exact: true,
+  });
+  const open = activity.getByRole("link", {
+    name: "Open Drivers Ed",
+    exact: true,
+  });
+  await expect(activity.getByRole("link")).toHaveCount(1);
+  await expect(open).toHaveText("Open");
+  await expect(
+    page.getByRole("region", { name: "Concept mastery" }),
+  ).toHaveCount(0);
+  const actionBounds = await open.boundingBox();
+  const descriptionBounds = await description.boundingBox();
+  if (!actionBounds || !descriptionBounds)
+    throw new Error(
+      "The home description and activity action must be visible.",
+    );
+  expect(
+    Math.abs(actionBounds.width - descriptionBounds.width),
+  ).toBeLessThanOrEqual(1);
+  expect(actionBounds.height).toBeGreaterThanOrEqual(44);
 
-  await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
+  await open.click();
   await expect(page).toHaveURL(/#\/activities\/drivers-ed$/);
-  await expect(page).toHaveTitle("Driver’s Ed | ArchiTinker");
+  await expect(page).toHaveTitle("Drivers Ed | ArchiTinker");
   await expect(page.getByRole("note")).toBeHidden();
-  const heading = page.getByRole("heading", { name: "Driver’s Ed", level: 1 });
+  const heading = page.getByRole("heading", { name: "Drivers Ed", level: 1 });
   expect(
     await heading.evaluate((element) => element.getBoundingClientRect().height),
   ).toBeLessThanOrEqual(1);
@@ -76,9 +98,14 @@ test("opens the Driver’s Ed preview and returns to the activities", async ({
     page.getByRole("button", { name: "Business constraint" }),
   ).toBeVisible();
   const navigation = page.getByRole("navigation", {
-    name: "Activity navigation",
+    name: "Application navigation",
   });
-  await expect(navigation).toContainText("ArchiTinker / Driver’s Ed");
+  await expect(
+    navigation.getByRole("link", { name: "Back to activities" }),
+  ).toBeVisible();
+  await expect(
+    navigation.getByRole("link", { name: "Drivers Ed", exact: true }),
+  ).toBeVisible();
   const navPosition = await navigation.evaluate(
     (element) => element.getBoundingClientRect().top,
   );
@@ -86,8 +113,7 @@ test("opens the Driver’s Ed preview and returns to the activities", async ({
   const questionPosition = await question.evaluate(
     (element) => element.getBoundingClientRect().top,
   );
-  if (isMobile) expect(navPosition).toBeGreaterThan(questionPosition);
-  else expect(navPosition).toBeLessThan(questionPosition);
+  expect(navPosition).toBeLessThan(questionPosition);
   await expect(description).toBeHidden();
 
   await waitForProgressSaved(page);

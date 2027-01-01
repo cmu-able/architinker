@@ -8,7 +8,8 @@ import { approvedQuestions, taxonomy } from "./authored-bank.ts";
 import { guidedDistinctionsV1 } from "../../content/drivers-ed/guided-practice.ts";
 import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 
-test.use({ baseURL: "http://127.0.0.1:4175" });
+// Corpus traversal verifies content and selection; motion has dedicated tests.
+test.use({ baseURL: "http://127.0.0.1:4175", reducedMotion: "reduce" });
 
 const approvedQuestionCount = approvedQuestions.length;
 const categoryLabels = {
@@ -490,7 +491,7 @@ test("each practice run keeps one shuffled order with no repeated questions", as
   async function completeRun(initialDraw: number, laterDraw: number) {
     await setDraw(initialDraw);
     await page
-      .getByRole("link", { name: "Open Driver’s Ed", exact: true })
+      .getByRole("link", { name: "Open Drivers Ed", exact: true })
       .click();
     await startContinuousPractice(page);
     await expect(question).toBeVisible();

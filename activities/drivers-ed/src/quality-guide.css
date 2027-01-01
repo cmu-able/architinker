@@ -14,7 +14,7 @@
 .quality-guide-topic,
 .quality-guide input,
 .quality-guide select,
-.quality-guide-dialog > button {
+.quality-guide-dialog-header button {
   font: inherit;
   color: inherit;
   background: #18243b;
@@ -33,7 +33,7 @@
   border-color: #84eaff;
 }
 .quality-guide :focus-visible,
-.quality-guide-dialog > button:focus-visible {
+.quality-guide-dialog-header button:focus-visible {
   outline: 3px solid #84eaff;
   outline-offset: 3px;
 }
@@ -149,20 +149,68 @@
 }
 .quality-guide-dialog {
   inline-size: min(70rem, 94vw);
-  max-block-size: 90vh;
+  max-block-size: calc(100dvh - 2rem);
   box-sizing: border-box;
   background: #101a2d;
   color: #edf3ff;
   border: 1px solid #536780;
   border-radius: 0.75rem;
-  padding: 1.25rem;
+  padding: 0;
+  overflow: hidden;
+}
+.quality-guide-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.quality-guide-dialog-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+}
+.quality-guide-dialog-header h2 {
+  margin: 0;
+  font-size: 1.375rem;
+}
+.quality-guide-dialog-header .dialog-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  align-self: flex-start;
+  box-sizing: border-box;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  margin-inline-start: auto;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.quality-guide-dialog-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: hidden;
+  padding: 0 1rem 1rem;
+}
+.quality-guide-dialog .quality-guide {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: hidden;
+}
+.quality-guide-dialog .quality-guide-content {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .quality-guide-dialog::backdrop {
   background: #000b;
-}
-.quality-guide-dialog > button {
-  cursor: pointer;
-  margin-block-end: 1rem;
 }
 .quality-guide-mobile-navigation {
   display: none;
@@ -214,7 +262,8 @@
     cursor: pointer;
   }
   .quality-guide-mobile-navigation summary {
-    display: list-item;
+    display: grid;
+    place-items: center;
     list-style: none;
     text-align: center;
   }
@@ -255,7 +304,9 @@
     padding-inline: 0.5rem;
   }
   .quality-guide-dialog .quality-guide-mobile-navigation {
-    position: sticky;
+    position: relative;
+    flex: none;
+    inset-block-end: auto;
     inset-inline: auto;
     margin-inline: -0.5rem;
     padding-inline: 0.5rem;
@@ -268,8 +319,5 @@
   .quality-scenario > div {
     grid-template-columns: 1fr;
     gap: 0.1rem;
-  }
-  .quality-guide-dialog {
-    padding: 0.75rem;
   }
 }

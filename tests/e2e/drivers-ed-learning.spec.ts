@@ -92,28 +92,25 @@ test("adaptive choices and reasons survive reload and answers retain algorithm a
   ).toBeDefined();
 });
 
-test("home and session summaries explain concept mastery without gating practice", async ({
+test("session choices and summaries explain concept mastery without gating practice", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "Concept mastery" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("note", { name: "Recommended practice" }),
-  ).toContainText(/adaptive practice/i);
-  await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
+  await page.getByRole("link", { name: "Open Drivers Ed" }).click();
   await page
     .getByText("Concept mastery and next steps", { exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Concept mastery" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("note", { name: "Recommended practice" }),
+  ).toContainText(/adaptive practice/i);
   await page.getByLabel("Practice mode").selectOption("adaptive-preview");
   await page.getByRole("button", { name: /^Start / }).click();
   await page.getByRole("button", { name: "Help", exact: true }).click();
   const help = page.getByRole("dialog", {
-    name: "Driver’s Ed help",
+    name: "Drivers Ed help",
     exact: true,
   });
   await expect(

@@ -1,6 +1,6 @@
 # ArchiTinker
 
-ArchiTinker is a suite for formative software architecture practice. Driver’s Ed includes 16 approved classification questions with answer-specific feedback.
+ArchiTinker is a suite for formative software architecture practice. Drivers Ed includes 16 approved classification questions with answer-specific feedback.
 
 ## Local development
 
@@ -14,7 +14,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [the learner shell](http://localhost:5173/) and follow the Driver’s Ed link. A [direct development link](http://localhost:5173/#/activities/drivers-ed) also works.
+Open [the learner shell](http://localhost:5173/) and follow the Drivers Ed link. A [direct development link](http://localhost:5173/#/activities/drivers-ed) also works.
 
 VS Code Dev Containers builds the pinned container and installs dependencies using the lockfile. Run `pnpm dev --host 0.0.0.0` inside it and open forwarded port 5173.
 
@@ -34,13 +34,23 @@ pnpm check
 
 The development container includes Chromium’s system libraries. On a fresh Linux host, run `pnpm exec playwright install --with-deps chromium` to install the browser and its system libraries together.
 
-`pnpm check` runs formatting, lint, TypeScript checking, architecture conformance, Driver’s Ed content validation, automated tests, a production build, and Chromium navigation smoke tests in desktop and mobile emulation. Run `pnpm check:architecture` for the import boundaries and platform-neutral domain type check, `pnpm test` for the Node tests, or `pnpm format` to apply formatting.
+`pnpm check` runs formatting, lint, TypeScript checking, architecture conformance, Drivers Ed content validation, automated tests, a production build, and Chromium navigation smoke tests in desktop and mobile emulation. Run `pnpm check:architecture` for the import boundaries and platform-neutral domain type check, `pnpm test` for the Node tests, or `pnpm format` to apply formatting.
 
 For PDD Kit and LemmaScript, follow the [formal verification setup](docs/formal-verification-setup.md). `pnpm proof:setup` installs the pinned tools, `pnpm proof:spec` checks the outcome contract's examples and rejects false claims, and `pnpm proof:check` proves the classification-outcome function used by the activity. The [verification assessment](docs/verification.md) records coverage, assumptions, and remaining targets. Proof checks currently run separately from application CI.
 
-## Driver’s Ed content
+## Drivers Ed content
 
-Run `pnpm dev`, open Driver’s Ed, choose your practice mode and length, and select **Start**. Each practice run shuffles the bank once and presents each question once. Swipe or use the arrows or answer buttons to classify a statement. From feedback, choose **Next** to advance or **Stop session** to see the summary. The summary offers more practice if questions remain. The default development server and learner build both use the approved bank. Run `pnpm dev --mode drivers-ed-preview` for the two synthetic questions used in interaction tests.
+Run `pnpm dev`, open Drivers Ed, choose your practice mode and length, and select **Start**. Each practice run shuffles the bank once and presents each question once. Swipe or use the arrows or answer buttons to classify a statement. From feedback, choose **Next** to advance or **Stop session** to see the summary. The summary offers more practice if questions remain. The default development server and learner build both use the approved bank. Run `pnpm dev --mode drivers-ed-preview` for the two synthetic questions used in interaction tests.
+
+The top toolbar returns to ArchiTinker and opens app settings. The bottom icons
+open the quality guide, progress details, and help. Toolbars and card frames stay
+in view on mobile and desktop; long content scrolls inside the card or dialog.
+Dialog close buttons stay in the top-right corner. After answering, use **View
+statement** and **View answer**, or drag horizontally, to review either card face
+without submitting again. Incorrect answers mark accepted categories green and
+the selected incorrect category orange, with the accepted categories also named
+in feedback. On long statements, vertical touch gestures scroll the text; use the
+buttons for Business or Technical constraints. Arrow keys remain available.
 
 Sessions and committed answers save in IndexedDB on this browser. Reload restores
 the saved question, feedback, or summary, including contextual stages and session
@@ -63,7 +73,7 @@ Run `pnpm content:validate` to validate the default YAML bank. The [content auth
 
 ## Instructor pilot feedback
 
-Set `DRIVERS_ED_REPORT_FORM` on `pnpm dev` or `pnpm build` for the instructor pilot. Use a Google Forms prefilled responder link with `PILOT_QUESTION_REFERENCE` in the **Question wording and reference** paragraph field. Driver’s Ed fills that field with the prompt, any context shown with that stage, and the question ID, revision, stage, bank version, and accepted classification. The feedback card shows **Report a classification issue** when the setting is present. Review responses in the form’s private linked spreadsheet.
+Set `DRIVERS_ED_REPORT_FORM` on `pnpm dev` or `pnpm build` for the instructor pilot. Use a Google Forms prefilled responder link with `PILOT_QUESTION_REFERENCE` in the **Question wording and reference** paragraph field. Drivers Ed fills that field with the prompt, any context shown with that stage, and the question ID, revision, stage, bank version, and accepted classification. The feedback card shows **Report a classification issue** when the setting is present. Review responses in the form’s private linked spreadsheet.
 
 The [GitHub Pages workflow](.github/workflows/pages.yml) sets this variable on
 its build step using the pilot form's prefilled responder link. No GitHub secret,
@@ -100,6 +110,6 @@ home-screen appearance on physical Android and iOS devices after deployment.
 
 ## Project plans
 
-The authoritative plans are the [suite plan](docs/plans/ARCHITINKER-PLAN.md) and the [Driver’s Ed plan](docs/plans/DRIVERS-ED-PLAN.md). See [milestone status](docs/milestones.md) and [architecture decisions](docs/adr/).
+The authoritative plans are the [suite plan](docs/plans/ARCHITINKER-PLAN.md) and the [Drivers Ed plan](docs/plans/DRIVERS-ED-PLAN.md). See [milestone status](docs/milestones.md) and [architecture decisions](docs/adr/).
 
 See the [contributor workflow](docs/contributing.md) for test-driven changes, architecture review, project hooks, and stacked pull requests.

@@ -6,7 +6,12 @@ import { keepBankOrder, startContinuousPractice } from "./practice-order.ts";
 test.beforeEach(({ page }) => keepBankOrder(page));
 
 function bounds(locator: Locator) {
-  return locator.evaluate((element) => {
+  return locator.evaluate(async (element) => {
+    await Promise.all(
+      element.ownerDocument
+        .getAnimations()
+        .map((animation) => animation.finished.catch(() => undefined)),
+    );
     const { top, right, bottom, left } = element.getBoundingClientRect();
     return { top, right, bottom, left };
   });
@@ -134,14 +139,18 @@ test("the practice board fills most of a phone screen", async ({ page }) => {
     );
     const card = await bounds(page.getByRole("region", { name: "Question" }));
     const navigation = await bounds(
-      page.getByRole("navigation", { name: "Activity navigation" }),
+      page.getByRole("navigation", { name: "Application navigation" }),
+    );
+    const tools = await bounds(
+      page.getByRole("navigation", { name: "Drivers Ed tools" }),
     );
 
     expect(board.bottom - board.top).toBeGreaterThan(viewport.height * 0.66);
     expect(card.bottom - card.top).toBeGreaterThan(viewport.height * 0.5);
-    expect(board.bottom).toBeLessThan(navigation.top);
-    expect(navigation.bottom).toBeCloseTo(viewport.height, 0);
-    expect(board.right - board.left).toBeGreaterThan(viewport.width * 0.9);
+    expect(board.top).toBeGreaterThanOrEqual(navigation.bottom);
+    expect(board.bottom).toBeLessThanOrEqual(tools.top);
+    expect(tools.bottom).toBeCloseTo(viewport.height, 0);
+    expect(board.right - board.left).toBeGreaterThan(viewport.width * 0.85);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(viewport.width);
@@ -219,8 +228,14 @@ test("committing a classification shows answer-specific feedback", async ({
     feedback.getByText("Quality focus", { exact: true }),
   ).toHaveCount(0);
   await expect(
-    feedback.getByText("Technical constraint", { exact: true }),
-  ).toHaveCount(0);
+    feedback.getByText("Correct category: Technical constraint.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Technical constraint", exact: true }),
+  ).toHaveCSS("color", "rgb(188, 255, 121)");
+  await expect(qualityAttribute).toHaveCSS("color", "rgb(255, 211, 165)");
   await expect(
     feedback.getByText(
       "The statement names a technology and gives no quality target.",
@@ -304,7 +319,7 @@ test("arrow keys commit the classification in the matching direction", async ({
     ["ArrowRight", "QA"],
   ] as const) {
     await page.goto("/");
-    await page.getByRole("link", { name: "Open Driver’s Ed" }).click();
+    await page.getByRole("link", { name: "Open Drivers Ed" }).click();
     // IndexedDB resume loads after route focus; tab only once the controls exist.
     await expect(
       page.getByRole("region", { name: "Choose a session" }),

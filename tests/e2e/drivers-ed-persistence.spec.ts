@@ -130,7 +130,7 @@ test("a storage failure is visible and practice continues until retry succeeds",
   await page.getByRole("button", { name: "Technical constraint" }).click();
   await expectProgressSaveFailure(page);
   await page.getByRole("link", { name: "Back to activities" }).click();
-  await page.getByRole("link", { name: "Resume Driver’s Ed" }).click();
+  await page.getByRole("link", { name: "Resume Drivers Ed" }).click();
   await expect(page.getByRole("region", { name: "Feedback" })).toBeVisible();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByRole("region", { name: "Question" })).toContainText(
@@ -162,19 +162,19 @@ test("unavailable browser storage leaves classification playable with a warning"
   await page.getByRole("button", { name: "Quality attribute" }).click();
   await expect(page.getByRole("region", { name: "Feedback" })).toBeVisible();
   await page.getByRole("link", { name: "Back to activities" }).click();
-  await page.getByRole("link", { name: /(?:Open|Resume) Driver’s Ed/ }).click();
+  await page.getByRole("link", { name: /(?:Open|Resume) Drivers Ed/ }).click();
   await expect(page.getByRole("region", { name: "Feedback" })).toBeVisible();
   await expectProgressSaveFailure(page);
 });
 
-test("home offers to resume a saved Driver’s Ed session", async ({ page }) => {
+test("home offers to resume a saved Drivers Ed session", async ({ page }) => {
   await page.goto("/#/activities/drivers-ed");
   await startContinuousPractice(page);
   await page.getByRole("button", { name: "Quality attribute" }).click();
   await waitForProgressSaved(page);
   await page.getByRole("link", { name: "Back to activities" }).click();
   await page
-    .getByRole("link", { name: "Resume Driver’s Ed" })
+    .getByRole("link", { name: "Resume Drivers Ed" })
     .click({ timeout: 2000 });
   await expect(page.getByRole("region", { name: "Feedback" })).toBeVisible();
 });
