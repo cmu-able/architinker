@@ -1189,7 +1189,7 @@ function PracticeView({
                 setReferenceSelection("");
               }}
             >
-              {qualityGuideIconSrc && (
+              {qualityGuideIconSrc ? (
                 <img
                   className="drivers-ed-tool-icon"
                   src={qualityGuideIconSrc}
@@ -1197,6 +1197,21 @@ function PracticeView({
                   width="28"
                   height="28"
                 />
+              ) : (
+                <svg
+                  className="drivers-ed-tool-icon"
+                  aria-hidden="true"
+                  viewBox="0 0 28 28"
+                  width="28"
+                  height="28"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <circle cx="14" cy="14" r="11" />
+                  <circle cx="14" cy="14" r="2" />
+                  <path d="M4 10h20M12 16l-3 8M16 16l3 8" />
+                </svg>
               )}
             </button>
           )}
